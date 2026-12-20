@@ -47,20 +47,18 @@ function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, ty
     }
 
     const getRandomChoices = () => {
-        let i = 0
-        let randoSpell: Spell
-        const choices: Spell[] = []
         getAvailableSpells()
-        while (i < 6) {
-            randoSpell = availableSpells[Math.floor(Math.random() * availableSpells.length)]
-            if (choices.includes(randoSpell) || playerSpells.includes(randoSpell)) {
-                continue
-            } else {
-                choices.push(randoSpell)
-                i++
-            }
+        const known = new Set(playerSpells.map((spell) => spell.name))
+        const candidates = new Map<string, Spell>()
+        for (const spell of availableSpells ?? []) {
+            if (!known.has(spell.name)) candidates.set(spell.name, spell)
         }
-        setSpellChoices(choices)
+        const pool = [...candidates.values()]
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[pool[i], pool[j]] = [pool[j], pool[i]]
+        }
+        setSpellChoices(pool.slice(0, 6))
     }
 
     const handleClick = (spell: Spell) => {
