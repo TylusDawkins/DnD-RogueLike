@@ -30,3 +30,19 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+
+@media (max-width: 768px) {
+  #classes {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25em;
+    padding: 1em;
+    margin-top: 1em;
+  }
+
+  #header {
+    font-size: 1.8em;
+    padding: 0.4em 0.5em 0 4.5em;
+  }
+}

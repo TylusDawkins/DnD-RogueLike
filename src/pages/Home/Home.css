@@ -1,0 +1,15 @@
+.charSelectorIcon {
+    position: fixed;
+    height: 10em;
+    width: 10em;
+}
+
+@media (max-width: 768px) {
+    .charSelectorIcon {
+        height: 4em;
+        width: 4em;
+        top: 0;
+        left: 0;
+        z-index: 1;
+    }
+}

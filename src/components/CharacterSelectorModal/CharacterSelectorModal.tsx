@@ -37,14 +37,14 @@ export default function CharSelectorModal({ isOpen, setIsOpen, characters, setCh
         return (
             <div id="char-selector-modal">
                 <div style={{ position: "fixed", right: "1em", fontSize: "2em", cursor: "pointer" }} onClick={closeModal}>X</div>
-                <div style={{ position: "fixed", textAlign: "center", fontWeight: "bold", fontSize: "10em", margin: "10% auto" }}>Please select a class and save a character</div>
+                <div className="char-selector-empty">Please select a class and save a character</div>
             </div>
         )
     }
 
     return isOpen ? (
         <div id="char-selector-modal">
-            <div style={{ position: "absolute", top: "1.5em", right: "3.5em", fontSize: "3em", cursor: "pointer", zIndex: "2" }} onClick={closeModal}>X</div>
+            <div className="char-selector-close" onClick={closeModal}>X</div>
             <div className="characters centered">
                 {Object.keys(characters).map((characterId, i) => {
                     return (
@@ -52,8 +52,8 @@ export default function CharSelectorModal({ isOpen, setIsOpen, characters, setCh
                             <div className="charSelectorName">Name: {characters[characterId].name}</div>
                             <div className="charSelectorType">Class: {characters[characterId].type}</div>
                             <div className='selectDeleteDiv'>
-                                <button style={{ height: "2em", width: "4em" }} onClick={() => { chooseCharacter(characters[characterId]) }}>Select</button>
-                                <button style={{ height: "2em", width: "4em" }} onClick={() => { deleteCharacter(characterId) }}>Delete</button>
+                                <button className="char-selector-btn" onClick={() => { chooseCharacter(characters[characterId]) }}>Select</button>
+                                <button className="char-selector-btn" onClick={() => { deleteCharacter(characterId) }}>Delete</button>
                             </div>
                         </div>
                     )

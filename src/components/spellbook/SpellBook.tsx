@@ -38,12 +38,12 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
 
     return isOpen ? (
         <div className="spell-book-modal">
-            <div style={{ fontSize: '4em', marginTop: '20px', marginBottom: '20px' }}>Spell Book</div>
+            <div className="spell-book-title">Spell Book</div>
             <div className="close-modal" onClick={closeModal}>X</div>
             <div className='spell-book'>
                 {spells.map((spell) => (
                     <div className='spell' key={spell.name}>
-                        <div className="spell-name" style={{ fontSize: '2em', marginBottom: '5px', marginTop: '10px' }}>{spell.name}</div>
+                        <div className="spell-name">{spell.name}</div>
                         <div>level:{spell.level}</div>
                         <div className="spell-description"
                             style={{ color: 'black', WebkitTextFillColor: '' }}

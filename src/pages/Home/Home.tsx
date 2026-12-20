@@ -29,7 +29,6 @@ function Home({ characters, setCharacters, setCharacter, character }: HomeProps)
             />
             <img
                 src={charSelectorIcon}
-                style={{ position: "fixed", height: "10em", width: "10em" }}
                 className='charSelectorIcon'
                 onClick={() => { setIsCharSelectorModalOpen(!isCharSelectorModalOpen) }}
             />

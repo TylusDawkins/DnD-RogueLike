@@ -13,10 +13,9 @@ interface SpellModalProps {
     addSpell: (spell: Spell) => void;
     playerLevel: number;
     type: string;
-    saveCharacter: () => void;
 }
 
-function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, type, saveCharacter }: SpellModalProps) {
+function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, type }: SpellModalProps) {
 
     const [spellChoices, setSpellChoices] = useState<Spell[]>([])
 
@@ -66,7 +65,6 @@ function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, ty
 
     const handleClick = (spell: Spell) => {
         addSpell(spell)
-        saveCharacter()
         closeModal()
     }
 

@@ -65,3 +65,66 @@
     }
     
 }
+.char-selector-close {
+    position: absolute;
+    top: 1.5em;
+    right: 3.5em;
+    font-size: 3em;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.char-selector-empty {
+    position: fixed;
+    text-align: center;
+    font-weight: bold;
+    font-size: 10em;
+    margin: 10% auto;
+}
+
+.char-selector-btn {
+    height: 2em;
+    width: 4em;
+}
+
+@media (max-width: 768px) {
+    .char-selector-close {
+        top: 0.25em;
+        right: 0.5em;
+        font-size: 2em;
+    }
+
+    .char-selector-empty {
+        position: static;
+        font-size: 2em;
+        margin: 0;
+        padding: 3em 1em 1em;
+    }
+
+    .char-selector-btn {
+        height: 44px;
+        min-width: 4em;
+    }
+
+    .characters {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+        gap: 0.75em;
+        width: 94%;
+        height: auto;
+        padding: 0.5em;
+    }
+
+    .centered {
+        top: 3.5em;
+        padding: 0;
+    }
+
+    .characterSelectorCard {
+        width: 100%;
+        height: auto;
+        font-size: 1.2em;
+        margin: 0;
+    }
+}

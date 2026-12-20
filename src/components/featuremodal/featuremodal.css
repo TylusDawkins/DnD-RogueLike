@@ -43,3 +43,20 @@
     }
     
 }
+@media (max-width: 768px) {
+    #choice-modal {
+        background-color: rgba(193, 154, 107, .92);
+        flex-direction: column;
+        align-items: center;
+        overflow-y: auto;
+        padding-bottom: 6em;
+    }
+
+    .choice-modal-content {
+        width: 92%;
+        height: auto;
+        flex-shrink: 0;
+        margin: 0.75em auto 0;
+        font-size: 1.2em;
+    }
+}

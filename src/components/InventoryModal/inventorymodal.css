@@ -43,3 +43,41 @@
     min-width: 100%; 
   }
 
+
+.inventory-title {
+    font-size: 4em;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .inventory-modal {
+        left: 0;
+        width: 100%;
+    }
+
+    .inventory-title {
+        font-size: 2em;
+        margin-top: 1.5em;
+        margin-bottom: 0.5em;
+    }
+
+    .inventory {
+        grid-template-columns: 1fr;
+        gap: 1em;
+        padding: 1em;
+        font-size: 1.1em;
+        height: auto;
+    }
+
+    .close-modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        top: 0.25em;
+        right: 0.5em;
+        z-index: 2;
+    }
+}

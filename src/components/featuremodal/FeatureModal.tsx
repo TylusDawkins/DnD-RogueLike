@@ -14,11 +14,9 @@ interface FeatureModalProps {
     classFeatures: Feature[];
     playerLevel: number;
     character: Character;
-    setCharacter: (char: Character) => void;
-    saveCharacter: () => void;
 }
 
-function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpellModal, spellModalOpen, setSpellModalOpen, addFeature, classFeatures, playerLevel, character, setCharacter, saveCharacter }: FeatureModalProps) {
+function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpellModal, spellModalOpen, setSpellModalOpen, addFeature, classFeatures, playerLevel, character }: FeatureModalProps) {
 
     const tier1Features = classFeatures.filter(x => x.tier <= 1)
     const tier2Features = classFeatures.filter(x => x.tier <= 2)
@@ -127,10 +125,6 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
 
     const handleClick = (feature: Feature) => {
         addFeature(feature)
-        if (feature.cb) {
-            feature.cb(character, setCharacter)
-        }
-        saveCharacter()
         closeModal()
     }
 

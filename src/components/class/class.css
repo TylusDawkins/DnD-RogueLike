@@ -15,11 +15,6 @@
     cursor: pointer;
     transition: transform .3s;
 }
-.card:hover{
-  transform: scale(1.2);
-  z-index: 2;
-}
-
 .card-image{
   width: 85%;
   object-fit: cover;
@@ -34,4 +29,18 @@
 .card-description{
   font-size: 1.25rem;
   margin: 0;
+}
+
+@media (hover: hover) {
+  .card:hover{
+    transform: scale(1.2);
+    z-index: 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    width: 100%;
+    height: auto;
+  }
 }

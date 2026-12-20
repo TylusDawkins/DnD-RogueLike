@@ -13,6 +13,37 @@
 }
 
 
+.proficiencyInfo{
+    display:flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+}
+
+.proficiencyInfo summary{
+    cursor: pointer;
+}
+
+.proficiencyTable{
+    margin: 0.5em auto 0;
+    border-collapse: collapse;
+    background-color: #242424;
+    color: white;
+    border-radius: 5px;
+}
+
+.proficiencyTable th,
+.proficiencyTable td{
+    padding: 0.25em 1em;
+    border: 1px solid rgb(193,154,107);
+}
+
+.proficiencyTable tr.current{
+    font-weight: bold;
+    background-color: rgb(193,154,107);
+    color: #1a1a1a;
+}
+
 .hpInfo{
     display:flex;
     flex-direction: column;
@@ -125,7 +156,72 @@
     transition: opacity 0.1s ease-in;
 }
 
-.feature-row:hover .feature-popup {
+.feature-row:hover .feature-popup,
+.feature-row:focus .feature-popup,
+.feature-row:focus-within .feature-popup {
     visibility: visible;
     opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .topInfo {
+        flex-direction: column;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 1.5em;
+    }
+
+    .characterInfo h1 {
+        font-size: 1.4em;
+        margin: 0.4em 0;
+    }
+
+    .characterInfo h2 {
+        font-size: 1.2em;
+        margin: 0.4em 0;
+    }
+
+    .topRight {
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5em 1em;
+        background-color: rgba(193, 154, 107, 0.9);
+        z-index: 5;
+    }
+
+    .gameplayButtons {
+        align-items: center;
+        gap: 0.5em;
+    }
+
+    .icon,
+    .spellBookIcon,
+    .restIcon,
+    .deathIcon {
+        width: 2.75em;
+    }
+
+    .saveButton {
+        margin-top: 0;
+        width: auto;
+        min-height: 44px;
+        padding: 0 1em;
+        font-size: 1em;
+    }
+
+    .levelButton {
+        font-size: 1.2em;
+        min-height: 44px;
+    }
+
+    .feature-row .feature-popup {
+        width: 90vw;
+        max-width: 90vw;
+    }
 }

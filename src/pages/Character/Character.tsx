@@ -14,6 +14,7 @@ import { useParams } from 'react-router-dom'
 import InventoryModal from '../../components/InventoryModal/InventoryModal'
 import getRandomReward from '../../utilities/RewardsUtil'
 import { formatDescription } from '@utils/formatDescription'
+import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
 
 interface CharacterPageProps {
@@ -51,15 +52,21 @@ export default function Character({ character, setCharacter, characters, getChar
     const addSpell = (spell: Spell) => {
         const characterCopy = { ...character }
         characterCopy.spells = [...characterCopy.spells, spell]
-        setCharacter({ ...characterCopy })
-        saveCharacter()
+        setCharacter(characterCopy)
+        saveCharacter(characterCopy)
     }
 
     const addFeature = (feature: Feature) => {
-        const characterCopy = { ...character }
-        characterCopy.features = [...characterCopy.features, feature]
-        setCharacter({ ...characterCopy })
-        saveCharacter()
+        let updated: CharacterType = {
+            ...character,
+            stats: { ...character.stats },
+            features: [...character.features, feature],
+        }
+        if (feature.cb) {
+            feature.cb(updated, (c) => { updated = c })
+        }
+        setCharacter(updated)
+        saveCharacter(updated)
     }
 
     const rest = () => {
@@ -101,15 +108,12 @@ export default function Character({ character, setCharacter, characters, getChar
         setIsInventoryOpen(!isInventoryOpen)
     }
 
-    const getReward = () => {
-        const randomReward = getRandomReward(character)
-        const characterCopy = { ...character }
+    const getReward = (characterCopy: CharacterType) => {
+        const randomReward = getRandomReward(characterCopy)
         characterCopy.inventory = [...characterCopy.inventory]
         randomReward.id = crypto.randomUUID()
         characterCopy.inventory.push(randomReward)
         alert(`You have received ${randomReward.name}, please check your inventory for more info!`)
-        setCharacter(characterCopy)
-        saveCharacter()
     }
 
     const initCharacter = () => {
@@ -129,16 +133,14 @@ export default function Character({ character, setCharacter, characters, getChar
         setCharacter({ ...characterCopy })
     }
 
-    const saveCharacter = () => {
-        if (!character.name) {
+    const saveCharacter = (toSave: CharacterType = character) => {
+        if (!toSave.name) {
             alert("Please give your character a name, otherwise it fails to save")
             return
         }
         const stored = JSON.parse(localStorage.getItem("characters") || "{}") as CharactersMap
-        if (character.name) {
-            stored[character.id] = character
-            localStorage.setItem("characters", JSON.stringify(stored))
-        }
+        stored[toSave.id] = toSave
+        localStorage.setItem("characters", JSON.stringify(stored))
     }
 
     const changeCurrentSpellPoints = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -215,7 +217,7 @@ export default function Character({ character, setCharacter, characters, getChar
             characterCopy.stats.maxHp += hpGain
             characterCopy.stats.currentHp += hpGain
         }
-        getReward()
+        getReward(characterCopy)
         if (charClass.canCast && charClass.spellPoints) {
             characterCopy.maxSpellPoints = charClass.spellPoints[characterCopy.level]
             characterCopy.currentSpellPoints += (charClass.spellPoints[characterCopy.level] - charClass.spellPoints[characterCopy.level - 1])
@@ -224,10 +226,12 @@ export default function Character({ character, setCharacter, characters, getChar
             characterCopy.pointsLeft += 2
             characterCopy.totalPoints += 2
             setCharacter(characterCopy)
+            saveCharacter(characterCopy)
         } else {
             characterCopy.pointsLeft += 1
             characterCopy.totalPoints += 1
             setCharacter(characterCopy)
+            saveCharacter(characterCopy)
         }
         if (type === "Mage") {
             if (character.level % 2 === 0) {
@@ -279,7 +283,7 @@ export default function Character({ character, setCharacter, characters, getChar
                     <img src={deathIcon} onClick={reset} className='deathIconb icon' alt="Death Icon" />
                     <img src={inventoryIcon} onClick={openInventory} className="icon" alt="Inventory Icon" />
                 </div>
-                <button onClick={saveCharacter} className='saveButton'>Save</button>
+                <button onClick={() => saveCharacter()} className='saveButton'>Save</button>
             </div>
 
             <SpellModal
@@ -289,7 +293,6 @@ export default function Character({ character, setCharacter, characters, getChar
                 setIsOpen={setIsSpellModalOpen}
                 playerSpells={character.spells}
                 addSpell={addSpell}
-                saveCharacter={saveCharacter}
             />
 
             <FeatureModal
@@ -303,8 +306,6 @@ export default function Character({ character, setCharacter, characters, getChar
                 setShouldOpenSpellModal={charClass.canCast ? setShouldOpenSpellModal : () => { }}
                 playerLevel={character.level}
                 character={character}
-                setCharacter={setCharacter}
-                saveCharacter={saveCharacter}
             />
 
             <InventoryModal
@@ -329,6 +330,25 @@ export default function Character({ character, setCharacter, characters, getChar
                     <div className='levelInfo'>
                         <h1>Level: {character.level}</h1>
                         <h1>Stat Points Left: {character.pointsLeft}</h1>
+                    </div>
+                    <div className='proficiencyInfo'>
+                        <h1>Proficiency Bonus: +{getProficiencyBonus(character.level)}</h1>
+                        <details>
+                            <summary>Proficiency table</summary>
+                            <table className="proficiencyTable">
+                                <thead>
+                                    <tr><th>Level</th><th>Bonus</th></tr>
+                                </thead>
+                                <tbody>
+                                    {PROFICIENCY_TABLE.map((row) => (
+                                        <tr key={row.minLevel} className={getProficiencyBonus(character.level) === row.bonus ? 'current' : undefined}>
+                                            <td>{row.minLevel}-{row.maxLevel}</td>
+                                            <td>+{row.bonus}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </details>
                     </div>
                     <div className='hpInfo'>
                         <h1> Max HP: {character.stats.maxHp}</h1>
@@ -369,7 +389,7 @@ export default function Character({ character, setCharacter, characters, getChar
                     {character.features.map((feature, i) => {
                         const featureLevel = character.features.filter((f) => f.name === feature.name).length;
                         return (
-                            <div className="feature-row" key={i}>
+                            <div className="feature-row" key={i} tabIndex={0}>
                                 <h3>Level {i + 1}: {feature.name}</h3>
                                 <div className="feature-popup">
                                     {formatDescription(feature.description, featureLevel)}

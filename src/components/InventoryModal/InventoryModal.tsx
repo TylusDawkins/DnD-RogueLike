@@ -25,7 +25,7 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
 
     return isOpen ? (
         <div className="inventory-modal">
-            <div style={{ fontSize: '4em', marginTop: '20px', marginBottom: '20px' }}>Inventory</div>
+            <div className="inventory-title">Inventory</div>
             <div className="close-modal" onClick={closeModal}>X</div>
             <div className='inventory'>
                 {character.inventory.map((item) => (

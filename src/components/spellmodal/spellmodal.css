@@ -52,3 +52,28 @@
     }
     
 }
+@media (max-width: 768px) {
+    #spell-choice-modal {
+        background-color: rgba(193, 154, 107, .92);
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-start;
+        overflow-y: auto;
+        padding-bottom: 6em;
+    }
+
+    .spell-choice-modal-content {
+        width: 92%;
+        height: auto;
+        flex-shrink: 0;
+        margin: 0.75em auto 0;
+        font-size: 1.2em;
+    }
+
+    .spell-choice-desc {
+        height: auto;
+        max-height: 12em;
+        overflow-y: auto;
+    }
+}

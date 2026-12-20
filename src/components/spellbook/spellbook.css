@@ -38,3 +38,55 @@
     margin: 0 auto;
     font-size: 0.9em;
 }
+
+.spell-book-title {
+    font-size: 4em;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.spell-name {
+    font-size: 2em;
+    margin-bottom: 5px;
+    margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+    .spell-book-modal {
+        left: 0;
+        width: 100%;
+    }
+
+    .spell-book-title {
+        font-size: 2em;
+        margin-top: 1.5em;
+        margin-bottom: 0.5em;
+    }
+
+    .spell-name {
+        font-size: 1.3em;
+    }
+
+    .spell-book {
+        font-size: 1.1em;
+        height: auto;
+    }
+
+    .close-modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        top: 0.25em;
+        right: 0.5em;
+        z-index: 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .spell button {
+        min-height: 44px;
+        padding: 0 1.25em;
+    }
+}
