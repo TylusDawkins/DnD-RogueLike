@@ -302,8 +302,8 @@ export default function Character({ character, setCharacter, characters, getChar
                 addFeature={addFeature}
                 spellModalOpen={isSpellModalOpen}
                 setSpellModalOpen={setIsSpellModalOpen}
-                shouldOpenSpellModal={charClass.canCast ? shouldOpenSpellModal : false}
-                setShouldOpenSpellModal={charClass.canCast ? setShouldOpenSpellModal : () => { }}
+                shouldOpenSpellModal={type === "Mage" ? true : charClass.canCast ? shouldOpenSpellModal : false}
+                setShouldOpenSpellModal={type === "Mage" || !charClass.canCast ? () => { } : setShouldOpenSpellModal}
                 playerLevel={character.level}
                 character={character}
             />
