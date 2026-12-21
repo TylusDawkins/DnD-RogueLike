@@ -31,6 +31,8 @@ function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, ty
                 availableSpells = typedSpells.filter(x => x.level <= 3)
             } else if (playerLevel < 17) {
                 availableSpells = typedSpells.filter(x => x.level <= 4)
+            } else {
+                availableSpells = typedSpells.filter(x => x.level <= 5)
             }
         }
         else if (type === "mage") {
