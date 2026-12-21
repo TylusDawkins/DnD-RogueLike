@@ -1861,7 +1861,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: true,
-        maxStacks: 5
+        maxStacks: 5,
+        modifiers: [{ stat: "spellSaveDC", amount: "stacks" }]
     }
 ];
 

@@ -41,7 +41,8 @@ export interface Feature {
   stackable: boolean;
   maxStacks?: number;
   link?: string;
-  cb?: (char: Character, setChar: (c: Character) => void) => void;
+  modifiers?: Modifier[];
+  cb?:(char: Character, setChar: (c: Character) => void) => void;
 }
 
 export interface Spell {
@@ -82,6 +83,25 @@ export interface TypesMap {
   [key: string]: TypeDef;
 }
 
+export type ModifierStat =
+  | 'ac'
+  | 'attack'
+  | 'damage'
+  | 'damageDice'
+  | 'spellAttack'
+  | 'spellSaveDC'
+  | 'spellDamage';
+
+// 'tier' scales with the item's tier, 'stacks' with how many times a feature was taken.
+// A modifier with a condition is situational and never added to totals.
+export interface Modifier {
+  stat: ModifierStat;
+  amount: number | 'tier' | 'stacks';
+  die?: number;
+  damageType?: string;
+  condition?: string;
+}
+
 export interface ItemEffect {
   name: string;
   type: string;
@@ -89,6 +109,7 @@ export interface ItemEffect {
   description: string;
   tier: number;
   special?: string;
+  modifiers?: Modifier[];
 }
 
 export interface Reward {

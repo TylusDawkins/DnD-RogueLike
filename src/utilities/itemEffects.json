@@ -17,7 +17,14 @@
             "Hybrid"
         ],
         "description": "+{modifier} damage to goblins.",
-        "tier": 1
+        "tier": 1,
+        "modifiers": [
+            {
+                "stat": "damage",
+                "amount": "tier",
+                "condition": "against goblins"
+            }
+        ]
     },
     {
         "name": "Burning",
@@ -27,7 +34,15 @@
             "Hybrid"
         ],
         "description": "+{modifier}d4 fire damage on a hit.",
-        "tier": 1
+        "tier": 1,
+        "modifiers": [
+            {
+                "stat": "damageDice",
+                "amount": "tier",
+                "die": 4,
+                "damageType": "fire"
+            }
+        ]
     },
     {
         "name": "Swift",
@@ -47,7 +62,13 @@
             "Hybrid"
         ],
         "description": "+{modifier} to AC (Armor Class).",
-        "tier": 1
+        "tier": 1,
+        "modifiers": [
+            {
+                "stat": "ac",
+                "amount": "tier"
+            }
+        ]
     },
     {
         "name": "Fire Resistant",
@@ -87,7 +108,15 @@
             "Hybrid"
         ],
         "description": "+{modifier}d6 cold damage on a hit. On a critical hit, the target must succeed on a DC 10 Fortitude saving throw or be restrained until the end of its next turn.",
-        "tier": 2
+        "tier": 2,
+        "modifiers": [
+            {
+                "stat": "damageDice",
+                "amount": "tier",
+                "die": 6,
+                "damageType": "cold"
+            }
+        ]
     },
     {
         "name": "Thundering",
@@ -107,7 +136,13 @@
             "Hybrid"
         ],
         "description": "You gain +{modifier} to attack rolls with this weapon.",
-        "tier": 1
+        "tier": 1,
+        "modifiers": [
+            {
+                "stat": "attack",
+                "amount": "tier"
+            }
+        ]
     },
     {
         "name": "Iron Will",
@@ -157,7 +192,14 @@
             "Hybrid"
         ],
         "description": "While wielding a shield and wearing this armor, you gain +{modifier} to AC.",
-        "tier": 1
+        "tier": 1,
+        "modifiers": [
+            {
+                "stat": "ac",
+                "amount": "tier",
+                "condition": "while wielding a shield"
+            }
+        ]
     },
     {
         "name": "Arcane Focus",
@@ -167,7 +209,17 @@
             "Hybrid"
         ],
         "description": "+{modifier} to spell attack rolls and spell save DC.",
-        "tier": 1
+        "tier": 1,
+        "modifiers": [
+            {
+                "stat": "spellAttack",
+                "amount": "tier"
+            },
+            {
+                "stat": "spellSaveDC",
+                "amount": "tier"
+            }
+        ]
     },
     {
         "name": "Empowered Casting",
@@ -247,7 +299,21 @@
             "Hybrid"
         ],
         "description": "+{modifier} to spell attack rolls, spell save DC, and damage rolls for spells.",
-        "tier": 3
+        "tier": 3,
+        "modifiers": [
+            {
+                "stat": "spellAttack",
+                "amount": "tier"
+            },
+            {
+                "stat": "spellSaveDC",
+                "amount": "tier"
+            },
+            {
+                "stat": "spellDamage",
+                "amount": "tier"
+            }
+        ]
     },
     {
         "name": "Archmagi",
@@ -257,6 +323,12 @@
             "Hybrid"
         ],
         "description": "+{modifier} to AC and saving throws against spell effects",
-        "tier": 3
+        "tier": 3,
+        "modifiers": [
+            {
+                "stat": "ac",
+                "amount": "tier"
+            }
+        ]
     }
 ]
