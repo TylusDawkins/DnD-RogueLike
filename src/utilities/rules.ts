@@ -23,6 +23,12 @@ export function featureStacks(character: Character, featureName: string): number
     return character.features.filter((f) => f.name === featureName).length
 }
 
+export function featureDie(character: Character, base: 'Bardic Inspiration' | 'Martial Arts' | 'Martial Adept'): number {
+    const improved = base === 'Martial Adept' ? 'Improved Superiority Dice' : `Improved ${base}`
+    const startingDie = base === 'Martial Arts' ? 4 : 6
+    return Math.min(12, startingDie + 2 * featureStacks(character, improved))
+}
+
 export function featurePools(character: Character): {
     resource: string;
     max: number;
@@ -311,7 +317,8 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         ac: armorClass(character, armor, shield, mods),
         attack: attackBonus(character, mods),
         damage: damageModifier(character, mods),
-        weaponDice: addDice(weaponDice(main, !offHand), modifierTotal(mods, 'weaponDice')),
+        weaponDice: addDice(weaponDice(main, !offHand) ?? (!main && featureStacks(character, 'Martial Arts')
+            ? `1d${featureDie(character, 'Martial Arts')} Bludgeoning` : undefined), modifierTotal(mods, 'weaponDice')),
         extraDamageDice: mods.filter((m) => m.stat === 'damageDice' && !m.condition && m.die)
             .map((m) => ({ label: m.source, dice: `${m.value}d${m.die}${m.damageType ? ` ${m.damageType}` : ''}` })),
         spellAttack: spellAttackBonus(character, mods),
@@ -328,6 +335,7 @@ export interface DiceRoll {
     rolls: number[];
     bonus: number;
     total: number;
+    condition?: string;
 }
 
 export type Random = () => number
@@ -422,6 +430,13 @@ export function rollAttacks(character: Character, random: Random = Math.random):
     const stats = derivedStats(character)
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
     const count = attackCount(character)
+    const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
+    const riders = allFeatures.filter((feature) => {
+        const rider = feature.rider
+        if (!rider || !featureStacks(character, feature.name) || main?.type !== 'Weapon') return false
+        if (rider.requires === 'finesseOrRanged') return hasProperty(main, 'Finesse') || ranged
+        return rider.requires !== 'melee' || !ranged
+    })
     return Array.from({ length: count }, (_, i) => {
         const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
         const crit = toHit.crit
@@ -429,6 +444,21 @@ export function rollAttacks(character: Character, random: Random = Math.random):
             rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage, crit && !!stats.weaponDice, random),
             ...stats.extraDamageDice.map((d) => rollDice(d.dice, d.label, 0, crit, random)),
         ]
+        if (!toHit.fumble) {
+            for (const feature of riders) {
+                const rider = feature.rider!
+                if ((rider.oncePerTurn && i !== 0) || (rider.onCrit && !crit)) continue
+                const weapon = stats.weaponDice ? parseDice(stats.weaponDice) : null
+                const die = rider.die === 'weapon' ? weapon?.sides : rider.die
+                if (!die) continue
+                const dice = rider.dice === 'stacks' ? featureStacks(character, feature.name) : rider.dice
+                const damageType = rider.damageType ?? weapon?.damageType
+                damage.push({
+                    ...rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature.name, 0, crit && !rider.onCrit, random),
+                    condition: rider.condition,
+                })
+            }
+        }
         const weapon = main ? ` with ${main.name}` : ''
         return {
             title: count > 1 ? `Attack ${i + 1} of ${count}${weapon}` : `Attack${weapon}`,

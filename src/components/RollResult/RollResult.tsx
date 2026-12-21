@@ -12,6 +12,7 @@ function DiceLine({ roll }: { roll: DiceRoll }) {
     return (
         <li>
             <span>{roll.label}: <strong>{roll.total}</strong></span>
+            {roll.condition ? <span className="roll-detail">Conditional: {roll.condition} (excluded from total)</span> : null}
             <span className="roll-detail">{roll.expression} [{roll.rolls.join(', ')}]{roll.bonus ? ` ${signed(roll.bonus)}` : ''}</span>
         </li>
     )
@@ -19,7 +20,7 @@ function DiceLine({ roll }: { roll: DiceRoll }) {
 
 function RollResult({ result, onClose }: RollResultProps) {
     const { toHit } = result
-    const damageTotal = result.damage.reduce((sum, d) => sum + d.total, 0)
+    const damageTotal = result.damage.filter((d) => !d.condition).reduce((sum, d) => sum + d.total, 0)
     return (
         <div className="roll-result" role="status">
             <div className="roll-header">

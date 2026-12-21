@@ -81,11 +81,12 @@ const features: Feature[] = [
         name: "Brutal Critical",
         classes: [fighter],
         dependency: null,
-        description: "You can roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack. This increases to two additional dice at 13th level and three additional dice at 17th level.",
+        description: "When you score a critical hit with a melee weapon, roll {level} additional weapon damage dice. These extra dice are not doubled by the critical hit.",
         conflicts: [null],
         tier: 2,
-        stackable: false,
-        maxStacks: 1
+        stackable: true,
+        maxStacks: 999,
+        rider: { dice: "stacks", die: "weapon", requires: "melee", onCrit: true }
     },
     {
         name: "Relentless Rage",
@@ -161,11 +162,21 @@ const features: Feature[] = [
         name: "Martial Arts",
         classes: [fighter],
         dependency: null,
-        description: "While unarmed or wielding only monk weapons (shortswords and simple melee weapons without the two-handed or heavy property), and not wearing armor or using a shield: use Physical for unarmed strike and monk weapon attack and damage rolls. Unarmed strikes deal a martial arts die of bludgeoning damage instead of the normal damage. Martial arts die by total level: 1d4 at levels 1-4, 1d6 at levels 5-10, 1d8 at levels 11-16, 1d10 at levels 17-20. When you take the Attack action with an unarmed strike or monk weapon, you can make one unarmed strike as a bonus action, if you haven't used your bonus action this turn.",
+        description: "While unarmed or wielding only monk weapons (shortswords and simple melee weapons without the two-handed or heavy property), and not wearing armor or using a shield: use Physical for unarmed strike and monk weapon attack and damage rolls. Unarmed strikes deal 1d4 bludgeoning damage instead of the normal damage. Improved Martial Arts increases this die. When you take the Attack action with an unarmed strike or monk weapon, you can make one unarmed strike as a bonus action, if you haven't used your bonus action this turn.",
         conflicts: [null],
         tier: 1,
         stackable: false,
         maxStacks: 1
+    },
+    {
+        name: "Improved Martial Arts",
+        classes: [fighter],
+        dependency: "Martial Arts",
+        description: "Each stack raises your martial arts die one size: d4, d6, d8, d10, d12.",
+        conflicts: [],
+        tier: 1,
+        stackable: true,
+        maxStacks: 4
     },
     {
         name: "Ki",
@@ -242,11 +253,12 @@ const features: Feature[] = [
         name: "Sneak Attack",
         classes: [fighter],
         dependency: null,
-        description: "You know how to strike subtly and exploit a foe's distraction. Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon. You don't need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn't incapacitated, and you don't have disadvantage on the attack roll. The amount of the extra damage increases as you gain levels in this class, as shown in the Sneak Attack column of the table.",
+        description: "You know how to strike subtly and exploit a foe's distraction. Once per turn, you can deal an extra {level}d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon. You don't need advantage on the attack roll if an ally is within 5 feet of the target, that ally isn't incapacitated, and you don't have disadvantage on the attack roll. This conditional damage is rolled with your first attack and shown separately from its total.",
         conflicts: [null],
         tier: 1,
-        stackable: false,
-        maxStacks: 1
+        stackable: true,
+        maxStacks: 999,
+        rider: { dice: "stacks", die: 6, requires: "finesseOrRanged", oncePerTurn: true, condition: "Advantage, or an ally within 5 ft of the target who isn't incapacitated while you don't have disadvantage" }
     },
     {
         name: "Cunning Action",
@@ -885,11 +897,21 @@ const features: Feature[] = [
         name: "Bardic Inspiration",
         classes: [hybrid],
         dependency: null,
-        description: "As a bonus action, give one creature other than yourself within 60 ft that can hear you a Bardic Inspiration die, which is a d6 and grows to d8 at level 5, d10 at level 10, and d12 at level 15. The creature has 10 minutes to use it and can hold only one at a time. It adds the rolled number to one ability check, attack roll, or saving throw, deciding after seeing the d20 result but before the outcome is decided. The die is lost once rolled. You can use this a number of times equal to your Mental modifier (minimum 1), and uses return on a long rest.",
+        description: "As a bonus action, give one creature other than yourself within 60 ft that can hear you a d6 Bardic Inspiration die. Improved Bardic Inspiration increases this die. The creature has 10 minutes to use it and can hold only one at a time. It adds the rolled number to one ability check, attack roll, or saving throw, deciding after seeing the d20 result but before the outcome is decided. The die is lost once rolled. You can use this a number of times equal to your Mental modifier (minimum 1), and uses return on a long rest.",
         conflicts: [null],
         tier: 1,
         stackable: false,
         maxStacks: 1
+    },
+    {
+        name: "Improved Bardic Inspiration",
+        classes: [hybrid],
+        dependency: "Bardic Inspiration",
+        description: "Each stack raises your Bardic Inspiration die one size: d6, d8, d10, d12.",
+        conflicts: [],
+        tier: 1,
+        stackable: true,
+        maxStacks: 3
     },
     {
         name: "Unfailing Inspiration",
@@ -985,11 +1007,12 @@ const features: Feature[] = [
         name: "Divine Strike",
         classes: [hybrid],
         dependency: null,
-        description: "Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an a 1d8 necrotic damage to the target. When you reach 14th level, the extra damage increases to 2d8.",
+        description: "Once per turn when you hit a creature with a weapon attack, deal an extra {level}d8 necrotic damage to the target. This damage is rolled with your first attack.",
         conflicts: [null],
         tier: 2,
-        stackable: false,
-        maxStacks: 1
+        stackable: true,
+        maxStacks: 999,
+        rider: { dice: "stacks", die: 8, damageType: "Necrotic", requires: "weapon", oncePerTurn: true }
     },
     {
         name: "Wild Shape",
@@ -1177,11 +1200,12 @@ const features: Feature[] = [
         name: "Improved Divine Smite",
         classes: [hybrid],
         dependency: "Divine Smite",
-        description: "Starting at total level 11, every melee weapon hit you make deals an extra 1d8 radiant damage.",
+        description: "Every melee weapon hit you make deals an extra 1d8 radiant damage.",
         conflicts: [null],
         tier: 2,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        rider: { dice: 1, die: 8, damageType: "Radiant", requires: "melee" }
     },
     {
         name: "Aura of Hate",
@@ -1268,11 +1292,21 @@ const features: Feature[] = [
         name: "Martial Adept",
         classes: [hybrid],
         dependency: null,
-        description: "You learn two Battle Master maneuvers of your choice and gain one d6 superiority die. If you already have superiority dice, it joins that pool. When a maneuver requires a saving throw, its DC is 8 + your proficiency bonus + your Physical modifier. Spent dice return when you finish a short or long rest.",
+        description: "You learn two Battle Master maneuvers of your choice and gain one d6 superiority die. Improved Superiority Dice increases this die. If you already have superiority dice, it joins that pool. When a maneuver requires a saving throw, its DC is 8 + your proficiency bonus + your Physical modifier. Spent dice return when you finish a short or long rest.",
         conflicts: [null],
         tier: 1,
         stackable: false,
         maxStacks: 1
+    },
+    {
+        name: "Improved Superiority Dice",
+        classes: [hybrid],
+        dependency: "Martial Adept",
+        description: "Each stack raises your superiority die one size: d6, d8, d10, d12.",
+        conflicts: [],
+        tier: 1,
+        stackable: true,
+        maxStacks: 3
     },
     {
         name: "War Caster",

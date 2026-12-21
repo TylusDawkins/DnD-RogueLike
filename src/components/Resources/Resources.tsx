@@ -2,7 +2,7 @@ import './resources.css'
 import { useState } from 'react'
 import type { Character } from '../../types'
 import allFeatures from '../../utilities/features'
-import { featurePools, rollFeatureTable, type ActionResult } from '../../utilities/rules'
+import { featureDie, featurePools, featureStacks, rollFeatureTable, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 
 interface ResourcesProps {
@@ -14,9 +14,11 @@ interface ResourcesProps {
 function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
     const pools = featurePools(character)
     const tables = allFeatures.filter((feature) => feature.table && character.features.some((owned) => owned.name === feature.name))
+    const dice = (['Bardic Inspiration', 'Martial Arts', 'Martial Adept'] as const)
+        .filter((name) => featureStacks(character, name))
     const [results, setResults] = useState<Record<string, ActionResult>>({})
 
-    if (!pools.length && !tables.length) return null
+    if (!pools.length && !tables.length && !dice.length) return null
 
     const savePools = (poolsUsed: Record<string, number>) => {
         const characterCopy = { ...character, poolsUsed }
@@ -39,6 +41,12 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
     return (
         <div className="resources">
             <h2>Resources</h2>
+            {dice.map((name) => (
+                <div className="resource-summary" key={name}>
+                    <span>{name === 'Martial Adept' ? 'Superiority die' : name}</span>
+                    <strong>d{featureDie(character, name)}</strong>
+                </div>
+            ))}
             {pools.map((pool) => (
                 <div className="resource-pool" key={pool.resource}>
                     <div className="resource-summary">

@@ -64,6 +64,15 @@ export interface Feature {
   modifiers?: Modifier[];
   pool?: FeaturePool;
   table?: FeatureTable;
+  rider?: {
+    dice: number | 'stacks';
+    die: number | 'weapon';
+    damageType?: string;
+    condition?: string;
+    requires: 'weapon' | 'finesseOrRanged' | 'melee';
+    oncePerTurn?: boolean;
+    onCrit?: boolean;
+  };
   cb?:(char: Character, setChar: (c: Character) => void) => void;
 }
 
