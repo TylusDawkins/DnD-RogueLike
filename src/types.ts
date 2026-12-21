@@ -51,11 +51,21 @@ export interface Feature {
   cb?:(char: Character, setChar: (c: Character) => void) => void;
 }
 
+export interface SpellDamage {
+  dice: string;
+  type: string;
+}
+
 export interface Spell {
   name: string;
   description: string[];
   higherLevel: string[];
   level: number;
+  attack?: 'melee' | 'ranged';
+  save?: 'Physical' | 'Fortitude' | 'Mental';
+  damage?: SpellDamage[];
+  heal?: string;
+  upcast?: string;
 }
 
 export interface SpellPointsMap {
@@ -91,6 +101,7 @@ export interface TypesMap {
 
 export type ModifierStat =
   | 'ac'
+  | 'critRange'
   | 'attack'
   | 'damage'
   | 'damageDice'

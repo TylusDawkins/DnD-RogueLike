@@ -7,16 +7,35 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the damage (both initial and later) increases by 1d4 for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "4d4",
+                "type": "acid"
+            },
+            {
+                "dice": "2d4",
+                "type": "acid"
+            }
+        ],
+        "upcast": "1d4"
     },
     {
         "name": "Acid Splash",
         "description": [
-            "You hurl a bubble of acid. Choose one creature within range, or choose two creatures within range that are within 5 feet of each other. A target must succeed on a Physcial saving throw or take 1d6 acid damage.",
+            "You hurl a bubble of acid. Choose one creature within range, or choose two creatures within range that are within 5 feet of each other. A target must succeed on a Physical saving throw or take 1d6 acid damage.",
             "This spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "1d6",
+                "type": "acid"
+            }
+        ]
     },
     {
         "name": "Aid",
@@ -74,7 +93,7 @@
             "| Medium | 40 | 13 | +5 to hit, 2d6 + 1 damage | 10 | 12 |",
             "| Large | 50 | 10 | +6 to hit, 2d10 + 2 damage | 14 | 10 |",
             "| Huge | 80 | 10 | +8 to hit, 2d12 + 4 damage | 18 | 6 |",
-            "An animated object is a construct with AC, hit points, attacks, Physcial, and Physcial determined by its size. Its Fortitude is 10 and its Mental and Mental are 3, and its Mental is 1. Its speed is 30 feet; if the object lacks legs or other appendages it can use for locomotion, it instead has a flying speed of 30 feet and can hover. If the object is securely attached to a surface or a larger object, such as a chain bolted to a wall, its speed is 0. It has blindsight with a radius of 30 feet and is blind beyond that distance. When the animated object drops to 0 hit points, it reverts to its original object form, and any remaining damage carries over to its original object form.",
+            "An animated object is a construct with AC, hit points, attacks, Physical, and Physical determined by its size. Its Fortitude is 10 and its Mental and Mental are 3, and its Mental is 1. Its speed is 30 feet; if the object lacks legs or other appendages it can use for locomotion, it instead has a flying speed of 30 feet and can hover. If the object is securely attached to a surface or a larger object, such as a chain bolted to a wall, its speed is 0. It has blindsight with a radius of 30 feet and is blind beyond that distance. When the animated object drops to 0 hit points, it reverts to its original object form, and any remaining damage carries over to its original object form.",
             "If you command an object to attack, it can make a single melee attack against a creature within 5 feet of it. It makes a slam attack with an attack bonus and bludgeoning damage determined by its size. The GM might rule that a specific object inflicts slashing or piercing damage based on its form."
         ],
         "higherLevel": [
@@ -120,7 +139,8 @@
             "A creature that successfully saves against this effect is immune to it for 1 minute, after which time it can be affected again."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Mental"
     },
     {
         "name": "Arcane Eye",
@@ -136,17 +156,25 @@
         "name": "Arcane Hand",
         "description": [
             "You create a Large hand of shimmering, translucent force in an unoccupied space that you can see within range. The hand lasts for the spell's duration, and it moves at your command, mimicking the movements of your own hand.",
-            "The hand is an object that has AC 20 and hit points equal to your hit point maximum. If it drops to 0 hit points, the spell ends. It has a Physcial of 26 (+8) and a Physcial of 10 (+0). The hand doesn't fill its space.",
+            "The hand is an object that has AC 20 and hit points equal to your hit point maximum. If it drops to 0 hit points, the spell ends. It has a Physical of 26 (+8) and a Physical of 10 (+0). The hand doesn't fill its space.",
             "When you cast the spell and as a bonus action on your subsequent turns, you can move the hand up to 60 feet and then cause one of the following effects with it.",
             "<strong>Clenched Fist.</strong> The hand strikes one creature or object within 5 feet of it. Make a melee spell attack for the hand using your game statistics. On a hit, the target takes 4d8 force damage.",
-            "<strong>Forceful Hand.</strong> The hand attempts to push a creature within 5 feet of it in a direction you choose. Make a check with the hand's Physcial contested by the Physcial (Athletics) check of the target. If the target is Medium or smaller, you have advantage on the check. If you succeed, the hand pushes the target up to 5 feet plus a number of feet equal to five times your spellcasting ability modifier. The hand moves with the target to remain within 5 feet of it.",
-            "<strong>Grasping Hand.</strong> The hand attempts to grapple a Huge or smaller creature within 5 feet of it. You use the hand's Physcial score to resolve the grapple. If the target is Medium or smaller, you have advantage on the check. While the hand is grappling the target, you can use a bonus action to have the hand crush it. When you do so, the target takes bludgeoning damage equal to 2d6 + your spellcasting ability modifier.",
-            "<strong>Interposing Hand.</strong> The hand interposes itself between you and a creature you choose until you give the hand a different command. The hand moves to stay between you and the target, providing you with half cover against the target. The target can't move through the hand's space if its Physcial score is less than or equal to the hand's Physcial score. If its Physcial score is higher than the hand's Physcial score, the target can move toward you through the hand's space, but that space is difficult terrain for the target."
+            "<strong>Forceful Hand.</strong> The hand attempts to push a creature within 5 feet of it in a direction you choose. Make a check with the hand's Physical contested by the Physical (Athletics) check of the target. If the target is Medium or smaller, you have advantage on the check. If you succeed, the hand pushes the target up to 5 feet plus a number of feet equal to five times your spellcasting ability modifier. The hand moves with the target to remain within 5 feet of it.",
+            "<strong>Grasping Hand.</strong> The hand attempts to grapple a Huge or smaller creature within 5 feet of it. You use the hand's Physical score to resolve the grapple. If the target is Medium or smaller, you have advantage on the check. While the hand is grappling the target, you can use a bonus action to have the hand crush it. When you do so, the target takes bludgeoning damage equal to 2d6 + your spellcasting ability modifier.",
+            "<strong>Interposing Hand.</strong> The hand interposes itself between you and a creature you choose until you give the hand a different command. The hand moves to stay between you and the target, providing you with half cover against the target. The target can't move through the hand's space if its Physical score is less than or equal to the hand's Physical score. If its Physical score is higher than the hand's Physical score, the target can move toward you through the hand's space, but that space is difficult terrain for the target."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 6th level or higher, the damage from the clenched fist option increases by 2d8 and the damage from the grasping hand increases by 2d6 for each slot level above 5th."
         ],
-        "level": 5
+        "level": 5,
+        "attack": "melee",
+        "damage": [
+            {
+                "dice": "4d8",
+                "type": "force"
+            }
+        ],
+        "upcast": "2d6"
     },
     {
         "name": "Arcane Lock",
@@ -164,7 +192,14 @@
             "When the sword appears, you make a melee spell attack against a target of your choice within 5 feet of the sword. On a hit, the target takes 3d10 force damage. Until the spell ends, you can use a bonus action on each of your turns to move the sword up to 20 feet to a spot you can see and repeat this attack against the same target or a different one."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "attack": "melee",
+        "damage": [
+            {
+                "dice": "3d10",
+                "type": "force"
+            }
+        ]
     },
     {
         "name": "Arcanist's Magic Aura",
@@ -221,7 +256,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "save": "Mental"
     },
     {
         "name": "Banishment",
@@ -233,7 +269,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 5th level or higher, you can target one additional creature for each slot level above 4th."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Mental"
     },
     {
         "name": "Barkskin",
@@ -249,7 +286,8 @@
             "This spell bestows hope and vitality. Choose any number of creatures within range. For the duration, each target has advantage on Mental saving throws and death saving throws, and regains the maximum number of hit points possible from any healing."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Mental"
     },
     {
         "name": "Bestow Curse",
@@ -264,26 +302,47 @@
         "higherLevel": [
             "If you cast this spell using a spell slot of 4th level or higher, the duration is concentration, up to 10 minutes. If you use a spell slot of 5th level or higher, the duration is 8 hours. If you use a spell slot of 7th level or higher, the duration is 24 hours. If you use a 9th level spell slot, the spell lasts until it is dispelled. Using a spell slot of 5th level or higher grants a duration that doesn't require concentration."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "1d8",
+                "type": "necrotic"
+            }
+        ]
     },
     {
         "name": "Black Tentacles",
         "description": [
             "Squirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in the area into difficult terrain.",
-            "When a creature enters the affected area for the first time on a turn or starts its turn there, the creature must succeed on a Physcial saving throw or take 3d6 bludgeoning damage and be restrained by the tentacles until the spell ends. A creature that starts its turn in the area and is already restrained by the tentacles takes 3d6 bludgeoning damage.",
-            "A creature restrained by the tentacles can use its action to make a Physcial or Physcial check (its choice) against your spell save DC. On a success, it frees itself."
+            "When a creature enters the affected area for the first time on a turn or starts its turn there, the creature must succeed on a Physical saving throw or take 3d6 bludgeoning damage and be restrained by the tentacles until the spell ends. A creature that starts its turn in the area and is already restrained by the tentacles takes 3d6 bludgeoning damage.",
+            "A creature restrained by the tentacles can use its action to make a Physical or Physical check (its choice) against your spell save DC. On a success, it frees itself."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "3d6",
+                "type": "bludgeoning"
+            }
+        ]
     },
     {
         "name": "Blade Barrier",
         "description": [
             "You create a vertical wall of whirling, razor-sharp blades made of magical energy. The wall appears within range and lasts for the duration. You can make a straight wall up to 100 feet long, 20 feet high, and 5 feet thick, or a ringed wall up to 60 feet in diameter, 20 feet high, and 5 feet thick. The wall provides three-quarters cover to creatures behind it, and its space is difficult terrain.",
-            "When a creature enters the wall's area for the first time on a turn or starts its turn there, the creature must make a Physcial saving throw. On a failed save, the creature takes 6d10 slashing damage. On a successful save, the creature takes half as much damage."
+            "When a creature enters the wall's area for the first time on a turn or starts its turn there, the creature must make a Physical saving throw. On a failed save, the creature takes 6d10 slashing damage. On a successful save, the creature takes half as much damage."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "6d10",
+                "type": "slashing"
+            }
+        ]
     },
     {
         "name": "Bless",
@@ -305,7 +364,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 5th level of higher, the damage increases by 1d8 for each slot level above 4th."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "8d8",
+                "type": "necrotic"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Blindness/Deafness",
@@ -315,7 +382,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "save": "Fortitude"
     },
     {
         "name": "Blink",
@@ -342,30 +410,53 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the extra damage increases by 1d6 for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "damage": [
+            {
+                "dice": "2d6",
+                "type": "radiant"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Burning Hands",
         "description": [
-            "As you hold your hands with thumbs touching and fingers spread, a thin sheet of flames shoots forth from your outstretched fingertips. Each creature in a 15-foot cone must make a Physcial saving throw. A creature takes 3d6 fire damage on a failed save, or half as much damage on a successful one.",
+            "As you hold your hands with thumbs touching and fingers spread, a thin sheet of flames shoots forth from your outstretched fingertips. Each creature in a 15-foot cone must make a Physical saving throw. A creature takes 3d6 fire damage on a failed save, or half as much damage on a successful one.",
             "The fire ignites any flammable objects in the area that aren't being worn or carried."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "3d6",
+                "type": "fire"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Call Lightning",
         "description": [
             "A storm cloud appears in the shape of a cylinder that is 10 feet tall with a 60-foot radius, centered on a point you can see 100 feet directly above you. The spell fails if you can't see a point in the air where the storm cloud could appear (for example, if you are in a room that can't accommodate the cloud).",
-            "When you cast the spell, choose a point you can see within range. A bolt of lightning flashes down from the cloud to that point. Each creature within 5 feet of that point must make a Physcial saving throw. A creature takes 3d10 lightning damage on a failed save, or half as much damage on a successful one. On each of your turns until the spell ends, you can use your action to call down lightning in this way again, targeting the same point or a different one.",
+            "When you cast the spell, choose a point you can see within range. A bolt of lightning flashes down from the cloud to that point. Each creature within 5 feet of that point must make a Physical saving throw. A creature takes 3d10 lightning damage on a failed save, or half as much damage on a successful one. On each of your turns until the spell ends, you can use your action to call down lightning in this way again, targeting the same point or a different one.",
             "If you are outdoors in stormy conditions when you cast this spell, the spell gives you control over the existing storm instead of creating a new one. Under such conditions, the spell's damage increases by 1d10."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th or higher level, the damage increases by 1d10 for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "3d10",
+                "type": "lightning"
+            }
+        ],
+        "upcast": "1d10"
     },
     {
         "name": "Calm Emotions",
@@ -374,18 +465,26 @@
             "Alternatively, you can make a target indifferent about creatures of your choice that it is hostile toward. This indifference ends if the target is attacked or harmed by a spell or if it witnesses any of its friends being harmed. When the spell ends, the creature becomes hostile again, unless the GM rules otherwise."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Mental"
     },
     {
         "name": "Chain Lightning",
         "description": [
             "You create a bolt of lightning that arcs toward a target of your choice that you can see within range. Three bolts then leap from that target to as many as three other targets, each of which must be within 30 feet of the first target. A target can be a creature or an object and can be targeted by only one of the bolts.",
-            "A target must make a Physcial saving throw. The target takes 10d8 lightning damage on a failed save, or half as much damage on a successful one."
+            "A target must make a Physical saving throw. The target takes 10d8 lightning damage on a failed save, or half as much damage on a successful one."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th level or higher, one additional bolt leaps from the first target to another target for each slot level above 6th."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "10d8",
+                "type": "lightning"
+            }
+        ]
     },
     {
         "name": "Charm Person",
@@ -395,7 +494,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st. The creatures must be within 30 feet of each other when you target them."
         ],
-        "level": 1
+        "level": 1,
+        "save": "Mental"
     },
     {
         "name": "Chill Touch",
@@ -405,7 +505,14 @@
             "This spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "1d8",
+                "type": "necrotic"
+            }
+        ]
     },
     {
         "name": "Circle of Death",
@@ -415,7 +522,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th level or higher, the damage increases by 2d6 for each slot level above 6th."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "8d6",
+                "type": "necrotic"
+            }
+        ],
+        "upcast": "2d6"
     },
     {
         "name": "Clone",
@@ -436,7 +551,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d8 for each slot level above 5th."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "5d8",
+                "type": "poison"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Color Spray",
@@ -463,7 +586,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, you can affect one additional creature for each slot level above 1st. The creatures must be within 30 feet of each other when you target them."
         ],
-        "level": 1
+        "level": 1,
+        "save": "Mental"
     },
     {
         "name": "Compulsion",
@@ -472,7 +596,8 @@
             "A target isn't compelled to move into an obviously deadly hazard, such as a fire or a pit, but it will provoke opportunity attacks to move in the designated direction."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "save": "Mental"
     },
     {
         "name": "Cone of Cold",
@@ -483,7 +608,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d8 for each slot level above 5th."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "8d8",
+                "type": "cold"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Confusion",
@@ -501,7 +634,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 5th level or higher, the radius of the sphere increases by 5 feet for each slot level above 4th."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Mental"
     },
     {
         "name": "Conjure Animals",
@@ -599,14 +733,16 @@
             "At the end of each of the target's turns, it must make a Fortitude saving throw. After failing three of these saving throws, the disease's effects last for the duration, and the creature stops making these saves. After succeeding on three of these saving throws, the creature recovers from the disease, and the spell ends.",
             "Since this spell induces a natural disease in its target, any effect that removes a disease or otherwise ameliorates a disease's effects apply to it.",
             "<strong>Blinding Sickness.</strong> Pain grips the creature's mind, and its eyes turn milky white. The creature has disadvantage on Mental checks and Mental saving throws and is blinded.",
-            "<strong>Filth Fever.</strong> A raging fever sweeps through the creature's body. The creature has disadvantage on Physcial checks, Physcial saving throws, and attack rolls that use Physcial.",
+            "<strong>Filth Fever.</strong> A raging fever sweeps through the creature's body. The creature has disadvantage on Physical checks, Physical saving throws, and attack rolls that use Physical.",
             "<strong>Flesh Rot.</strong> The creature's flesh decays. The creature has disadvantage on Mental checks and vulnerability to all damage.",
             "<strong>Mindfire.</strong> The creature's mind becomes feverish. The creature has disadvantage on Mental checks and Mental saving throws, and the creature behaves as if under the effects of the confusion spell during combat.",
-            "<strong>Seizure.</strong> The creature is overcome with shaking. The creature has disadvantage on Physcial checks, Physcial saving throws, and attack rolls that use Physcial.",
+            "<strong>Seizure.</strong> The creature is overcome with shaking. The creature has disadvantage on Physical checks, Physical saving throws, and attack rolls that use Physical.",
             "<strong>Slimy Doom.</strong> The creature begins to bleed uncontrollably. The creature has disadvantage on Fortitude checks and Fortitude saving throws. In addition, whenever the creature takes damage, it is stunned until the end of its next turn."
         ],
         "higherLevel": [],
-        "level": 5
+        "level": 5,
+        "attack": "melee",
+        "save": "Fortitude"
     },
     {
         "name": "Contingency",
@@ -635,12 +771,19 @@
             "The water level remains elevated until the spell ends or you choose a different effect. If this effect produced a wave, the wave repeats on the start of your next turn while the flood effect lasts.",
             "<strong>Part Water.</strong> You cause water in the area to move apart and create a trench. The trench extends across the spell's area, and the separated water forms a wall to either side. The trench remains until the spell ends or you choose a different effect. The water then slowly fills in the trench over the course of the next round until the normal water level is restored.",
             "<strong>Redirect Flow.</strong> You cause flowing water in the area to move in a direction you choose, even if the water has to flow over obstacles, up walls, or in other unlikely directions. The water in the area moves as you direct it, but once it moves beyond the spell's area, it resumes its flow based on the terrain conditions. The water continues to move in the direction you chose until the spell ends or you choose a different effect.",
-            "<strong>Whirlpool.</strong> This effect requires a body of water at least 50 feet square and 25 feet deep. You cause a whirlpool to form in the center of the area. The whirlpool forms a vortex that is 5 feet wide at the base, up to 50 feet wide at the top, and 25 feet tall. Any creature or object in the water and within 25 feet of the vortex is pulled 10 feet toward it. A creature can swim away from the vortex by making a Physcial (Athletics) check against your spell save DC.",
-            "When a creature enters the vortex for the first time on a turn or starts its turn there, it must make a Physcial saving throw. On a failed save, the creature takes 2d8 bludgeoning damage and is caught in the vortex until the spell ends. On a successful save, the creature takes half damage, and isn't caught in the vortex. A creature caught in the vortex can use its action to try to swim away from the vortex as described above, but has disadvantage on the Physcial (Athletics) check to do so.",
+            "<strong>Whirlpool.</strong> This effect requires a body of water at least 50 feet square and 25 feet deep. You cause a whirlpool to form in the center of the area. The whirlpool forms a vortex that is 5 feet wide at the base, up to 50 feet wide at the top, and 25 feet tall. Any creature or object in the water and within 25 feet of the vortex is pulled 10 feet toward it. A creature can swim away from the vortex by making a Physical (Athletics) check against your spell save DC.",
+            "When a creature enters the vortex for the first time on a turn or starts its turn there, it must make a Physical saving throw. On a failed save, the creature takes 2d8 bludgeoning damage and is caught in the vortex until the spell ends. On a successful save, the creature takes half damage, and isn't caught in the vortex. A creature caught in the vortex can use its action to try to swim away from the vortex as described above, but has disadvantage on the Physical (Athletics) check to do so.",
             "The first time each turn that an object enters the vortex, the object takes 2d8 bludgeoning damage; this damage occurs each round it remains in the vortex."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "2d8",
+                "type": "bludgeoning"
+            }
+        ]
     },
     {
         "name": "Counterspell",
@@ -672,7 +815,9 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the healing increases by 1d8 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "heal": "1d8",
+        "upcast": "1d8"
     },
     {
         "name": "Darkness",
@@ -705,28 +850,38 @@
     {
         "name": "Delayed Blast Fireball",
         "description": [
-            "A beam of yellow light flashes from your pointing finger, then condenses to linger at a chosen point within range as a glowing bead for the duration. When the spell ends, either because your concentration is broken or because you decide to end it, the bead blossoms with a low roar into an explosion of flame that spreads around corners. Each creature in a 20-foot-radius sphere centered on that point must make a Physcial saving throw. A creature takes fire damage equal to the total accumulated damage on a failed save, or half as much damage on a successful one.",
+            "A beam of yellow light flashes from your pointing finger, then condenses to linger at a chosen point within range as a glowing bead for the duration. When the spell ends, either because your concentration is broken or because you decide to end it, the bead blossoms with a low roar into an explosion of flame that spreads around corners. Each creature in a 20-foot-radius sphere centered on that point must make a Physical saving throw. A creature takes fire damage equal to the total accumulated damage on a failed save, or half as much damage on a successful one.",
             "The spell's base damage is 12d6. If at the end of your turn the bead has not yet detonated, the damage increases by 1d6.",
-            "If the glowing bead is touched before the interval has expired, the creature touching it must make a Physcial saving throw. On a failed save, the spell ends immediately, causing the bead to erupt in flame. On a successful save, the creature can throw the bead up to 40 feet. When it strikes a creature or a solid object, the spell ends, and the bead explodes.",
+            "If the glowing bead is touched before the interval has expired, the creature touching it must make a Physical saving throw. On a failed save, the spell ends immediately, causing the bead to erupt in flame. On a successful save, the creature can throw the bead up to 40 feet. When it strikes a creature or a solid object, the spell ends, and the bead explodes.",
             "The fire damages objects in the area and ignites flammable objects that aren't being worn or carried."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 8th level or higher, the base damage increases by 1d6 for each slot level above 7th."
         ],
-        "level": 7
+        "level": 7,
+        "save": "Physical",
+        "upcast": "1d6"
     },
     {
         "name": "Disintegrate",
         "description": [
             "A thin green ray springs from your pointing finger to a target that you can see within range. The target can be a creature, an object, or a creation of magical force, such as the wall created by wall of force.",
-            "A creature targeted by this spell must make a Physcial saving throw. On a failed save, the target takes 10d6 + 40 force damage. If this damage reduces the target to 0 hit points, it is disintegrated.",
+            "A creature targeted by this spell must make a Physical saving throw. On a failed save, the target takes 10d6 + 40 force damage. If this damage reduces the target to 0 hit points, it is disintegrated.",
             "A disintegrated creature and everything it is wearing and carrying, except magic items, are reduced to a pile of fine gray dust. The creature can be restored to life only by means of a true resurrection or a wish spell.",
             "This spell automatically disintegrates a Large or smaller nonmagical object or a creation of magical force. If the target is a Huge or larger object or creation of force, this spell disintegrates a 10-foot-cube portion of it. A magic item is unaffected by this spell."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th level or higher, the damage increases by 3d6 for each slot level above 6th."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "10d6+40",
+                "type": "force"
+            }
+        ],
+        "upcast": "3d6"
     },
     {
         "name": "Dispel Evil and Good",
@@ -737,7 +892,9 @@
             "<strong>Dismissal.</strong> As your action, make a melee spell attack against a celestial, an elemental, a fey, a fiend, or an undead you can reach. On a hit, you attempt to drive the creature back to its home plane. The creature must succeed on a Mental saving throw or be sent back to its home plane (if it isn't there already). If they aren't on their home plane, undead are sent to the Shadowfell, and fey are sent to the Feywild."
         ],
         "higherLevel": [],
-        "level": 5
+        "level": 5,
+        "attack": "melee",
+        "save": "Mental"
     },
     {
         "name": "Dispel Magic",
@@ -755,7 +912,13 @@
             "Your prayer empowers you with divine radiance. Until the spell ends, your weapon attacks deal an extra 1d4 radiant damage on a hit."
         ],
         "higherLevel": [],
-        "level": 1
+        "level": 1,
+        "damage": [
+            {
+                "dice": "1d4",
+                "type": "radiant"
+            }
+        ]
     },
     {
         "name": "Divine Word",
@@ -768,7 +931,8 @@
             "Regardless of its current hit points, a celestial, an elemental, a fey, or a fiend that fails its save is forced back to its plane of origin (if it isn't there already) and can't return to your current plane for 24 hours by any means short of a wish spell."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Mental"
     },
     {
         "name": "Dominate Beast",
@@ -780,7 +944,8 @@
         "higherLevel": [
             "When you cast this spell with a 9th level spell slot, the duration is concentration, up to 8 hours."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Mental"
     },
     {
         "name": "Dominate Monster",
@@ -793,7 +958,8 @@
         "higherLevel": [
             "When you cast this spell with a 9th-level spell slot, the duration is concentration, up to 8 hours."
         ],
-        "level": 8
+        "level": 8,
+        "save": "Mental"
     },
     {
         "name": "Dominate Person",
@@ -806,21 +972,29 @@
         "higherLevel": [
             "When you cast this spell using a 6th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 7th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 8th level or higher, the duration is concentration, up to 8 hours."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Mental"
     },
     {
         "name": "Earthquake",
         "description": [
             "You create a seismic disturbance at a point on the ground that you can see within range. For the duration, an intense tremor rips through the ground in a 100-foot-radius circle centered on that point and shakes creatures and structures in contact with the ground in that area.",
             "The ground in the area becomes difficult terrain. Each creature on the ground that is concentrating must make a Fortitude saving throw. On a failed save, the creature's concentration is broken.",
-            "When you cast this spell and at the end of each turn you spend concentrating on it, each creature on the ground in the area must make a Physcial saving throw. On a failed save, the creature is knocked prone.",
+            "When you cast this spell and at the end of each turn you spend concentrating on it, each creature on the ground in the area must make a Physical saving throw. On a failed save, the creature is knocked prone.",
             "This spell can have additional effects depending on the terrain in the area, as determined by the GM.",
-            "Fissures. Fissures open throughout the spell's area at the start of your next turn after you cast the spell. A total of 1d6 such fissures open in locations chosen by the GM. Each is 1d10 x 10 feet deep, 10 feet wide, and extends from one edge of the spell's area to the opposite side. A creature standing on a spot where a fissure opens must succeed on a Physcial saving throw or fall in. A creature that successfully saves moves with the fissure's edge as it opens.",
+            "Fissures. Fissures open throughout the spell's area at the start of your next turn after you cast the spell. A total of 1d6 such fissures open in locations chosen by the GM. Each is 1d10 x 10 feet deep, 10 feet wide, and extends from one edge of the spell's area to the opposite side. A creature standing on a spot where a fissure opens must succeed on a Physical saving throw or fall in. A creature that successfully saves moves with the fissure's edge as it opens.",
             "A fissure that opens beneath a structure causes it to automatically collapse (see below).",
-            "Structures. The tremor deals 50 bludgeoning damage to any structure in contact with the ground in the area when you cast the spell and at the start of each of your turns until the spell ends. If a structure drops to 0 hit points, it collapses and potentially damages nearby creatures. A creature within half the distance of a structure's height must make a Physcial saving throw. On a failed save, the creature takes 5d6 bludgeoning damage, is knocked prone, and is buried in the rubble, requiring a DC 20 Physcial (Athletics) check as an action to escape. The GM can adjust the DC higher or lower, depending on the nature of the rubble. On a successful save, the creature takes half as much damage and doesn't fall prone or become buried."
+            "Structures. The tremor deals 50 bludgeoning damage to any structure in contact with the ground in the area when you cast the spell and at the start of each of your turns until the spell ends. If a structure drops to 0 hit points, it collapses and potentially damages nearby creatures. A creature within half the distance of a structure's height must make a Physical saving throw. On a failed save, the creature takes 5d6 bludgeoning damage, is knocked prone, and is buried in the rubble, requiring a DC 20 Physical (Athletics) check as an action to escape. The GM can adjust the DC higher or lower, depending on the nature of the rubble. On a successful save, the creature takes half as much damage and doesn't fall prone or become buried."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "5d6",
+                "type": "bludgeoning"
+            }
+        ]
     },
     {
         "name": "Eldritch Blast",
@@ -828,15 +1002,22 @@
             "A beam of crackling energy streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 force damage. The spell creates more than one beam when you reach higher levels: two beams at 5th level, three beams at 11th level, and four beams at 17th level. You can direct the beams at the same target or at different ones. Make a separate attack roll for each beam."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "1d10",
+                "type": "force"
+            }
+        ]
     },
     {
         "name": "Enhance Ability",
         "description": [
             "You touch a creature and bestow upon it a magical enhancement. Choose one of the following effects; the target gains that effect until the spell ends.",
             "<strong>Bear's Endurance.</strong> The target has advantage on Fortitude checks. It also gains 2d6 temporary hit points, which are lost when the spell ends.",
-            "<strong>Bull's Physcial.</strong> The target has advantage on Physcial checks, and his or her carrying capacity doubles.",
-            "<strong>Cat's Grace.</strong> The target has advantage on Physcial checks. It also doesn't take damage from falling 20 feet or less if it isn't incapacitated.",
+            "<strong>Bull's Physical.</strong> The target has advantage on Physical checks, and his or her carrying capacity doubles.",
+            "<strong>Cat's Grace.</strong> The target has advantage on Physical checks. It also doesn't take damage from falling 20 feet or less if it isn't incapacitated.",
             "<strong>Eagle's Splendor.</strong> The target has advantage on Mental checks.",
             "<strong>Fox's Cunning.</strong> The target has advantage on Mental checks.",
             "<strong>Owl's Mental.</strong> The target has advantage on Mental checks."
@@ -851,21 +1032,29 @@
         "description": [
             "You cause a creature or an object you can see within range to grow larger or smaller for the duration. Choose either a creature or an object that is neither worn nor carried. If the target is unwilling, it can make a Fortitude saving throw. On a success, the spell has no effect.",
             "If the target is a creature, everything it is wearing and carrying changes size with it. Any item dropped by an affected creature returns to normal size at once.",
-            "<strong>Enlarge.</strong> The target's size doubles in all dimensions, and its weight is multiplied by eight. This growth increases its size by one category-from Medium to Large, for example. If there isn't enough room for the target to double its size, the creature or object attains the maximum possible size in the space available. Until the spell ends, the target also has advantage on Physcial checks and Physcial saving throws. The target's weapons also grow to match its new size. While these weapons are enlarged, the target's attacks with them deal 1d4 extra damage.",
-            "<strong>Reduce.</strong> The target's size is halved in all dimensions, and its weight is reduced to one-eighth of normal. This reduction decreases its size by one category-from Medium to Small, for example. Until the spell ends, the target also has disadvantage on Physcial checks and Physcial saving throws. The target's weapons also shrink to match its new size. While these weapons are reduced, the target's attacks with them deal 1d4 less damage (this can't reduce the damage below 1)."
+            "<strong>Enlarge.</strong> The target's size doubles in all dimensions, and its weight is multiplied by eight. This growth increases its size by one category-from Medium to Large, for example. If there isn't enough room for the target to double its size, the creature or object attains the maximum possible size in the space available. Until the spell ends, the target also has advantage on Physical checks and Physical saving throws. The target's weapons also grow to match its new size. While these weapons are enlarged, the target's attacks with them deal 1d4 extra damage.",
+            "<strong>Reduce.</strong> The target's size is halved in all dimensions, and its weight is reduced to one-eighth of normal. This reduction decreases its size by one category-from Medium to Small, for example. Until the spell ends, the target also has disadvantage on Physical checks and Physical saving throws. The target's weapons also shrink to match its new size. While these weapons are reduced, the target's attacks with them deal 1d4 less damage (this can't reduce the damage below 1)."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "1d4",
+                "type": "less"
+            }
+        ]
     },
     {
         "name": "Entangle",
         "description": [
             "Grasping weeds and vines sprout from the ground in a 20-foot square starting form a point within range. For the duration, these plants turn the ground in the area into difficult terrain.",
-            "A creature in the area when you cast the spell must succeed on a Physcial saving throw or be restrained by the entangling plants until the spell ends. A creature restrained by the plants can use its action to make a Physcial check against your spell save DC. On a success, it frees itself.",
+            "A creature in the area when you cast the spell must succeed on a Physical saving throw or be restrained by the entangling plants until the spell ends. A creature restrained by the plants can use its action to make a Physical check against your spell save DC. On a success, it frees itself.",
             "When the spell ends, the conjured plants wilt away."
         ],
         "higherLevel": [],
-        "level": 1
+        "level": 1,
+        "save": "Physical"
     },
     {
         "name": "Enthrall",
@@ -873,7 +1062,8 @@
             "You weave a distracting string of words, causing creatures of your choice that you can see within range and that can hear you to make a Mental saving throw. Any creature that can't be charmed succeeds on this saving throw automatically, and if you or your companions are fighting a creature, it has advantage on the save. On a failed save, the target has disadvantage on Mental (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you. The spell ends if you are incapacitated or can no longer speak."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Mental"
     },
     {
         "name": "Etherealness",
@@ -906,7 +1096,8 @@
             "<strong>Sickened.</strong> The target has disadvantage on attack rolls and ability checks. At the end of each of its turns, it can make another Mental saving throw. If it succeeds, the effect ends."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Mental"
     },
     {
         "name": "Fabricate",
@@ -921,11 +1112,12 @@
     {
         "name": "Faerie Fire",
         "description": [
-            "Each object in a 20-foot cube within range is outlined in blue, green, or violet light (your choice). Any creature in the area when the spell is cast is also outlined in light if it fails a Physcial saving throw. For the duration, objects and affected creatures shed dim light in a 10-foot radius.",
+            "Each object in a 20-foot cube within range is outlined in blue, green, or violet light (your choice). Any creature in the area when the spell is cast is also outlined in light if it fails a Physical saving throw. For the duration, objects and affected creatures shed dim light in a 10-foot radius.",
             "Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can't benefit from being invisible."
         ],
         "higherLevel": [],
-        "level": 1
+        "level": 1,
+        "save": "Physical"
     },
     {
         "name": "Faithful Hound",
@@ -935,7 +1127,13 @@
             "At the start of each of your turns, the hound attempts to bite one creature within 5 feet of it that is hostile to you. The hound's attack bonus is equal to your spellcasting ability modifier + your proficiency bonus. On a hit, it deals 4d8 piercing damage."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "damage": [
+            {
+                "dice": "4d8",
+                "type": "piercing"
+            }
+        ]
     },
     {
         "name": "False Life",
@@ -954,7 +1152,8 @@
             "While frightened by this spell, a creature must take the Dash action and move away from you by the safest available route on each of its turns, unless there is nowhere to move. If the creature ends its turn in a location where it doesn't have line of sight to you, the creature can make a Mental saving throw. On a successful save, the spell ends for that creature."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Mental"
     },
     {
         "name": "Feather Fall",
@@ -973,7 +1172,14 @@
             "The spell can also be ended by greater restoration, heal, or wish."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "4d6",
+                "type": "psychic"
+            }
+        ]
     },
     {
         "name": "Find Familiar",
@@ -1026,7 +1232,14 @@
             "A humanoid killed by this spell rises at the start of your next turn as a zombie that is permanently under your command, following your verbal orders to the best of its ability."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "7d8+30",
+                "type": "necrotic"
+            }
+        ]
     },
     {
         "name": "Fire Bolt",
@@ -1035,7 +1248,14 @@
             "This spell's damage increases by 1d10 when you reach 5th level (2d10), 11th level (3d10), and 17th level (4d10)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "1d10",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Fire Shield",
@@ -1050,22 +1270,37 @@
     {
         "name": "Fire Storm",
         "description": [
-            "A storm made up of sheets of roaring flame appears in a location you choose within range. The area of the storm consists of up to ten 10-foot cubes, which you can arrange as you wish. Each cube must have at least one face adjacent to the face of another cube. Each creature in the area must make a Physcial saving throw. It takes 7d10 fire damage on a failed save, or half as much damage on a successful one.",
+            "A storm made up of sheets of roaring flame appears in a location you choose within range. The area of the storm consists of up to ten 10-foot cubes, which you can arrange as you wish. Each cube must have at least one face adjacent to the face of another cube. Each creature in the area must make a Physical saving throw. It takes 7d10 fire damage on a failed save, or half as much damage on a successful one.",
             "The fire damages objects in the area and ignites flammable objects that aren't being worn or carried. If you choose, plant life in the area is unaffected by this spell."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "7d10",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Fireball",
         "description": [
-            "A bright streak flashes from your pointing finger to a point you choose within range and then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot-radius sphere centered on that point must make a Physcial saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.",
+            "A bright streak flashes from your pointing finger to a point you choose within range and then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot-radius sphere centered on that point must make a Physical saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.",
             "The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "8d6",
+                "type": "fire"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Flame Blade",
@@ -1077,29 +1312,56 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for every two slot levels above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "attack": "melee",
+        "damage": [
+            {
+                "dice": "3d6",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Flame Strike",
         "description": [
-            "A vertical column of divine fire roars down from the heavens in a location you specify. Each creature in a 10-foot-radius, 40-foot-high cylinder centered on a point within range must make a Physcial saving throw. A creature takes 4d6 fire damage and 4d6 radiant damage on a failed save, or half as much damage on a successful one."
+            "A vertical column of divine fire roars down from the heavens in a location you specify. Each creature in a 10-foot-radius, 40-foot-high cylinder centered on a point within range must make a Physical saving throw. A creature takes 4d6 fire damage and 4d6 radiant damage on a failed save, or half as much damage on a successful one."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 6th level or higher, the fire damage or the radiant damage (your choice) increases by 1d6 for each slot level above 5th."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "4d6",
+                "type": "fire"
+            },
+            {
+                "dice": "4d6",
+                "type": "radiant"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Flaming Sphere",
         "description": [
-            "A 5-foot-diameter sphere of fire appears in an unoccupied space of your choice within range and lasts for the duration. Any creature that ends its turn within 5 feet of the sphere must make a Physcial saving throw. The creature takes 2d6 fire damage on a failed save, or half as much damage on a successful one.",
+            "A 5-foot-diameter sphere of fire appears in an unoccupied space of your choice within range and lasts for the duration. Any creature that ends its turn within 5 feet of the sphere must make a Physical saving throw. The creature takes 2d6 fire damage on a failed save, or half as much damage on a successful one.",
             "As a bonus action, you can move the sphere up to 30 feet. If you ram the sphere into a creature, that creature must make the saving throw against the sphere's damage, and the sphere stops moving this turn.",
             "When you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. The sphere ignites flammable objects not being worn or carried, and it sheds bright light in a 20-foot radius and dim light for an additional 20 feet."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d6 for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "2d6",
+                "type": "fire"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Flesh to Stone",
@@ -1110,7 +1372,8 @@
             "If you maintain your concentration on this spell for the entire possible duration, the creature is turned to stone until the effect is removed."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Fortitude"
     },
     {
         "name": "Floating Disk",
@@ -1164,7 +1427,8 @@
             "This spell can't be dispelled by dispel magic."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Mental"
     },
     {
         "name": "Foresight",
@@ -1188,23 +1452,32 @@
         "name": "Freezing Sphere",
         "description": [
             "A frigid globe of cold energy streaks from your fingertips to a point of your choice within range, where it explodes in a 60-foot-radius sphere. Each creature within the area must make a Fortitude saving throw. On a failed save, a creature takes 10d6 cold damage. On a successful save, it takes half as much damage.",
-            "If the globe strikes a body of water or a liquid that is principally water (not including water-based creatures), it freezes the liquid to a depth of 6 inches over an area 30 feet square. This ice lasts for 1 minute. Creatures that were swimming on the surface of frozen water are trapped in the ice. A trapped creature can use an action to make a Physcial check against your spell save DC to break free.",
+            "If the globe strikes a body of water or a liquid that is principally water (not including water-based creatures), it freezes the liquid to a depth of 6 inches over an area 30 feet square. This ice lasts for 1 minute. Creatures that were swimming on the surface of frozen water are trapped in the ice. A trapped creature can use an action to make a Physical check against your spell save DC to break free.",
             "You can refrain from firing the globe after completing the spell, if you wish. A small globe about the size of a sling stone, cool to the touch, appears in your hand. At any time, you or a creature you give the globe to can throw the globe (to a range of 40 feet) or hurl it with a sling (to the sling's normal range). It shatters on impact, with the same effect as the normal casting of the spell. You can also set the globe down without shattering it. After 1 minute, if the globe hasn't already shattered, it explodes."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th level or higher, the damage increases by 1d6 for each slot level above 6th."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "10d6",
+                "type": "cold"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Gaseous Form",
         "description": [
             "You transform a willing creature you touch, along with everything it's wearing and carrying, into a misty cloud for the duration. The spell ends if the creature drops to 0 hit points. An incorporeal creature isn't affected.",
-            "While in this form, the target's only method of movement is a flying speed of 10 feet. The target can enter and occupy the space of another creature. The target has resistance to nonmagical damage, and it has advantage on Physcial, Physcial, and Fortitude saving throws. The target can pass through small holes, narrow openings, and even mere cracks, though it treats liquids as though they were solid surfaces. The target can't fall and remains hovering in the air even when stunned or otherwise incapacitated.",
+            "While in this form, the target's only method of movement is a flying speed of 10 feet. The target can enter and occupy the space of another creature. The target has resistance to nonmagical damage, and it has advantage on Physical, Physical, and Fortitude saving throws. The target can pass through small holes, narrow openings, and even mere cracks, though it treats liquids as though they were solid surfaces. The target can't fall and remains hovering in the air even when stunned or otherwise incapacitated.",
             "While in the form of a misty cloud, the target can't talk or manipulate objects, and any objects it was carrying or holding can't be dropped, used, or otherwise interacted with. The target can't attack or cast spells."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Fortitude"
     },
     {
         "name": "Gate",
@@ -1227,7 +1500,14 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th or 8th level, the duration is 1 year. When you cast this spell using a spell slot of 9th level, the spell lasts until it is ended by one of the spells mentioned above."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "5d10",
+                "type": "psychic"
+            }
+        ]
     },
     {
         "name": "Gentle Repose",
@@ -1276,13 +1556,15 @@
             "You decide what triggers the glyph when you cast the spell. For glyphs inscribed on a surface, the most typical triggers include touching or standing on the glyph, removing another object covering the glyph, approaching within a certain distance of the glyph, or manipulating the object on which the glyph is inscribed. For glyphs inscribed within an object, the most common triggers include opening that object, approaching within a certain distance of the object, or seeing or reading the glyph. Once a glyph is triggered, this spell ends.",
             "You can further refine the trigger so the spell activates only under certain circumstances or according to physical characteristics (such as height or weight), creature kind (for example, the ward could be set to affect aberrations or drow), or alignment. You can also set conditions for creatures that don't trigger the glyph, such as those who say a certain password.",
             "When you inscribe the glyph, choose *explosive runes* or a *spell glyph*.",
-            "<strong>Explosive Runes.</strong> When triggered, the glyph erupts with magical energy in a 20-foot-radius sphere centered on the glyph. The sphere spreads around corners. Each creature in the area must make a Physcial saving throw. A creature takes 5d8 acid, cold, fire, lightning, or thunder damage on a failed saving throw (your choice when you create the glyph), or half as much damage on a successful one.",
+            "<strong>Explosive Runes.</strong> When triggered, the glyph erupts with magical energy in a 20-foot-radius sphere centered on the glyph. The sphere spreads around corners. Each creature in the area must make a Physical saving throw. A creature takes 5d8 acid, cold, fire, lightning, or thunder damage on a failed saving throw (your choice when you create the glyph), or half as much damage on a successful one.",
             "<strong>Spell Glyph.</strong> You can store a prepared spell of 3rd level or lower in the glyph by casting it as part of creating the glyph. The spell must target a single creature or an area. The spell being stored has no immediate effect when cast in this way. When the glyph is triggered, the stored spell is cast. If the spell has a target, it targets the creature that triggered the glyph. If the spell affects an area, the area is centered on that creature. If the spell summons hostile creatures or creates harmful objects or traps, they appear as close as possible to the intruder and attack it. If the spell requires concentration, it lasts until the end of its full duration."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the damage of an explosive runes glyph increases by 1d8 for each slot level above 3rd. If you create a spell glyph, you can store any spell of up to the same level as the slot you use for the glyph of warding."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Physical",
+        "upcast": "1d8"
     },
     {
         "name": "Goodberry",
@@ -1297,10 +1579,11 @@
         "name": "Grease",
         "description": [
             "Slick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.",
-            "When the grease appears, each creature standing in its area must succeed on a Physcial saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Physcial saving throw or fall prone."
+            "When the grease appears, each creature standing in its area must succeed on a Physical saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Physical saving throw or fall prone."
         ],
         "higherLevel": [],
-        "level": 1
+        "level": 1,
+        "save": "Physical"
     },
     {
         "name": "Greater Invisibility",
@@ -1326,10 +1609,11 @@
         "name": "Guardian of Faith",
         "description": [
             "A Large spectral guardian appears and hovers for the duration in an unoccupied space of your choice that you can see within range. The guardian occupies that space and is indistinct except for a gleaming sword and shield emblazoned with the symbol of your deity.",
-            "Any creature hostile to you that moves to a space within 10 feet of the guardian for the first time on a turn must succeed on a Physcial saving throw. The creature takes 20 radiant damage on a failed save, or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage."
+            "Any creature hostile to you that moves to a space within 10 feet of the guardian for the first time on a turn must succeed on a Physical saving throw. The creature takes 20 radiant damage on a failed save, or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "save": "Physical"
     },
     {
         "name": "Guards and Wards",
@@ -1368,18 +1652,27 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "4d6",
+                "type": "radiant"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Gust of Wind",
         "description": [
-            "A line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the spell's duration. Each creature that starts its turn in the line must succeed on a Physcial saving throw or be pushed 15 feet away from you in a direction following the line.",
+            "A line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the spell's duration. Each creature that starts its turn in the line must succeed on a Physical saving throw or be pushed 15 feet away from you in a direction following the line.",
             "Any creature in the line must spend 2 feet of movement for every 1 foot it moves when moving closer to you.",
             "The gust disperses gas or vapor, and it extinguishes candles, torches, and similar unprotected flames in the area. It causes protected flames, such as those of lanterns, to dance wildly and has a 50 percent chance to extinguish them.",
             "As a bonus action on each of your turns before the spell ends, you can change the direction in which the line blasts from you."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Physical"
     },
     {
         "name": "Hallow",
@@ -1399,7 +1692,8 @@
             "<strong>Tongues.</strong> Affected creatures can communicate with any other creature in the area, even if they don't share a common language."
         ],
         "higherLevel": [],
-        "level": 5
+        "level": 5,
+        "save": "Mental"
     },
     {
         "name": "Hallucinatory Terrain",
@@ -1416,16 +1710,24 @@
             "You unleash a virulent disease on a creature that you can see within range. The target must make a Fortitude saving throw. On a failed save, it takes 14d6 necrotic damage, or half as much damage on a successful save. The damage can't reduce the target's hit points below 1. If the target fails the saving throw, its hit point maximum is reduced for 1 hour by an amount equal to the necrotic damage it took. Any effect that removes a disease allows a creature's hit point maximum to return to normal before that time passes."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "14d6",
+                "type": "necrotic"
+            }
+        ]
     },
     {
         "name": "Haste",
         "description": [
-            "Choose a willing creature that you can see within range. Until the spell ends, the target's speed is doubled, it gains a +2 bonus to AC, it has advantage on Physcial saving throws, and it gains an additional action on each of its turns. That action can be used only to take the Attack (one weapon attack only), Dash, Disengage, Hide, or Use an Object action.",
+            "Choose a willing creature that you can see within range. Until the spell ends, the target's speed is doubled, it gains a +2 bonus to AC, it has advantage on Physical saving throws, and it gains an additional action on each of its turns. That action can be used only to take the Attack (one weapon attack only), Dash, Disengage, Hide, or Use an Object action.",
             "When the spell ends, the target can't move or take actions until after its next turn, as a wave of lethargy sweeps over it."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Physical"
     },
     {
         "name": "Heal",
@@ -1445,7 +1747,9 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the healing increases by 1d4 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "heal": "1d4",
+        "upcast": "1d4"
     },
     {
         "name": "Heat Metal",
@@ -1456,17 +1760,33 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "2d8",
+                "type": "fire"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Hellish Rebuke",
         "description": [
-            "You point your finger, and the creature that damaged you is momentarily surrounded by hellish flames. The creature must make a Physcial saving throw. It takes 2d10 fire damage on a failed save, or half as much damage on a successful one."
+            "You point your finger, and the creature that damaged you is momentarily surrounded by hellish flames. The creature must make a Physical saving throw. It takes 2d10 fire damage on a failed save, or half as much damage on a successful one."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "2d10",
+                "type": "fire"
+            }
+        ],
+        "upcast": "1d10"
     },
     {
         "name": "Heroes' Feast",
@@ -1475,7 +1795,8 @@
             "A creature that partakes of the feast gains several benefits. The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Mental saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Mental"
     },
     {
         "name": "Heroism",
@@ -1492,7 +1813,8 @@
             "At the end of each of its turns, and each time it takes damage, the target can make another Mental saving throw. The target had advantage on the saving throw if it's triggered by damage. On a success, the spell ends."
         ],
         "higherLevel": [],
-        "level": 1
+        "level": 1,
+        "save": "Mental"
     },
     {
         "name": "Hold Monster",
@@ -1512,7 +1834,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, you can target one additional humanoid for each slot level above 2nd. The humanoids must be within 30 feet of each other when you target them."
         ],
-        "level": 2
+        "level": 2,
+        "save": "Mental"
     },
     {
         "name": "Holy Aura",
@@ -1520,7 +1843,8 @@
             "Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends. In addition, when a fiend or an undead hits an affected creature with a melee attack, the aura flashes with brilliant light. The attacker must succeed on a Fortitude saving throw or be blinded until the spell ends."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Fortitude"
     },
     {
         "name": "Hunter's Mark",
@@ -1539,18 +1863,31 @@
             "The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Mental"
     },
     {
         "name": "Ice Storm",
         "description": [
-            "A hail of rock-hard ice pounds to the ground in a 20-foot-radius, 40-foot-high cylinder centered on a point within range. Each creature in the cylinder must make a Physcial saving throw. A creature takes 2d8 bludgeoning damage and 4d6 cold damage on a failed save, or half as much damage on a successful one.",
+            "A hail of rock-hard ice pounds to the ground in a 20-foot-radius, 40-foot-high cylinder centered on a point within range. Each creature in the cylinder must make a Physical saving throw. A creature takes 2d8 bludgeoning damage and 4d6 cold damage on a failed save, or half as much damage on a successful one.",
             "Hailstones turn the storm's area of effect into difficult terrain until the end of your next turn."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 5th level or higher, the bludgeoning damage increases by 1d8 for each slot level above 4th."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "2d8",
+                "type": "bludgeoning"
+            },
+            {
+                "dice": "4d6",
+                "type": "cold"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Identify",
@@ -1592,17 +1929,25 @@
             "You can use a particular special component to create only one prison at a time. If you cast the spell again using the same component, the target of the first casting is immediately freed from its binding."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "save": "Mental"
     },
     {
         "name": "Incendiary Cloud",
         "description": [
             "A swirling cloud of smoke shot through with white-hot embers appears in a 20-foot-radius sphere centered on a point within range. The cloud spreads around corners and is heavily obscured. It lasts for the duration or until a wind of moderate or greater speed (at least 10 miles per hour) disperses it.",
-            "When the cloud appears, each creature in it must make a Physcial saving throw. A creature takes 10d8 fire damage on a failed save, or half as much damage on a successful one. A creature must also make this saving throw when it enters the spell's area for the first time on a turn or ends its turn there.",
+            "When the cloud appears, each creature in it must make a Physical saving throw. A creature takes 10d8 fire damage on a failed save, or half as much damage on a successful one. A creature must also make this saving throw when it enters the spell's area for the first time on a turn or ends its turn there.",
             "The cloud moves 10 feet directly away from you in a direction that you choose at the start of each of your turns."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "10d8",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Inflict Wounds",
@@ -1612,7 +1957,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "attack": "melee",
+        "damage": [
+            {
+                "dice": "3d10",
+                "type": "necrotic"
+            }
+        ],
+        "upcast": "1d10"
     },
     {
         "name": "Insect Plague",
@@ -1623,7 +1976,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d10 for each slot level above 5th."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "4d10",
+                "type": "piercing"
+            }
+        ],
+        "upcast": "1d10"
     },
     {
         "name": "Instant Summons",
@@ -1650,10 +2011,11 @@
         "name": "Irresistible Dance",
         "description": [
             "Choose one creature that you can see within range. The target begins a comic dance in place: shuffling, tapping its feet, and capering for the duration. Creatures that can't be charmed are immune to this spell.",
-            "A dancing creature must use all its movement to dance without leaving its space and has disadvantage on Physcial saving throws and attack rolls. While the target is affected by this spell, other creatures have advantage on attack rolls against it. As an action, a dancing creature makes a Mental saving throw to regain control of itself. On a successful save, the spell ends."
+            "A dancing creature must use all its movement to dance without leaving its space and has disadvantage on Physical saving throws and attack rolls. While the target is affected by this spell, other creatures have advantage on attack rolls against it. As an action, a dancing creature makes a Mental saving throw to regain control of itself. On a successful save, the spell ends."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Physical"
     },
     {
         "name": "Jump",
@@ -1699,27 +2061,37 @@
             "When the spell ends, the target floats gently to the ground if it is still aloft."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Fortitude"
     },
     {
         "name": "Light",
         "description": [
             "You touch one object that is no larger than 10 feet in any dimension. Until the spell ends, the object sheds bright light in a 20-foot radius and dim light for an additional 20 feet. The light can be colored as you like. Completely covering the object with something opaque blocks the light. The spell ends if you cast it again or dismiss it as an action.",
-            "If you target an object held or worn by a hostile creature, that creature must succeed on a Physcial saving throw to avoid the spell."
+            "If you target an object held or worn by a hostile creature, that creature must succeed on a Physical saving throw to avoid the spell."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "save": "Physical"
     },
     {
         "name": "Lightning Bolt",
         "description": [
-            "A stroke of lightning forming a line 100 feet long and 5 feet wide blasts out from you in a direction you choose. Each creature in the line must make a Physcial saving throw. A creature takes 8d6 lightning damage on a failed save, or half as much damage on a successful one.",
+            "A stroke of lightning forming a line 100 feet long and 5 feet wide blasts out from you in a direction you choose. Each creature in the line must make a Physical saving throw. A creature takes 8d6 lightning damage on a failed save, or half as much damage on a successful one.",
             "The lightning ignites flammable objects in the area that aren't being worn or carried."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "8d6",
+                "type": "lightning"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Locate Animals or Plants",
@@ -1762,7 +2134,7 @@
     {
         "name": "Mage Armor",
         "description": [
-            "You touch a willing creature who isn't wearing armor, and a protective magical force surrounds it until the spell ends. The target's base AC becomes 13 + its Physcial modifier. The spell ends if the target dons armor or if you dismiss the spell as an action."
+            "You touch a willing creature who isn't wearing armor, and a protective magical force surrounds it until the spell ends. The target's base AC becomes 13 + its Physical modifier. The spell ends if the target dons armor or if you dismiss the spell as an action."
         ],
         "higherLevel": [],
         "level": 1
@@ -1790,7 +2162,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the duration increases by 1 hour for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Mental"
     },
     {
         "name": "Magic Jar",
@@ -1804,7 +2177,8 @@
             "When the spell ends, the container is destroyed."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Mental"
     },
     {
         "name": "Magic Missile",
@@ -1814,7 +2188,13 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the spell creates one more dart for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "damage": [
+            {
+                "dice": "1d4+1",
+                "type": "force"
+            }
+        ]
     },
     {
         "name": "Magic Mouth",
@@ -1867,7 +2247,9 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 6th level or higher, the healing increases by 1d8 for each slot level above 5th."
         ],
-        "level": 5
+        "level": 5,
+        "heal": "3d8",
+        "upcast": "1d8"
     },
     {
         "name": "Mass Heal",
@@ -1885,7 +2267,9 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the healing increases by 1d4 for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "heal": "1d4",
+        "upcast": "1d4"
     },
     {
         "name": "Mass Suggestion",
@@ -1898,7 +2282,8 @@
         "higherLevel": [
             "When you cast this spell using a 7th-level spell slot, the duration is 10 days. When you use an 8th-level spell slot, the duration is 30 days. When you use a 9th-level spell slot, the duration is a year and a day."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Mental"
     },
     {
         "name": "Maze",
@@ -1918,7 +2303,13 @@
             "Minor physical damage to the stone doesn't harm you, but its partial destruction or a change in its shape (to the extent that you no longer fit within it) expels you and deals 6d6 bludgeoning damage to you. The stone's complete destruction (or transmutation into a different substance) expels you and deals 50 bludgeoning damage to you. If expelled, you fall prone in an unoccupied space closest to where you first entered."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "damage": [
+            {
+                "dice": "6d6",
+                "type": "bludgeoning"
+            }
+        ]
     },
     {
         "name": "Message",
@@ -1932,11 +2323,22 @@
     {
         "name": "Meteor Swarm",
         "description": [
-            "Blazing orbs of fire plummet to the ground at four different points you can see within range. Each creature in a 40-foot-radius sphere centered on each point you choose must make a Physcial saving throw. The sphere spreads around corners. A creature takes 20d6 fire damage and 20d6 bludgeoning damage on a failed save, or half as much damage on a successful one. A creature in the area of more than one fiery burst is affected only once.",
+            "Blazing orbs of fire plummet to the ground at four different points you can see within range. Each creature in a 40-foot-radius sphere centered on each point you choose must make a Physical saving throw. The sphere spreads around corners. A creature takes 20d6 fire damage and 20d6 bludgeoning damage on a failed save, or half as much damage on a successful one. A creature in the area of more than one fiery burst is affected only once.",
             "The spell damages objects in the area and ignites flammable objects that aren't being worn or carried."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "20d6",
+                "type": "fire"
+            },
+            {
+                "dice": "20d6",
+                "type": "bludgeoning"
+            }
+        ]
     },
     {
         "name": "Mind Blank",
@@ -1974,7 +2376,7 @@
             "Three illusory duplicates of yourself appear in your space. Until the spell ends, the duplicates move with you and mimic your actions, shifting position so it's impossible to track which image is real. You can use your action to dismiss the illusory duplicates.",
             "Each time a creature targets you with an attack during the spell's duration, roll a d20 to determine whether the attack instead targets one of your duplicates.",
             "If you have three duplicates, you must roll a 6 or higher to change the attack's target to a duplicate. With two duplicates, you must roll an 8 or higher. With one duplicate, you must roll an 11 or higher.",
-            "A duplicate's AC equals 10 + your Physcial modifier. If an attack hits a duplicate, the duplicate is destroyed. A duplicate can be destroyed only by an attack that hits it. It ignores all other damage and effects. The spell ends when all three duplicates are destroyed.",
+            "A duplicate's AC equals 10 + your Physical modifier. If an attack hits a duplicate, the duplicate is destroyed. A duplicate can be destroyed only by an attack that hits it. It ignores all other damage and effects. The spell ends when all three duplicates are destroyed.",
             "A creature is unaffected by this spell if it can't see, if it relies on senses other than sight, such as blindsight, or if it can perceive illusions as false, as with truesight."
         ],
         "higherLevel": [],
@@ -2010,7 +2412,8 @@
         "higherLevel": [
             "If you cast this spell using a spell slot of 6th level or higher, you can alter the target's memories of an event that took place up to 7 days ago (6th level), 30 days ago (7th level), 1 year ago (8th level), or any time in the creature's past (9th level)."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Mental"
     },
     {
         "name": "Moonbeam",
@@ -2023,7 +2426,14 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1dl0 for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "2d10",
+                "type": "radiant"
+            }
+        ]
     },
     {
         "name": "Move Earth",
@@ -2048,7 +2458,7 @@
     {
         "name": "Pass Without Trace",
         "description": [
-            "A veil of shadows and silence radiates from you, masking you and your companions from detection. For the duration, each creature you choose within 30 feet of you (including you) has a +10 bonus to Physcial (Stealth) checks and can't be tracked except by magical means. A creature that receives this bonus leaves behind no tracks or other traces of its passage."
+            "A veil of shadows and silence radiates from you, masking you and your companions from detection. For the duration, each creature you choose within 30 feet of you (including you) has a +10 bonus to Physical (Stealth) checks and can't be tracked except by magical means. A creature that receives this bonus leaves behind no tracks or other traces of its passage."
         ],
         "higherLevel": [],
         "level": 2
@@ -2070,7 +2480,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 5th level or higher, the damage increases by 1d10 for each slot level above 4th."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "4d10",
+                "type": "psychic"
+            }
+        ],
+        "upcast": "1d10"
     },
     {
         "name": "Phantom Steed",
@@ -2103,7 +2521,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of a higher level, the duration increases to 10 days with a 6th-level slot, to 30 days with a 7th-level slot, to 180 days with an 8th-level slot, and to a year and a day with a 9th-level spell slot."
         ],
-        "level": 5
+        "level": 5,
+        "save": "Mental"
     },
     {
         "name": "Plane Shift",
@@ -2113,7 +2532,9 @@
             "You can use this spell to banish an unwilling creature to another plane. Choose a creature within your reach and make a melee spell attack against it. On a hit, the creature must make a Mental saving throw. If the creature fails this save, it is transported to a random location on the plane of existence you specify. A creature so transported must find its own way back to your current plane of existence."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "attack": "melee",
+        "save": "Mental"
     },
     {
         "name": "Plant Growth",
@@ -2133,7 +2554,14 @@
             "This spell's damage increases by 1d12 when you reach 5th level (2d12), 11th level (3d12), and 17th level (4d12)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "1d12",
+                "type": "poison"
+            }
+        ]
     },
     {
         "name": "Polymorph",
@@ -2145,7 +2573,8 @@
             "The target's gear melds into the new form. The creature can't activate, use, wield, or otherwise benefit from any of its equipment."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "save": "Mental"
     },
     {
         "name": "Power Word Kill",
@@ -2162,7 +2591,8 @@
             "The stunned target must make a Fortitude saving throw at the end of each of its turns. On a successful save, this stunning effect ends."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Fortitude"
     },
     {
         "name": "Prayer of Healing",
@@ -2172,7 +2602,9 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the healing increases by 1d8 for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "heal": "2d8",
+        "upcast": "1d8"
     },
     {
         "name": "Prestidigitation",
@@ -2192,7 +2624,7 @@
     {
         "name": "Prismatic Spray",
         "description": [
-            "Eight multicolored rays of light flash from your hand. Each ray is a different color and has a different power and purpose. Each creature in a 60-foot cone must make a Physcial saving throw. For each target, roll a d8 to determine which color ray affects it.",
+            "Eight multicolored rays of light flash from your hand. Each ray is a different color and has a different power and purpose. Each creature in a 60-foot cone must make a Physical saving throw. For each target, roll a d8 to determine which color ray affects it.",
             "<strong>1. Red.</strong> The target takes 10d6 fire damage on a failed save, or half as much damage on a successful one.",
             "<strong>2. Orange.</strong> The target takes 10d6 acid damage on a failed save, or half as much damage on a successful one.",
             "<strong>3. Yellow.</strong> The target takes 10d6 lightning damage on a failed save, or half as much damage on a successful one.",
@@ -2203,14 +2635,37 @@
             "<strong>8. Special.</strong> The target is struck by two rays. Roll twice more, rerolling any 8."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "10d6",
+                "type": "fire"
+            },
+            {
+                "dice": "10d6",
+                "type": "acid"
+            },
+            {
+                "dice": "10d6",
+                "type": "lightning"
+            },
+            {
+                "dice": "10d6",
+                "type": "poison"
+            },
+            {
+                "dice": "10d6",
+                "type": "cold"
+            }
+        ]
     },
     {
         "name": "Prismatic Wall",
         "description": [
             "A shimmering, multicolored plane of light forms a vertical opaque wall--up to 90 feet long, 30 feet high, and 1 inch thick--centered on a point you can see within range. Alternatively, you can shape the wall into a sphere up to 30 feet in diameter centered on a point you choose within range. The wall remains in place for the duration. If you position the wall so that it passes through a space occupied by a creature, the spell fails, and your action and the spell slot are wasted.",
             "The wall sheds bright light out to a range of 100 feet and dim light for an additional 100 feet. You and creatures you designate at the time you cast the spell can pass through and remain near the wall without harm. If another creature that can see the wall moves to within 20 feet of it or starts its turn there, the creature must succeed on a Fortitude saving throw or become blinded for 1 minute.",
-            "The wall consists of seven layers, each with a different color. When a creature attempts to reach into or pass through the wall, it does so one layer at a time through all the wall's layers. As it passes or reaches through each layer, the creature must make a Physcial saving throw or be affected by that layer's properties as described below.",
+            "The wall consists of seven layers, each with a different color. When a creature attempts to reach into or pass through the wall, it does so one layer at a time through all the wall's layers. As it passes or reaches through each layer, the creature must make a Physical saving throw or be affected by that layer's properties as described below.",
             "The wall can be destroyed, also one layer at a time, in order from red to violet, by means specific to each layer. Once a layer is destroyed, it remains so for the duration of the spell. A rod of cancellation destroys a prismatic wall, but an antimagic field has no effect on it.",
             "<strong>1. Red.</strong> The creature takes 10d6 fire damage on a failed save, or half as much damage on a successful one. While this layer is in place, nonmagical ranged attacks can't pass through the wall. The layer can be destroyed by dealing at least 25 cold damage to it.",
             "<strong>2. Orange.</strong> The creature takes 10d6 acid damage on a failed save, or half as much damage on a successful one. While this layer is in place, magical ranged attacks can't pass through the wall. The layer is destroyed by a strong wind.",
@@ -2222,7 +2677,30 @@
             "<strong>7. Violet.</strong> On a failed save, the creature is blinded. It must then make a Mental saving throw at the start of your next turn. A successful save ends the blindness. If it fails that save, the creature is transported to another plane of the GM's choosing and is no longer blinded. (Typically, a creature that is on a plane that isn't its home plane is banished home, while other creatures are usually cast into the Astral or Ethereal planes.) This layer is destroyed by a dispel magic spell or a similar spell of equal or higher level that can end spells and magical effects."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "10d6",
+                "type": "fire"
+            },
+            {
+                "dice": "10d6",
+                "type": "acid"
+            },
+            {
+                "dice": "10d6",
+                "type": "lightning"
+            },
+            {
+                "dice": "10d6",
+                "type": "poison"
+            },
+            {
+                "dice": "10d6",
+                "type": "cold"
+            }
+        ]
     },
     {
         "name": "Private Sanctum",
@@ -2250,7 +2728,14 @@
             "This spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "1d8",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Programmed Illusion",
@@ -2322,11 +2807,13 @@
     {
         "name": "Ray of Enfeeblement",
         "description": [
-            "A black beam of enervating energy springs from your finger toward a creature within range. Make a ranged spell attack against the target. On a hit, the target deals only half damage with weapon attacks that use Physcial until the spell ends.",
+            "A black beam of enervating energy springs from your finger toward a creature within range. Make a ranged spell attack against the target. On a hit, the target deals only half damage with weapon attacks that use Physical until the spell ends.",
             "At the end of each of the target's turns, it can make a Fortitude saving throw against the spell. On a success, the spell ends."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "attack": "ranged",
+        "save": "Fortitude"
     },
     {
         "name": "Ray of Frost",
@@ -2335,7 +2822,14 @@
             "The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "1d8",
+                "type": "cold"
+            }
+        ]
     },
     {
         "name": "Regenerate",
@@ -2383,13 +2877,14 @@
     {
         "name": "Resilient Sphere",
         "description": [
-            "A sphere of shimmering force encloses a creature or object of Large size or smaller within range. An unwilling creature must make a Physcial saving throw. On a failed save, the creature is enclosed for the duration.",
+            "A sphere of shimmering force encloses a creature or object of Large size or smaller within range. An unwilling creature must make a Physical saving throw. On a failed save, the creature is enclosed for the duration.",
             "Nothing--not physical objects, energy, or other spell effects--can pass through the barrier, in or out, though a creature in the sphere can breathe there. The sphere is immune to all damage, and a creature or object inside can't be damaged by attacks or effects originating from outside, nor can a creature inside the sphere damage anything outside it.",
             "The sphere is weightless and just large enough to contain the creature or object inside. An enclosed creature can use its action to push against the sphere's walls and thus roll the sphere at up to half the creature's speed. Similarly, the globe can be picked up and moved by other creatures.",
             "A disintegrate spell targeting the globe destroys it without harming anything inside it."
         ],
         "higherLevel": [],
-        "level": 4
+        "level": 4,
+        "save": "Physical"
     },
     {
         "name": "Resistance",
@@ -2414,12 +2909,13 @@
     {
         "name": "Reverse Gravity",
         "description": [
-            "This spell reverses gravity in a 50-foot-radius, 100-foot high cylinder centered on a point within range. All creatures and objects that aren't somehow anchored to the ground in the area fall upward and reach the top of the area when you cast this spell. A creature can make a Physcial saving throw to grab onto a fixed object it can reach, thus avoiding the fall.",
+            "This spell reverses gravity in a 50-foot-radius, 100-foot high cylinder centered on a point within range. All creatures and objects that aren't somehow anchored to the ground in the area fall upward and reach the top of the area when you cast this spell. A creature can make a Physical saving throw to grab onto a fixed object it can reach, thus avoiding the fall.",
             "If some solid object (such as a ceiling) is encountered in this fall, falling objects and creatures strike it just as they would during a normal downward fall. If an object or creature reaches the top of the area without striking anything, it remains there, oscillating slightly, for the duration.",
             "At the end of the duration, affected objects and creatures fall back down."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Physical"
     },
     {
         "name": "Revivify",
@@ -2443,11 +2939,18 @@
     {
         "name": "Sacred Flame",
         "description": [
-            "Flame-like radiance descends on a creature that you can see within range. The target must succeed on a Physcial saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.",
+            "Flame-like radiance descends on a creature that you can see within range. The target must succeed on a Physical saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.",
             "The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "1d8",
+                "type": "radiant"
+            }
+        ]
     },
     {
         "name": "Sanctuary",
@@ -2456,7 +2959,8 @@
             "If the warded creature makes an attack or casts a spell that affects an enemy creature, this spell ends."
         ],
         "higherLevel": [],
-        "level": 1
+        "level": 1,
+        "save": "Mental"
     },
     {
         "name": "Scorching Ray",
@@ -2467,7 +2971,14 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, you create one additional ray for each slot level above 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "attack": "ranged",
+        "damage": [
+            {
+                "dice": "2d6",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Scrying",
@@ -2489,7 +3000,8 @@
             "Instead of targeting a creature, you can choose a location you have seen before as the target of this spell. When you do, the sensor appears at that location and doesn't move."
         ],
         "higherLevel": [],
-        "level": 5
+        "level": 5,
+        "save": "Mental"
     },
     {
         "name": "Secret Chest",
@@ -2518,7 +3030,8 @@
             "A creature can use its action to inspect a target and make an Mental (Investigation) check against your spell save DC. If it succeeds, it becomes aware that the target is disguised."
         ],
         "higherLevel": [],
-        "level": 5
+        "level": 5,
+        "save": "Mental"
     },
     {
         "name": "Sending",
@@ -2561,7 +3074,14 @@
         "higherLevel": [
             "When you cast this spell using a 3 or higher level spell slot, the damage of the spell increases by 1d8 for each level of higher spell slot 2."
         ],
-        "level": 2
+        "level": 2,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "3d8",
+                "type": "thunder"
+            }
+        ]
     },
     {
         "name": "Shield",
@@ -2582,7 +3102,7 @@
     {
         "name": "Shillelagh",
         "description": [
-            "The wood of a club or a quarterstaff you are holding is imbued with nature's power. For the duration, you can use your spellcasting ability instead of Physcial for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8. The weapon also becomes magical, if it isn't already. The spell ends if you cast it again or if you let go of the weapon."
+            "The wood of a club or a quarterstaff you are holding is imbued with nature's power. For the duration, you can use your spellcasting ability instead of Physical for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8. The weapon also becomes magical, if it isn't already. The spell ends if you cast it again or if you let go of the weapon."
         ],
         "higherLevel": [],
         "level": 0
@@ -2594,7 +3114,14 @@
             "The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "attack": "melee",
+        "damage": [
+            {
+                "dice": "1d8",
+                "type": "lightning"
+            }
+        ]
     },
     {
         "name": "Silence",
@@ -2642,22 +3169,24 @@
         "name": "Sleet Storm",
         "description": [
             "Until the spell ends, freezing rain and sleet fall in a 20-foot-tall cylinder with a 40-foot radius centered on a point you choose within range. The area is heavily obscured, and exposed flames in the area are doused.",
-            "The ground in the area is covered with slick ice, making it difficult terrain. When a creature enters the spell's area for the first time on a turn or starts its turn there, it must make a Physcial saving throw. On a failed save, it falls prone.",
+            "The ground in the area is covered with slick ice, making it difficult terrain. When a creature enters the spell's area for the first time on a turn or starts its turn there, it must make a Physical saving throw. On a failed save, it falls prone.",
             "If a creature is concentrating in the spell's area, the creature must make a successful Fortitude saving throw against your spell save DC or lose concentration."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Physical"
     },
     {
         "name": "Slow",
         "description": [
             "You alter time around up to six creatures of your choice in a 40-foot cube within range. Each target must succeed on a Mental saving throw or be affected by this spell for the duration.",
-            "An affected target's speed is halved, it takes a -2 penalty to AC and Physcial saving throws, and it can't use reactions. On its turn, it can use either an action or a bonus action, not both. Regardless of the creature's abilities or magic items, it can't make more than one melee or ranged attack during its turn.",
+            "An affected target's speed is halved, it takes a -2 penalty to AC and Physical saving throws, and it can't use reactions. On its turn, it can use either an action or a bonus action, not both. Regardless of the creature's abilities or magic items, it can't make more than one melee or ranged attack during its turn.",
             "If the creature attempts to cast a spell with a casting time of 1 action, roll a d20. On an 11 or higher, the spell doesn't take effect until the creature's next turn, and the creature must use its action on that turn to complete the spell. If it can't, the spell is wasted.",
             "A creature affected by this spell makes another Mental saving throw at the end of its turn. On a successful save, the effect ends for it."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Mental"
     },
     {
         "name": "Spare the Dying",
@@ -2711,7 +3240,13 @@
             "The transformation of the ground is camouflaged to look natural. Any creature that can't see the area at the time the spell is cast can make a Mental (Perception) check against your spell save DC to recognize the terrain as hazardous before entering it."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "damage": [
+            {
+                "dice": "2d4",
+                "type": "piercing"
+            }
+        ]
     },
     {
         "name": "Spirit Guardians",
@@ -2722,7 +3257,19 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d8 for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "3d8",
+                "type": "radiant"
+            },
+            {
+                "dice": "3d8",
+                "type": "necrotic"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Spiritual Weapon",
@@ -2734,7 +3281,8 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for every two slot levels above the 2nd."
         ],
-        "level": 2
+        "level": 2,
+        "attack": "melee"
     },
     {
         "name": "Stinking Cloud",
@@ -2744,7 +3292,8 @@
             "A moderate wind (at least 10 miles per hour) disperses the cloud after 4 rounds. A strong wind (at least 20 miles per hour) disperses it after 1 round."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Fortitude"
     },
     {
         "name": "Stone Shape",
@@ -2768,12 +3317,35 @@
             "A churning storm cloud forms, centered on a point you can see and spreading to a radius of 360 feet. Lightning flashes in the area, thunder booms, and strong winds roar. Each creature under the cloud (no more than 5,000 feet beneath the cloud) when it appears must make a Fortitude saving throw. On a failed save, a creature takes 2d6 thunder damage and becomes deafened for 5 minutes.",
             "Each round you maintain concentration on this spell, the storm produces additional effects on your turn.",
             "<strong>Round 2.</strong> Acidic rain falls from the cloud. Each creature and object under the cloud takes 1d6 acid damage.",
-            "<strong>Round 3.</strong> You call six bolts of lightning from the cloud to strike six creatures or objects of your choice beneath the cloud. A given creature or object can't be struck by more than one bolt. A struck creature must make a Physcial saving throw. The creature takes 10d6 lightning damage on a failed save, or half as much damage on a successful one.",
+            "<strong>Round 3.</strong> You call six bolts of lightning from the cloud to strike six creatures or objects of your choice beneath the cloud. A given creature or object can't be struck by more than one bolt. A struck creature must make a Physical saving throw. The creature takes 10d6 lightning damage on a failed save, or half as much damage on a successful one.",
             "<strong>Round 4.</strong> Hailstones rain down from the cloud. Each creature under the cloud takes 2d6 bludgeoning damage.",
             "<strong>Round 5-10.</strong> Gusts and freezing rain assail the area under the cloud. The area becomes difficult terrain and is heavily obscured. Each creature there takes 1d6 cold damage. Ranged weapon attacks in the area are impossible. The wind and rain count as a severe distraction for the purposes of maintaining concentration on spells. Finally, gusts of strong wind (ranging from 20 to 50 miles per hour) automatically disperse fog, mists, and similar phenomena in the area, whether mundane or magical."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "2d6",
+                "type": "thunder"
+            },
+            {
+                "dice": "1d6",
+                "type": "acid"
+            },
+            {
+                "dice": "10d6",
+                "type": "lightning"
+            },
+            {
+                "dice": "2d6",
+                "type": "bludgeoning"
+            },
+            {
+                "dice": "1d6",
+                "type": "cold"
+            }
+        ]
     },
     {
         "name": "Suggestion",
@@ -2784,7 +3356,8 @@
             "If you or any of your companions damage the target, the spell ends."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Mental"
     },
     {
         "name": "Sunbeam",
@@ -2794,7 +3367,14 @@
             "For the duration, a mote of brilliant radiance shines in your hand. It sheds bright light in a 30-foot radius and dim light for an additional 30 feet. This light is sunlight."
         ],
         "higherLevel": [],
-        "level": 6
+        "level": 6,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "6d8",
+                "type": "radiant"
+            }
+        ]
     },
     {
         "name": "Sunburst",
@@ -2804,7 +3384,14 @@
             "This spell dispels any darkness in its area that was created by a spell."
         ],
         "higherLevel": [],
-        "level": 8
+        "level": 8,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "12d6",
+                "type": "radiant"
+            }
+        ]
     },
     {
         "name": "Symbol",
@@ -2824,16 +3411,17 @@
             "<strong>Stunning.</strong> Each target must make a Mental saving throw and becomes stunned for 1 minute on a failed save."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "save": "Fortitude"
     },
     {
         "name": "Telekinesis",
         "description": [
             "You gain the ability to move or manipulate creatures or objects by thought. When you cast the spell, and as your action each round for the duration, you can exert your will on one creature or object that you can see within range, causing the appropriate effect below. You can affect the same target round after round, or choose a new one at any time. If you switch targets, the prior target is no longer affected by the spell.",
-            "<strong>Creature.</strong> You can try to move a Huge or smaller creature. Make an ability check with your spellcasting ability contested by the creature's Physcial check. If you win the contest, you move the creature up to 30 feet in any direction, including upward but not beyond the range of this spell. Until the end of your next turn, the creature is restrained in your telekinetic grip. A creature lifted upward is suspended in mid-air.",
+            "<strong>Creature.</strong> You can try to move a Huge or smaller creature. Make an ability check with your spellcasting ability contested by the creature's Physical check. If you win the contest, you move the creature up to 30 feet in any direction, including upward but not beyond the range of this spell. Until the end of your next turn, the creature is restrained in your telekinetic grip. A creature lifted upward is suspended in mid-air.",
             "On subsequent rounds, you can use your action to attempt to maintain your telekinetic grip on the creature by repeating the contest.",
             "<strong>Object.</strong> You can try to move an object that weighs up to 1,000 pounds. If the object isn't being worn or carried, you automatically move it up to 30 feet in any direction, but not beyond the range of this spell.",
-            "If the object is worn or carried by a creature, you must make an ability check with your spellcasting ability contested by that creature's Physcial check. If you succeed, you pull the object away from that creature and can move it up to 30 feet in any direction but not beyond the range of this spell.",
+            "If the object is worn or carried by a creature, you must make an ability check with your spellcasting ability contested by that creature's Physical check. If you succeed, you pull the object away from that creature and can move it up to 30 feet in any direction but not beyond the range of this spell.",
             "You can exert fine control on objects with your telekinetic grip, such as manipulating a simple tool, opening a door or a container, stowing or retrieving an item from an open container, or pouring the contents from a vial."
         ],
         "higherLevel": [],
@@ -2875,7 +3463,13 @@
             "<strong>Mishap.</strong> The spell's unpredictable magic results in a difficult journey. Each teleporting creature (or the target object) takes 3d10 force damage, and the GM rerolls on the table to see where you wind up (multiple mishaps can occur, dealing damage each time)."
         ],
         "higherLevel": [],
-        "level": 7
+        "level": 7,
+        "damage": [
+            {
+                "dice": "3d10",
+                "type": "force"
+            }
+        ]
     },
     {
         "name": "Teleportation Circle",
@@ -2911,7 +3505,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d8 for each slot level above 1st."
         ],
-        "level": 1
+        "level": 1,
+        "save": "Fortitude",
+        "damage": [
+            {
+                "dice": "2d8",
+                "type": "thunder"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Time Stop",
@@ -2971,7 +3573,8 @@
             "<strong>Creature into Object.</strong> If you turn a creature into an object, it transforms along with whatever it is wearing and carrying into that form. The creature's statistics become those of the object, and the creature has no memory of time spent in this form, after the spell ends and it returns to its normal form."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "save": "Mental"
     },
     {
         "name": "True Resurrection",
@@ -3002,7 +3605,7 @@
     {
         "name": "Unseen Servant",
         "description": [
-            "This spell creates an invisible, mindless, shapeless force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 hit point, and a Physcial of 2, and it can't attack. If it drops to 0 hit points, the spell ends.",
+            "This spell creates an invisible, mindless, shapeless force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 hit point, and a Physical of 2, and it can't attack. If it drops to 0 hit points, the spell ends.",
             "Once on each of your turns as a bonus action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human servant could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring wine. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command.",
             "If you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends."
         ],
@@ -3017,7 +3620,15 @@
         "higherLevel": [
             "When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
         ],
-        "level": 3
+        "level": 3,
+        "attack": "melee",
+        "damage": [
+            {
+                "dice": "3d6",
+                "type": "necrotic"
+            }
+        ],
+        "upcast": "1d6"
     },
     {
         "name": "Vicious Mockery",
@@ -3026,20 +3637,35 @@
             "This spell's damage increases by 1d4 when you reach 5th level (2d4), 11th level (3d4), and 17th level (4d4)."
         ],
         "higherLevel": [],
-        "level": 0
+        "level": 0,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "1d4",
+                "type": "psychic"
+            }
+        ]
     },
     {
         "name": "Wall of Fire",
         "description": [
             "You create a wall of fire on a solid surface within range. You can make the wall up to 60 feet long, 20 feet high, and 1 foot thick, or a ringed wall up to 20 feet in diameter, 20 feet high, and 1 foot thick. The wall is opaque and lasts for the duration.",
-            "When the wall appears, each creature within its area must make a Physcial saving throw. On a failed save, a creature takes 5d8 fire damage, or half as much damage on a successful save.",
+            "When the wall appears, each creature within its area must make a Physical saving throw. On a failed save, a creature takes 5d8 fire damage, or half as much damage on a successful save.",
             "One side of the wall, selected by you when you cast this spell, deals 5d8 fire damage to each creature that ends its turn within 10 feet o f that side or inside the wall. A creature takes the same damage when it enters the wall for the first time on a turn or ends its turn there. The other side of the wall deals no damage.",
             "The other side of the wall deals no damage."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 5th level or higher, the damage increases by 1d8 for each slot level above 4th."
         ],
-        "level": 4
+        "level": 4,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "5d8",
+                "type": "fire"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Wall of Force",
@@ -3054,38 +3680,62 @@
         "name": "Wall of Ice",
         "description": [
             "You create a wall of ice on a solid surface within range. You can form it into a hemispherical dome or a sphere with a radius of up to 10 feet, or you can shape a flat surface made up of ten 10-foot-square panels. Each panel must be contiguous with another panel. In any form, the wall is 1 foot thick and lasts for the duration.",
-            "If the wall cuts through a creature's space when it appears, the creature within its area is pushed to one side of the wall and must make a Physcial saving throw. On a failed save, the creature takes 10d6 cold damage, or half as much damage on a successful save.",
+            "If the wall cuts through a creature's space when it appears, the creature within its area is pushed to one side of the wall and must make a Physical saving throw. On a failed save, the creature takes 10d6 cold damage, or half as much damage on a successful save.",
             "The wall is an object that can be damaged and thus breached. It has AC 12 and 30 hit points per 10-foot section, and it is vulnerable to fire damage. Reducing a 10-foot section of wall to 0 hit points destroys it and leaves behind a sheet of frigid air in the space the wall occupied. A creature moving through the sheet of frigid air for the first time on a turn must make a Fortitude saving throw. That creature takes 5d6 cold damage on a failed save, or half as much damage on a successful one."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th level or higher, the damage the wall deals when it appears increases by 2d6, and the damage from passing through the sheet of frigid air increases by 1d6, for each slot level above 6th."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "10d6",
+                "type": "cold"
+            },
+            {
+                "dice": "5d6",
+                "type": "cold"
+            }
+        ]
     },
     {
         "name": "Wall of Stone",
         "description": [
             "A nonmagical wall of solid stone springs into existence at a point you choose within range. The wall is 6 inches thick and is composed of ten 10-foot-by-10-foot panels. Each panel must be contiguous with at least one other panel. Alternatively, you can create 10-foot-by-20-foot panels that are only 3 inches thick.",
-            "If the wall cuts through a creature's space when it appears, the creature is pushed to one side of the wall (your choice). If a creature would be surrounded on all sides by the wall (or the wall and another solid surface), that creature can make a Physcial saving throw. On a success, it can use its reaction to move up to its speed so that it is no longer enclosed by the wall.",
+            "If the wall cuts through a creature's space when it appears, the creature is pushed to one side of the wall (your choice). If a creature would be surrounded on all sides by the wall (or the wall and another solid surface), that creature can make a Physical saving throw. On a success, it can use its reaction to move up to its speed so that it is no longer enclosed by the wall.",
             "The wall can have any shape you desire, though it can't occupy the same space as a creature or object. The wall doesn't need to be vertical or rest on any firm foundation. It must, however, merge with and be solidly supported by existing stone. Thus, you can use this spell to bridge a chasm or create a ramp.",
             "If you create a span greater than 20 feet in length, you must halve the size of each panel to create supports. You can crudely shape the wall to create crenellations, battlements, and so on.",
             "The wall is an object made of stone that can be damaged and thus breached. Each panel has AC 15 and 30 hit points per inch of thickness. Reducing a panel to 0 hit points destroys it and might cause connected panels to collapse at the GM's discretion.",
             "If you maintain your concentration on this spell for its whole duration, the wall becomes permanent and can't be dispelled. Otherwise, the wall disappears when the spell ends."
         ],
         "higherLevel": [],
-        "level": 5
+        "level": 5,
+        "save": "Physical"
     },
     {
         "name": "Wall of Thorns",
         "description": [
             "You create a wall of tough, pliable, tangled brush bristling with needle-sharp thorns. The wall appears within range on a solid surface and lasts for the duration. You choose to make the wall up to 60 feet long, 10 feet high, and 5 feet thick or a circle that has a 20-foot diameter and is up to 20 feet high and 5 feet thick. The wall blocks line of sight.",
-            "When the wall appears, each creature within its area must make a Physcial saving throw. On a failed save, a creature takes 7d8 piercing damage, or half as much damage on a successful save.",
-            "A creature can move through the wall, albeit slowly and painfully. For every 1 foot a creature moves through the wall, it must spend 4 feet of movement. Furthermore, the first time a creature enters the wall on a turn or ends its turn there, the creature must make a Physcial saving throw. It takes 7d8 slashing damage on a failed save, or half as much damage on a successful one."
+            "When the wall appears, each creature within its area must make a Physical saving throw. On a failed save, a creature takes 7d8 piercing damage, or half as much damage on a successful save.",
+            "A creature can move through the wall, albeit slowly and painfully. For every 1 foot a creature moves through the wall, it must spend 4 feet of movement. Furthermore, the first time a creature enters the wall on a turn or ends its turn there, the creature must make a Physical saving throw. It takes 7d8 slashing damage on a failed save, or half as much damage on a successful one."
         ],
         "higherLevel": [
             "When you cast this spell using a spell slot of 7th level or higher, both types of damage increase by 1d8 for each slot level above 6th."
         ],
-        "level": 6
+        "level": 6,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "7d8",
+                "type": "piercing"
+            },
+            {
+                "dice": "7d8",
+                "type": "slashing"
+            }
+        ],
+        "upcast": "1d8"
     },
     {
         "name": "Warding Bond",
@@ -3119,12 +3769,19 @@
         "description": [
             "You conjure a mass of thick, sticky webbing at a point of your choice within range. The webs fill a 20-foot cube from that point for the duration. The webs are difficult terrain and lightly obscure their area.",
             "If the webs aren't anchored between two solid masses (such as walls or trees) or layered across a floor, wall, or ceiling, the conjured web collapses on itself, and the spell ends at the start of your next turn. Webs layered over a flat surface have a depth of 5 feet.",
-            "Each creature that starts its turn in the webs or that enters them during its turn must make a Physcial saving throw. On a failed save, the creature is restrained as long as it remains in the webs or until it breaks free.",
-            "A creature restrained by the webs can use its action to make a Physcial check against your spell save DC. If it succeeds, it is no longer restrained.",
+            "Each creature that starts its turn in the webs or that enters them during its turn must make a Physical saving throw. On a failed save, the creature is restrained as long as it remains in the webs or until it breaks free.",
+            "A creature restrained by the webs can use its action to make a Physical check against your spell save DC. If it succeeds, it is no longer restrained.",
             "The webs are flammable. Any 5-foot cube of webs exposed to fire burns away in 1 round, dealing 2d4 fire damage to any creature that starts its turn in the fire."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "2d4",
+                "type": "fire"
+            }
+        ]
     },
     {
         "name": "Weird",
@@ -3132,7 +3789,14 @@
             "Drawing on the deepest fears of a group of creatures, you create illusory creatures in their minds, visible only to them. Each creature in a 30-foot-radius sphere centered on a point of your choice within range must make a Mental saving throw. On a failed save, a creature becomes frightened for the duration. The illusion calls on the creature's deepest fears, manifesting its worst nightmares as an implacable threat. At the start of each of the frightened creature's turns, it must succeed on a Mental saving throw or take 4d10 psychic damage. On a successful save, the spell ends for that creature."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "save": "Mental",
+        "damage": [
+            {
+                "dice": "4d10",
+                "type": "psychic"
+            }
+        ]
     },
     {
         "name": "Wind Walk",
@@ -3147,11 +3811,18 @@
         "name": "Wind Wall",
         "description": [
             "A wall of strong wind rises from the ground at a point you choose within range. You can make the wall up to 50 feet long, 15 feet high, and 1 foot thick. You can shape the wall in any way you choose so long as it makes one continuous path along the ground. The wall lasts for the duration.",
-            "When the wall appears, each creature within its area must make a Physcial saving throw. A creature takes 3d8 bludgeoning damage on a failed save, or half as much damage on a successful one.",
+            "When the wall appears, each creature within its area must make a Physical saving throw. A creature takes 3d8 bludgeoning damage on a failed save, or half as much damage on a successful one.",
             "The strong wind keeps fog, smoke, and other gases at bay. Small or smaller flying creatures or objects can't pass through the wall. Loose, lightweight materials brought into the wall fly upward. Arrows, bolts, and other ordinary projectiles launched at targets behind the wall are deflected upward and automatically miss. (Boulders hurled by giants or siege engines, and similar projectiles, are unaffected.) Creatures in gaseous form can't pass through it."
         ],
         "higherLevel": [],
-        "level": 3
+        "level": 3,
+        "save": "Physical",
+        "damage": [
+            {
+                "dice": "3d8",
+                "type": "bludgeoning"
+            }
+        ]
     },
     {
         "name": "Wish",
@@ -3165,10 +3836,16 @@
             "- You grant up to ten creatures you can see immunity to a single spell or other magical effect for 8 hours. For instance, you could make yourself and all your companions immune to a lich's life drain attack.",
             "- You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn). Reality reshapes itself to accommodate the new result. For example, a wish spell could undo an opponent's successful save, a foe's critical hit, or a friend's failed save. You can force the reroll to be made with advantage or disadvantage, and you can choose whether to use the reroll or the original roll.",
             "You might be able to achieve something beyond the scope of the above examples. State your wish to the GM as precisely as possible. The GM has great latitude in ruling what occurs in such an instance; the greater the wish, the greater the likelihood that something goes wrong. This spell might simply fail, the effect you desire might only be partly achieved, or you might suffer some unforeseen consequence as a result of how you worded the wish. For example, wishing that a villain were dead might propel you forward in time to a period when that villain is no longer alive, effectively removing you from the game. Similarly, wishing for a legendary magic item or artifact might instantly transport you to the presence of the item's current owner.",
-            "The stress of casting this spell to produce any effect other than duplicating another spell weakens you. After enduring that stress, each time you cast a spell until you finish a long rest, you take 1d10 necrotic damage per level of that spell. This damage can't be reduced or prevented in any way. In addition, your Physcial drops to 3, if it isn't 3 or lower already, for 2d4 days. For each of those days that you spend resting and doing nothing more than light activity, your remaining recovery time decreases by 2 days. Finally, there is a 33 percent chance that you are unable to cast wish ever again if you suffer this stress."
+            "The stress of casting this spell to produce any effect other than duplicating another spell weakens you. After enduring that stress, each time you cast a spell until you finish a long rest, you take 1d10 necrotic damage per level of that spell. This damage can't be reduced or prevented in any way. In addition, your Physical drops to 3, if it isn't 3 or lower already, for 2d4 days. For each of those days that you spend resting and doing nothing more than light activity, your remaining recovery time decreases by 2 days. Finally, there is a 33 percent chance that you are unable to cast wish ever again if you suffer this stress."
         ],
         "higherLevel": [],
-        "level": 9
+        "level": 9,
+        "damage": [
+            {
+                "dice": "1d10",
+                "type": "necrotic"
+            }
+        ]
     },
     {
         "name": "Word of Recall",
@@ -3186,6 +3863,7 @@
             "An affected creature is aware of the spell and can thus avoid answering questions to which it would normally respond with a lie. Such a creature can remain evasive in its answers as long as it remains within the boundaries of the truth."
         ],
         "higherLevel": [],
-        "level": 2
+        "level": 2,
+        "save": "Mental"
     }
 ]

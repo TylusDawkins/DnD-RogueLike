@@ -1,0 +1,65 @@
+.roll-result {
+    margin: 0.75em 0;
+    padding: 0.6em 0.8em;
+    background-color: rgba(250, 235, 210, 0.95);
+    border: 2px solid #79552d;
+    border-radius: 6px;
+    color: #1a1a1a;
+    text-align: left;
+    font-size: 1rem;
+}
+
+.roll-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.roll-close {
+    background: none;
+    color: #392817;
+    border: none;
+    font-size: 1.4em;
+    line-height: 1;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.roll-tohit.crit {
+    color: #1d6b1d;
+}
+
+.roll-tohit.fumble {
+    color: #9b1c1c;
+}
+
+.roll-dice {
+    list-style: none;
+    padding: 0;
+    margin: 0.4em 0;
+}
+
+.roll-dice li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5em;
+}
+
+.roll-detail {
+    color: #563715;
+    font-size: 0.9em;
+}
+
+.roll-reminders {
+    margin-top: 0.4em;
+    font-size: 0.9em;
+}
+
+.roll-reminders ul {
+    margin: 0.2em 0 0;
+    padding-left: 1.2em;
+}

@@ -1,9 +1,11 @@
-import { Character, EquipSlot, Equipped, ItemEffect, Modifier, ModifierStat, Reward } from '../types'
+import { Character, EquipSlot, Equipped, ItemEffect, Modifier, ModifierStat, Reward, Spell } from '../types'
 import { getProficiencyBonus } from './proficiency'
 import allFeatures from './features'
 import effectsData from './itemEffects.json'
+import spellsData from './spells_updated.json'
 
 const allEffects = effectsData as unknown as ItemEffect[]
+const allSpells = spellsData as unknown as Spell[]
 
 // Every game formula lives here so the ruleset can be swapped without touching components.
 // Physical stands in for STR, DEX and CON on attacks and AC; Fortitude is CON for HP only;
@@ -277,4 +279,131 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         situational: mods.filter((m) => m.condition),
         breakdown,
     }
+}
+
+export interface DiceRoll {
+    label: string;
+    expression: string;
+    rolls: number[];
+    bonus: number;
+    total: number;
+}
+
+export type Random = () => number
+
+export function rollDie(sides: number, random: Random = Math.random): number {
+    return Math.floor(random() * sides) + 1
+}
+
+// A critical hit doubles the dice, not the flat bonus.
+export function rollDice(text: string, label: string, bonus = 0, crit = false, random: Random = Math.random): DiceRoll {
+    const parsed = parseDice(text)
+    if (!parsed) {
+        const flat = parseInt(text, 10) || 0
+        return { label, expression: text, rolls: [], bonus: flat + bonus, total: flat + bonus }
+    }
+    const count = parsed.count * (crit ? 2 : 1)
+    const rolls = Array.from({ length: count }, () => rollDie(parsed.sides, random))
+    const totalBonus = parsed.flat + bonus
+    const typeText = parsed.damageType ? ` ${parsed.damageType}` : ''
+    return {
+        label,
+        expression: `${count}d${parsed.sides}${totalBonus ? (totalBonus > 0 ? `+${totalBonus}` : totalBonus) : ''}${typeText}`,
+        rolls,
+        bonus: totalBonus,
+        total: Math.max(0, rolls.reduce((a, b) => a + b, 0) + totalBonus),
+    }
+}
+
+export interface D20Roll {
+    natural: number;
+    bonus: number;
+    total: number;
+    crit: boolean;
+    fumble: boolean;
+}
+
+export interface ActionResult {
+    title: string;
+    toHit?: D20Roll;
+    saveDC?: number;
+    saveStat?: string;
+    damage: DiceRoll[];
+    heal?: DiceRoll;
+    reminders: string[];
+}
+
+function rollD20(bonus: number, critRange: number, random: Random): D20Roll {
+    const natural = rollDie(20, random)
+    return { natural, bonus, total: natural + bonus, crit: natural >= 20 - critRange, fumble: natural === 1 }
+}
+
+function effectText(effect: ItemEffect, tier: number): string {
+    return `${effect.name}: ${(effect.special || effect.description).replaceAll('{modifier}', String(tier))}`
+}
+
+// Effects the app can't apply itself (no modifiers, or only situational ones) become reminders.
+function manualEffects(item: Reward | undefined): string[] {
+    if (!item) return []
+    return (item.effects ?? []).filter((effect) => {
+        const def = allEffects.find((e) => e.name === effect.name)
+        return !def?.modifiers?.length || def.modifiers.some((m) => m.condition)
+    }).map((effect) => `${item.name} — ${effectText(effect, item.tier)}`)
+}
+
+export function rollAttack(character: Character, random: Random = Math.random): ActionResult {
+    const equipped = character.equipped ?? {}
+    const main = findItem(character, equipped.mainHand)
+    const stats = derivedStats(character)
+    const mods = collectModifiers(character, equippedItems(character))
+    const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
+    const crit = toHit.crit
+    const damage = toHit.fumble ? [] : [
+        rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage, crit && !!stats.weaponDice, random),
+        ...stats.extraDamageDice.map((d) => rollDice(d.dice, d.label, 0, crit, random)),
+    ]
+    return { title: `Attack${main ? ` with ${main.name}` : ''}`, toHit, damage, reminders: manualEffects(main) }
+}
+
+export function spellDefinition(spell: Spell): Spell {
+    return allSpells.find((s) => s.name === spell.name) ?? spell
+}
+
+// 5e cantrips gain a die at levels 5, 11 and 17.
+function cantripMultiplier(spell: Spell, level: number): number {
+    const text = [...spell.description, ...spell.higherLevel].join(' ')
+    if (spell.level !== 0 || !/reach 5th level/i.test(text)) return 1
+    return level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1
+}
+
+function scaleDice(dice: string, multiplier: number): string {
+    const parsed = parseDice(dice)
+    if (!parsed || multiplier === 1) return dice
+    return `${parsed.count * multiplier}d${parsed.sides}${parsed.flat ? (parsed.flat > 0 ? `+${parsed.flat}` : parsed.flat) : ''}`
+}
+
+export function rollSpell(character: Character, cast: Spell, random: Random = Math.random): ActionResult {
+    const spell = spellDefinition(cast)
+    const stats = derivedStats(character)
+    const result: ActionResult = { title: `Cast ${spell.name}`, damage: [], reminders: [] }
+    if (spell.attack) result.toHit = rollD20(stats.spellAttack, 0, random)
+    if (spell.save) {
+        result.saveDC = stats.spellSaveDC
+        result.saveStat = spell.save
+    }
+    const crit = !!result.toHit?.crit
+    if (!result.toHit?.fumble) {
+        const multiplier = cantripMultiplier(spell, character.level)
+        result.damage = (spell.damage ?? []).map((d, i) =>
+            rollDice(`${scaleDice(d.dice, multiplier)} ${d.type}`, i === 0 ? spell.name : `${spell.name} (${d.type})`,
+                i === 0 ? stats.spellDamage : 0, crit, random))
+    }
+    if (spell.heal) {
+        const text = spell.description.join(' ')
+        const addsMental = /spellcasting ability modifier|Mental modifier/i.test(text)
+        result.heal = rollDice(spell.heal, 'Healing', addsMental ? abilityModifier(character.stats.mental) : 0, false, random)
+    }
+    const items = equippedItems(character).filter((i) => i.type === 'Staff' || i.type === 'Wand')
+    result.reminders = items.flatMap(manualEffects)
+    return result
 }

@@ -1,6 +1,8 @@
 import './derivedstats.css'
+import { useState } from 'react'
 import type { Character } from '../../types'
-import { derivedStats, type DerivedStatKey, type StatPart } from '../../utilities/rules'
+import { derivedStats, rollAttack, type ActionResult, type DerivedStatKey, type StatPart } from '../../utilities/rules'
+import RollResult from '../RollResult/RollResult'
 
 interface DerivedStatsProps {
     character: Character;
@@ -19,6 +21,7 @@ function Breakdown({ parts }: { parts: StatPart[] }) {
 
 function DerivedStats({ character, canCast }: DerivedStatsProps) {
     const stats = derivedStats(character)
+    const [attack, setAttack] = useState<ActionResult | null>(null)
 
     const row = (key: DerivedStatKey, label: string, value: string, extra?: JSX.Element) => (
         <details className="derived-stat" key={key}>
@@ -34,6 +37,8 @@ function DerivedStats({ character, canCast }: DerivedStatsProps) {
     return (
         <div className="derived-stats">
             <h2>Combat</h2>
+            <button type="button" className="attack-button" onClick={() => setAttack(rollAttack(character))}>Attack</button>
+            {attack ? <RollResult result={attack} onClose={() => setAttack(null)} /> : null}
             {row('ac', 'AC', String(stats.ac))}
             {row('attack', 'To-hit', signed(stats.attack))}
             {row('damage', 'Damage', damageText, stats.extraDamageDice.length ? (

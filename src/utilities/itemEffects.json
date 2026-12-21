@@ -182,7 +182,13 @@
             "Hybrid"
         ],
         "description": "The weapon's critical hit range is increased by {modifier}.",
-        "tier": 2
+        "tier": 2,
+        "modifiers": [
+            {
+                "stat": "critRange",
+                "amount": "tier"
+            }
+        ]
     },
     {
         "name": "Shield Master",
