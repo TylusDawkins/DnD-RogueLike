@@ -30,12 +30,26 @@ export interface Character {
   canCast?: boolean;
   physical?: number;
   equipped?: Equipped;
+  poolsUsed?: Record<string, number>;
 }
 
 export type EquipSlot = 'mainHand' | 'offHand' | 'armor';
 
 // Values are Reward ids; a two-handed item sits in mainHand and leaves offHand empty.
 export type Equipped = Partial<Record<EquipSlot, string>>;
+
+export interface FeaturePool {
+  resource: string;
+  perStack: number;
+  perLevel?: boolean;
+  recharge: 'short' | 'long';
+  unit?: string;
+}
+
+export interface FeatureTable {
+  die: number;
+  rows: { roll: number; name: string; effect: string; dice?: string }[];
+}
 
 export interface Feature {
   name: string;
@@ -48,6 +62,8 @@ export interface Feature {
   maxStacks?: number;
   link?: string;
   modifiers?: Modifier[];
+  pool?: FeaturePool;
+  table?: FeatureTable;
   cb?:(char: Character, setChar: (c: Character) => void) => void;
 }
 

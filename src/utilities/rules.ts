@@ -1,4 +1,4 @@
-import { Character, EquipSlot, Equipped, ItemEffect, Modifier, ModifierStat, Reward, Spell } from '../types'
+import { Character, EquipSlot, Equipped, Feature, FeaturePool, ItemEffect, Modifier, ModifierStat, Reward, Spell } from '../types'
 import { getProficiencyBonus } from './proficiency'
 import allFeatures from './features'
 import effectsData from './itemEffects.json'
@@ -21,6 +21,32 @@ export function proficiencyBonus(level: number): number {
 
 export function featureStacks(character: Character, featureName: string): number {
     return character.features.filter((f) => f.name === featureName).length
+}
+
+export function featurePools(character: Character): {
+    resource: string;
+    max: number;
+    used: number;
+    remaining: number;
+    recharge: 'short' | 'long';
+    unit?: string;
+}[] {
+    const pools = new Map<string, { max: number; pool: FeaturePool }>()
+    const seen = new Set<string>()
+    for (const owned of character.features) {
+        if (seen.has(owned.name)) continue
+        seen.add(owned.name)
+        const pool = allFeatures.find((f) => f.name === owned.name)?.pool
+        if (!pool) continue
+        const max = featureStacks(character, owned.name) * pool.perStack * (pool.perLevel ? character.level : 1)
+        const existing = pools.get(pool.resource)
+        if (existing) existing.max += max
+        else pools.set(pool.resource, { max, pool })
+    }
+    return Array.from(pools, ([resource, { max, pool }]) => {
+        const used = character.poolsUsed?.[resource] ?? 0
+        return { resource, max, used, remaining: Math.max(0, max - used), recharge: pool.recharge, unit: pool.unit }
+    })
 }
 
 export interface ResolvedModifier extends Omit<Modifier, 'amount'> {
@@ -346,6 +372,26 @@ export interface ActionResult {
     damage: DiceRoll[];
     heal?: DiceRoll;
     reminders: string[];
+}
+
+export function rollFeatureTable(feature: Feature, character: Character, random: Random = Math.random): ActionResult {
+    const table = allFeatures.find((f) => f.name === feature.name)?.table
+    const result: ActionResult = { title: feature.name, damage: [], reminders: [] }
+    if (!table) return result
+    const roll = rollDie(table.die, random)
+    const row = table.rows.find((r) => r.roll === roll)
+    if (!row) return result
+    result.title = `${feature.name}: rolled ${roll} — ${row.name}`
+    result.reminders = [row.effect]
+    if (row.dice) {
+        const addsMental = /\+\s*Mental\b/i.test(row.dice)
+        const dice = row.dice.replace(/\+\s*Mental\b/i, '')
+        const healing = /heal|regain|restore/i.test(`${row.name} ${row.effect}`)
+        const rolled = rollDice(dice, row.name, addsMental ? abilityModifier(character.stats.mental) : 0, false, random)
+        if (healing) result.heal = rolled
+        else result.damage = [rolled]
+    }
+    return result
 }
 
 function rollD20(bonus: number, critRange: number, random: Random): D20Roll {

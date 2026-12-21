@@ -13,6 +13,7 @@ import classes from "@utils/classes"
 import { useParams } from 'react-router-dom'
 import InventoryModal from '../../components/InventoryModal/InventoryModal'
 import DerivedStats from '../../components/DerivedStats/DerivedStats'
+import Resources from '../../components/Resources/Resources'
 import getRandomReward from '../../utilities/RewardsUtil'
 import { formatDescription } from '@utils/formatDescription'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
@@ -81,11 +82,13 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.stats = { ...characterCopy.stats }
         characterCopy.stats.currentHp = character.stats.maxHp
         characterCopy.currentSpellPoints = character.maxSpellPoints ?? 0
+        characterCopy.poolsUsed = {}
         characterCopy.spellSlotsUsed = { ...characterCopy.spellSlotsUsed }
         for (const spellslot in characterCopy.spellSlotsUsed) {
             characterCopy.spellSlotsUsed[Number(spellslot)] = 0
         }
         setCharacter({ ...characterCopy })
+        saveCharacter(characterCopy)
     }
 
     const reset = () => {
@@ -398,6 +401,7 @@ export default function Character({ character, setCharacter, characters, getChar
                     </div>
                 </div>
                 <DerivedStats character={character} canCast={charClass.canCast} />
+                <Resources character={character} setCharacter={setCharacter} saveCharacter={saveCharacter} />
                 <button className="levelButton" onClick={levelUp}>Level up!</button>
                 <div className="features">
                     {character.features.map((feature, i) => {

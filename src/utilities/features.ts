@@ -9,11 +9,12 @@ const features: Feature[] = [
         name: "Rage",
         classes: [fighter],
         dependency: null,
-        description: "On your turn, you can enter a rage as a bonus action. While Raging: You have advantage on Physical checks and Physical saving throws, when you make a melee weapon attack using Physical, you gain a bonus to the damage roll that increases as you gain levels as a barbarian, as shown in the Rage Damage column of the table, and you have resistance to bludgeoning, piercing, and slashing damage. If you are able to cast spells, you can't cast them or concentrate on them while raging. Your rage lasts for 1 minute. It ends early if you are knocked unconscious or if your turn ends and you haven't attacked a hostile creature since your last turn or taken damage since then. You can also end your rage on your turn as a bonus action.",
+        description: "On your turn, you can enter a rage as a bonus action. While Raging: You have advantage on Physical checks and Physical saving throws, when you make a melee weapon attack using Physical, you gain a bonus to the damage roll that increases as you gain levels as a barbarian, as shown in the Rage Damage column of the table, and you have resistance to bludgeoning, piercing, and slashing damage. If you are able to cast spells, you can't cast them or concentrate on them while raging. Your rage lasts for 1 minute. It ends early if you are knocked unconscious or if your turn ends and you haven't attacked a hostile creature since your last turn or taken damage since then. You can also end your rage on your turn as a bonus action. You have {level} uses, regained on a long rest.",
         conflicts: [null],
         tier: 1,
-        stackable: false,
-        maxStacks: 1
+        stackable: true,
+        maxStacks: 999,
+        pool: { resource: "Rage", perStack: 1, recharge: "long", unit: "uses" }
     },
     {
         name: "Unarmored Defense",
@@ -611,11 +612,24 @@ const features: Feature[] = [
         name: "Wild Surge",
         classes: [fighter],
         dependency: "Rage",
-        description: "When you enter rage, roll a d8 on the Wild Magic table and apply the result. Saves use DC 8 + proficiency bonus + Fortitude modifier. 1 Necrotic burst: creatures you choose within 30 ft Fortitude save or take 1d12 necrotic; you gain 1d12 temp HP. 2 Teleport: teleport up to 30 ft to a visible unoccupied space; reusable as a bonus action each turn until rage ends. 3 Spirit: a flumph or pixie appears within 30 ft of a creature and explodes at the end of the turn; creatures within 5 ft make a Physical save or take 1d6 force; re-summon each turn as a bonus action until rage ends. 4 Force weapon: one held weapon deals force damage and gains light and thrown (20/60) until rage ends; a thrown weapon returns at the end of the turn. 5 Retribution: until rage ends, a creature hitting you with an attack takes 1d6 force. 6 Protective lights: +1 AC until rage ends, and allies within 10 ft get +1 AC. 7 Vines: ground within 15 ft is difficult terrain for enemies until rage ends. 8 Light bolt: one creature within 30 ft Fortitude save or takes 1d6 radiant and is blinded until the start of your next turn; reusable as a bonus action each turn until rage ends.",
+        description: "When you enter rage, roll a d8 on the Wild Surge table and apply the result. Saves use DC 8 + proficiency bonus for your total level + Fortitude modifier.",
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        table: {
+            die: 8,
+            rows: [
+                { roll: 1, name: "Shadowy tendrils", effect: "Each creature within 30 ft makes a Fortitude save or takes 1d12 necrotic damage, and you gain 1d12 temporary HP.", dice: "1d12 necrotic" },
+                { roll: 2, name: "Teleport", effect: "Teleport up to 30 ft to a visible unoccupied space, and you can repeat this as a bonus action each turn while raging." },
+                { roll: 3, name: "Intangible spirit", effect: "An intangible spirit appears within 5 ft of a creature within 30 ft and explodes at the end of your turn, forcing creatures within 5 ft to make a Physical save or take 1d6 force damage, and you can repeat this as a bonus action while raging.", dice: "1d6 force" },
+                { roll: 4, name: "Force weapons", effect: "While raging, your weapons gain the light and thrown (20/60) properties, deal an extra 1d6 force damage, and return to your hand at the end of the turn after being thrown.", dice: "1d6 force" },
+                { roll: 5, name: "Retribution", effect: "While raging, a creature that hits you with an attack takes 1d6 force damage.", dice: "1d6 force" },
+                { roll: 6, name: "Protective lights", effect: "While raging, you and allies within 10 ft gain +1 AC." },
+                { roll: 7, name: "Vines", effect: "While raging, the ground within 15 ft of you is difficult terrain for your enemies." },
+                { roll: 8, name: "Light bolt", effect: "A creature you can see within 30 ft makes a Fortitude save or takes 1d6 radiant damage and is blinded until the start of your next turn, and you can repeat this as a bonus action while raging.", dice: "1d6 radiant" },
+            ],
+        }
     },
     {
         name: "Unstable Backlash",
@@ -736,7 +750,18 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        table: {
+            die: 6,
+            rows: [
+                { roll: 1, name: "Healing", effect: "Regain 2d4 + Mental modifier HP.", dice: "2d4 + Mental" },
+                { roll: 2, name: "Swiftness", effect: "Gain +10 ft walking speed for 1 hour." },
+                { roll: 3, name: "Resilience", effect: "Gain +1 AC for 10 minutes." },
+                { roll: 4, name: "Boldness", effect: "Add 1d4 to attack rolls and saving throws for 1 minute." },
+                { roll: 5, name: "Flight", effect: "Gain a 10 ft flying speed for 10 minutes." },
+                { roll: 6, name: "Transformation", effect: "Alter your body as Alter Self for 10 minutes." },
+            ],
+        }
     },
     {
         name: "Restorative Reagents",
@@ -962,11 +987,12 @@ const features: Feature[] = [
         name: "Wild Shape",
         classes: [hybrid],
         dependency: null,
-        description: "Gained at level 2. As an action, transform into a beast you have previously seen. You have two uses, restored on a short or long rest. Maximum beast CR is 1/4 at level 2 (no flying or swimming speed), 1/2 at level 4 (no flying speed), and 1 at level 8. The form lasts half your level, rounded down, in hours; you can spend another use to stay in it longer. End it early with a bonus action. You revert automatically if you fall unconscious, drop to 0 HP, or die. You use the beast's HP and Hit Dice; when you revert you return to your previous HP, and excess damage carries over to your normal form (it cannot reduce it below 1). You keep your alignment, personality, Mental ability scores, and proficiencies. You cannot cast spells or use the beast's legendary or lair actions.",
+        description: "Gained at level 2. As an action, transform into a beast you have previously seen. You have {level} uses, restored on a short or long rest. Maximum beast CR is 1/4 at level 2 (no flying or swimming speed), 1/2 at level 4 (no flying speed), and 1 at level 8. The form lasts half your level, rounded down, in hours; you can spend another use to stay in it longer. End it early with a bonus action. You revert automatically if you fall unconscious, drop to 0 HP, or die. You use the beast's HP and Hit Dice; when you revert you return to your previous HP, and excess damage carries over to your normal form (it cannot reduce it below 1). You keep your alignment, personality, Mental ability scores, and proficiencies. You cannot cast spells or use the beast's legendary or lair actions.",
         conflicts: [null],
         tier: 1,
-        stackable: false,
-        maxStacks: 1
+        stackable: true,
+        maxStacks: 999,
+        pool: { resource: "Wild Shape", perStack: 1, recharge: "short", unit: "uses" }
     },
     {
         name: "Beast Spells",
@@ -1339,11 +1365,12 @@ const features: Feature[] = [
         name: "Chronal Shift",
         classes: [mage],
         dependency: null,
-        description: "Reaction, used after you see whether a roll succeeds or fails, when you or a creature you can see within 30 feet makes an attack roll, ability check or saving throw. Force a reroll of that roll and use the new result. You have 2 uses, regained on a long rest.",
+        description: "Reaction, used after you see whether a roll succeeds or fails, when you or a creature you can see within 30 feet makes an attack roll, ability check or saving throw. Force a reroll of that roll and use the new result. You have {level} uses, regained on a long rest.",
         conflicts: [],
         tier: 1,
-        stackable: false,
-        maxStacks: 1
+        stackable: true,
+        maxStacks: 999,
+        pool: { resource: "Chronal Shift", perStack: 1, recharge: "long", unit: "uses" }
     },
     {
         name: "Temporal Awareness",

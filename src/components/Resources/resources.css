@@ -1,0 +1,63 @@
+.resources {
+    max-width: 28em;
+    margin: 1em auto;
+    padding: 0.5em 1em;
+    background-color: rgba(250, 220, 183, 0.33);
+    border: 1px solid #79552d;
+    border-radius: 6px;
+}
+
+.resource-pool,
+.resource-table {
+    padding: 0.4em 0;
+}
+
+.resource-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    font-size: 1.3em;
+}
+
+.resource-recharge {
+    margin: 0.3em 0;
+    font-size: 0.95em;
+}
+
+.resource-actions {
+    display: flex;
+    gap: 0.5em;
+}
+
+.resources button {
+    min-width: 44px;
+    min-height: 44px;
+    background-color: #ead2ab;
+    color: #392817;
+    border: 1px solid #79552d;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.resources button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.short-rest-button {
+    width: 100%;
+    margin: 0.5em 0;
+    font-size: 1.1em;
+}
+
+@media (max-width: 768px) {
+    .resources {
+        margin: 0.5em;
+    }
+
+    .resource-summary {
+        min-height: 44px;
+        flex-wrap: wrap;
+    }
+}
