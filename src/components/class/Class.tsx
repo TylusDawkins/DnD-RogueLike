@@ -13,11 +13,13 @@ function Class({ image, description, name, character }: ClassProps) {
     const navigate = useNavigate();
 
     return (
-        <div className="card" onClick={() => { navigate(`character/${name}/${character.id}`) }} style={{ overflow: "clip" }}>
+        <div className="card" role="link" tabIndex={0}
+            onClick={() => { navigate(`character/${name}/${character.id}`) }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`character/${name}/${character.id}`) } }}>
             <div className="card-name">{name}</div>
-            <img src={image} className="card-image" alt={name + "image"} />
-            <div className="card-description" style={{ color: 'black', WebkitTextFillColor: '' }}>
-                <p style={{ color: 'black', WebkitTextFillColor: '' }}>{description}</p>
+            <img src={image} className="card-image" alt={name + " portrait"} />
+            <div className="card-description">
+                <p>{description}</p>
             </div>
         </div>
     )

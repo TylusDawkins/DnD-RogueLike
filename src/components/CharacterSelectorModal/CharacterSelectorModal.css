@@ -1,130 +1,58 @@
-#char-selector-modal {
-    position: fixed;
-    z-index: 1;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: auto;
-    background-color: rgba(193, 154, 107, .5);
-    flex-wrap: wrap;
+.characters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 1rem;
 }
 
-.centered {
-    position: absolute;
-    text-align: center;
-    top: 4em;
-    left: 50%;
-    padding: 20px;
-    transform: translate(-50%, 0);
-    z-index: 1;
-}
-
-.characters{
-    display:grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr 1fr 1fr 1fr;
-
-    padding-top:5em;
-    padding-left:5em;
-
-    height: 85%;
-    width: 85%;
-
-    background-image: url("/assets/parchment_texture.jpg");
-}
-
-.characterSelectorCard{
-    width: 95%;
-    height: 95%;
-    display:flex;
-    text-align: center;
-    align-items: center;
+.characterSelectorCard {
+    display: flex;
     flex-direction: column;
-    background-color: rgb(232,180,116, .3);
-    font-size:1.75em;
-    padding: 5px;
-    margin:0 0 auto;
-}
-
-.selectDeleteDiv{
-    margin-top:.5em;
-}
-
-@media (max-width:1200px){
-
-    #char-selector-modal {
-        flex-wrap: nowrap;
-        overflow:auto;
-    }
-
-    .spell-choice-modal-content{
-        margin-top:1%;
-        height:100%;
-        width:65%;
-    }
-    
-}
-.char-selector-close {
-    position: absolute;
-    top: 1.5em;
-    right: 3.5em;
-    font-size: 3em;
-    cursor: pointer;
-    z-index: 2;
-}
-
-.char-selector-empty {
-    position: fixed;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.8rem;
     text-align: center;
-    font-weight: bold;
-    font-size: 10em;
-    margin: 10% auto;
+    background: rgba(247, 236, 208, 0.6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.charSelectorName {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.charSelectorType {
+    color: var(--ink-soft);
+    font-style: italic;
+}
+
+.selectDeleteDiv {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
 }
 
 .char-selector-btn {
-    height: 2em;
-    width: 4em;
+    min-height: 2.5rem;
+    min-width: 4.5rem;
+}
+
+.char-selector-empty {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    text-align: center;
+    padding: 1.5rem 0;
 }
 
 @media (max-width: 768px) {
-    .char-selector-close {
-        top: 0.25em;
-        right: 0.5em;
-        font-size: 2em;
-    }
-
-    .char-selector-empty {
-        position: static;
-        font-size: 2em;
-        margin: 0;
-        padding: 3em 1em 1em;
+    .characters {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
     }
 
     .char-selector-btn {
-        height: 44px;
-        min-width: 4em;
-    }
-
-    .characters {
-        grid-template-columns: 1fr;
-        grid-template-rows: none;
-        grid-auto-rows: auto;
-        gap: 0.75em;
-        width: 94%;
-        height: auto;
-        padding: 0.5em;
-    }
-
-    .centered {
-        top: 3.5em;
-        padding: 0;
-    }
-
-    .characterSelectorCard {
-        width: 100%;
-        height: auto;
-        font-size: 1.2em;
-        margin: 0;
+        min-height: 44px;
     }
 }

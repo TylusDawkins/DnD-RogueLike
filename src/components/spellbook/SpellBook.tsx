@@ -2,6 +2,7 @@ import './spellbook.css'
 import { useState } from 'react'
 import { castOptions, castOptionCost, selectedCastOptions, validCastOptions, payCastOptions, featureSpells, featureStacks, followUpAttack, freeSpellCasts, payFreeSpellCast, rollSpell, spellDefinition, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
+import Modal from '../Modal/Modal'
 import SingleWeaponAttack from '../DerivedStats/SingleWeaponAttack'
 import spellLimits from '@utils/spellLimits'
 import spellCosts from '@utils/spellCosts'
@@ -65,62 +66,71 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
         ].filter(Boolean).join(' · ')
     }
 
+    const levels = [...new Set(availableSpells.map((spell) => spell.level))].sort((a, b) => a - b)
+
     return isOpen ? (
-        <div className="spell-book-modal">
-            <div className="spell-book-title">Spell Book</div>
-            <div className="close-modal" onClick={closeModal}>X</div>
+        <Modal title="Spell Book" onClose={closeModal} className="spell-book-modal">
             <div className='spell-book'>
-                {availableSpells.map((spell) => (
-                    <div className='spell' key={spell.name}>
-                        <div className="spell-name">{spell.name}</div>
-                        <div>level:{spell.level}</div>
-                        <div className="spell-description"
-                            style={{ color: 'black', WebkitTextFillColor: '' }}
-                            dangerouslySetInnerHTML={{
-                                __html: spell.name === 'Eldritch Blast' ? blastDescription : [...spell.description, ...spell.higherLevel].join("<br><br>")
-                            }}>
-                        </div>
-                        <div className="spell-higherlevel" style={{ color: 'black', WebkitTextFillColor: '' }}>{spell.higherLevel}</div>
-                        <div className="spell-tags">{spellTags(spell)}</div>
-                        <div className="cast-options" style={{ textAlign: 'left', fontSize: '0.75em' }}>
-                            {castOptions(character, spell).map((option) => {
-                                const selected = chosen(spell)
-                                const checked = selected.some((entry) => entry.effect === option.effect)
-                                const next = [...selected, option]
-                                return (
-                                    <div key={option.effect}>
-                                        <label title={option.reminder}>
-                                            <input type="checkbox" checked={checked}
-                                                disabled={!checked && (!validCastOptions(next) || !payCastOptions(character, next)
-                                                    || totalCost(spell, next, freeSpellCasts(character, spell).some((entry) => entry.remaining > 0)) > (character.currentSpellPoints ?? 0))}
-                                                onChange={(e) => setSelections({ ...selections, [spell.name]: e.target.checked
-                                                    ? [...selected.map((entry) => entry.effect), option.effect]
-                                                    : selected.filter((entry) => entry.effect !== option.effect).map((entry) => entry.effect) })} />
-                                            {option.label} ({castOptionCost(option, spell)} spell points{option.spell ? ', once per long rest' : ''})
-                                        </label>
+                {levels.map((level) => (
+                    <section className="spell-group" key={level}>
+                        <h3 className="spell-group-title">{level === 0 ? 'Cantrips' : `Level ${level}`}</h3>
+                        {availableSpells.filter((spell) => spell.level === level).map((spell) => (
+                            <div className='spell' key={spell.name}>
+                                <div className="spell-head">
+                                    <div className="spell-name">{spell.name}</div>
+                                    <div className="spell-tags">{spellTags(spell)}</div>
+                                </div>
+                                <div className="spell-actions">
+                                    <button
+                                        disabled={totalCost(spell) > (character.currentSpellPoints ?? 0) || !validCastOptions(chosen(spell)) || !payCastOptions(character, chosen(spell))}
+                                        onClick={() => { castSpell(spell) }}>Cast ({totalCost(spell)} points)</button>
+                                    {freeSpellCasts(character, spell).length ? <button type="button"
+                                        disabled={!freeSpellCasts(character, spell).some((entry) => entry.remaining > 0)
+                                            || totalCost(spell, chosen(spell), true) > (character.currentSpellPoints ?? 0)
+                                            || !validCastOptions(chosen(spell)) || !payCastOptions(character, chosen(spell))}
+                                        onClick={() => castSpell(spell, true)}>
+                                        Cast free ({freeSpellCasts(character, spell).reduce((sum, entry) => sum + entry.remaining, 0)} left)
+                                    </button> : null}
+                                </div>
+                                <div className="cast-options">
+                                    {castOptions(character, spell).map((option) => {
+                                        const selected = chosen(spell)
+                                        const checked = selected.some((entry) => entry.effect === option.effect)
+                                        const next = [...selected, option]
+                                        return (
+                                            <div key={option.effect}>
+                                                <label title={option.reminder}>
+                                                    <input type="checkbox" checked={checked}
+                                                        disabled={!checked && (!validCastOptions(next) || !payCastOptions(character, next)
+                                                            || totalCost(spell, next, freeSpellCasts(character, spell).some((entry) => entry.remaining > 0)) > (character.currentSpellPoints ?? 0))}
+                                                        onChange={(e) => setSelections({ ...selections, [spell.name]: e.target.checked
+                                                            ? [...selected.map((entry) => entry.effect), option.effect]
+                                                            : selected.filter((entry) => entry.effect !== option.effect).map((entry) => entry.effect) })} />
+                                                    {option.label} ({castOptionCost(option, spell)} spell points{option.spell ? ', once per long rest' : ''})
+                                                </label>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                                <details className="spell-more">
+                                    <summary>Description</summary>
+                                    <div className="spell-description"
+                                        dangerouslySetInnerHTML={{
+                                            __html: spell.name === 'Eldritch Blast' ? blastDescription : [...spell.description, ...spell.higherLevel].join("<br><br>")
+                                        }}>
                                     </div>
-                                )
-                            })}
-                        </div>
-                        <button style={{ fontSize: "1em", marginTop: "1em" }}
-                            disabled={totalCost(spell) > (character.currentSpellPoints ?? 0) || !validCastOptions(chosen(spell)) || !payCastOptions(character, chosen(spell))}
-                            onClick={() => { castSpell(spell) }}>Cast ({totalCost(spell)} points)</button>
-                        {freeSpellCasts(character, spell).length ? <button type="button"
-                            disabled={!freeSpellCasts(character, spell).some((entry) => entry.remaining > 0)
-                                || totalCost(spell, chosen(spell), true) > (character.currentSpellPoints ?? 0)
-                                || !validCastOptions(chosen(spell)) || !payCastOptions(character, chosen(spell))}
-                            onClick={() => castSpell(spell, true)}>
-                            Cast free ({freeSpellCasts(character, spell).reduce((sum, entry) => sum + entry.remaining, 0)} left)
-                        </button> : null}
-                        {lastCast?.spell === spell.name ? <RollResult result={lastCast.result} onClose={() => setLastCast(null)}>
-                            {followUpAttack(character, spell) ? <SingleWeaponAttack key={lastCast.id} character={character}
-                                label={followUpAttack(character, spell)!.label} once reminder="Bonus action after casting with your action."
-                                setCharacter={setCharacter} saveCharacter={saveCharacter} /> : null}
-                        </RollResult> : null}
-                    </div>
+                                </details>
+                                {lastCast?.spell === spell.name ? <RollResult result={lastCast.result} onClose={() => setLastCast(null)}>
+                                    {followUpAttack(character, spell) ? <SingleWeaponAttack key={lastCast.id} character={character}
+                                        label={followUpAttack(character, spell)!.label} once reminder="Bonus action after casting with your action."
+                                        setCharacter={setCharacter} saveCharacter={saveCharacter} /> : null}
+                                </RollResult> : null}
+                            </div>
+                        ))}
+                    </section>
                 ))}
             </div>
-        </div>
+        </Modal>
     ) : null
 }
 

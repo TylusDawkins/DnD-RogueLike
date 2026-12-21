@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import "./featuremodal.css"
 import type { Feature, Character } from "../../types"
 import { formatDescription } from "@utils/formatDescription"
+import Modal from "../Modal/Modal"
 
 interface FeatureModalProps {
     isOpen: boolean;
@@ -131,19 +132,21 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
     }
 
     return isOpen ? (
-        <div id="choice-modal">
-            {featureChoices.map((feature, i) => {
-                const previewLevel = character.features.filter((f) => f.name === feature.name).length + 1;
-                return (
-                    <div className="choice-modal-content" key={i}>
-                        <div className="choice-name" style={{ fontWeight: '700' }}>{feature.name}</div>
-                        <div className="choice-desc" style={{ fontSize: ".75em", overflow: "auto" }}>{formatDescription(feature.description, previewLevel)}</div>
-                        <div className="choice-tier" style={{ marginTop: '5px' }}> Tier: {feature.tier}</div>
-                        <button className="choice-btn" onClick={() => { handleClick(feature) }}>Choose</button>
-                    </div>
-                )
-            })}
-        </div>
+        <Modal title="Choose a feature" onClose={() => setIsOpen(false)} className="choice-modal">
+            <div className="choice-grid">
+                {featureChoices.map((feature, i) => {
+                    const previewLevel = character.features.filter((f) => f.name === feature.name).length + 1;
+                    return (
+                        <div className="choice-modal-content" key={i}>
+                            <div className="choice-name">{feature.name}</div>
+                            <div className="choice-desc">{formatDescription(feature.description, previewLevel)}</div>
+                            <div className="choice-tier">Tier {feature.tier}</div>
+                            <button className="choice-btn" onClick={() => { handleClick(feature) }}>Choose</button>
+                        </div>
+                    )
+                })}
+            </div>
+        </Modal>
     ) : null
 }
 

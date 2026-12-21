@@ -1,46 +1,85 @@
-.card{
-    width: 30%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
-    box-sizing: border-box;
-    border: 1px solid #000000;
-    border-radius: 5px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
-    background-color: rgb(232, 180, 116);
-    text-align: center;
-    padding: 1rem;
-    cursor: pointer;
-    transition: transform .3s;
-}
-.card-image{
-  width: 85%;
-  object-fit: cover;
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  text-align: center;
+  background: var(--paper) url("/assets/parchment_texture.jpg");
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px rgba(122, 84, 48, 0.55), var(--shadow);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.card-name{
-  font-size: 1.5rem;
-  font-weight: bold;
+.card-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1;
+}
+
+.card-image {
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.card-description {
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.card-description p {
   margin: 0;
 }
 
-.card-description{
-  font-size: 1.25rem;
-  margin: 0;
+.card:focus-visible {
+  outline-offset: 3px;
 }
 
 @media (hover: hover) {
-  .card:hover{
-    transform: scale(1.2);
-    z-index: 2;
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--gilt), 0 2px 0 rgba(42, 26, 14, 0.35), 0 12px 26px rgba(42, 26, 14, 0.35);
   }
 }
 
 @media (max-width: 768px) {
   .card {
-    width: 100%;
-    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    grid-template-areas:
+      "image name"
+      "image desc";
+    grid-template-rows: 1fr 1fr;
+    align-items: start;
+    gap: 0.2rem 0.8rem;
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+  }
+
+  .card-name {
+    grid-area: name;
+    align-self: end;
+    font-size: 1.5rem;
+  }
+
+  .card-image {
+    grid-area: image;
+    align-self: center;
+    justify-self: center;
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .card-description {
+    grid-area: desc;
+    font-size: 1rem;
   }
 }

@@ -1,0 +1,44 @@
+.scroll-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--ink);
+}
+
+.scroll-button:hover:not(:disabled) {
+    background: none;
+    transform: translateY(-2px);
+}
+
+.scroll-button img,
+.scroll-button svg {
+    width: clamp(2.75rem, 4.2vw, 4.2rem);
+    height: clamp(2.75rem, 4.2vw, 4.2rem);
+    object-fit: contain;
+    filter: drop-shadow(0 2px 2px rgba(42, 26, 14, 0.4));
+}
+
+.scroll-caption {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+@media (max-width: 768px) {
+    .scroll-button img,
+    .scroll-button svg {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .scroll-caption {
+        font-size: 0.7rem;
+        margin-top: -0.1rem;
+    }
+}

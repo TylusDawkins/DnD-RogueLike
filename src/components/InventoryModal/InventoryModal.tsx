@@ -1,4 +1,5 @@
 import './inventorymodal.css'
+import Modal from '../Modal/Modal'
 import type { Character, Reward, ItemEffect, Equipped, EquipSlot } from '../../types'
 import { allowedSlots, derivedStats, equip, isTwoHanded, slotOf, unequip } from '../../utilities/rules'
 
@@ -57,10 +58,9 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
     }
 
     return isOpen ? (
-        <div className="inventory-modal">
-            <div className="inventory-title">Inventory</div>
-            <div className="close-modal" onClick={closeModal}>X</div>
+        <Modal title="Inventory" onClose={closeModal} className="inventory-modal">
             <div className='inventory'>
+                {!character.inventory.length ? <p className="inventory-empty">Your pack is empty. Level up to find something.</p> : null}
                 {character.inventory.map((item, index) => {
                     const equippedSlot = slotOf(character.equipped, item.id)
                     const slots = allowedSlots(item)
@@ -72,10 +72,12 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
                         }))
                     return (
                     <div className={`item${equippedSlot ? ' equipped' : ''}`} key={item.id ?? index}>
-                        <div onClick={() => { removeItem(item) }}>
-                            X
+                        <div className="item-remove" role="button" tabIndex={0} aria-label={`Discard ${item.name}`}
+                            onClick={() => { removeItem(item) }}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); removeItem(item) } }}>
+                            &times;
                         </div>
-                        <div style={{ fontWeight: "bold" }}>
+                        <div className="item-name">
                             {item.name}
                         </div>
                         <div>
@@ -122,7 +124,7 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
                     )
                 })}
             </div>
-        </div>
+        </Modal>
     ) : null
 }
 

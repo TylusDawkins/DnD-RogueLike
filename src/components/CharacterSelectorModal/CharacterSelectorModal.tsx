@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import "./CharacterSelectorModal.css"
 import '../../../src/globals.css'
 import type { Character, CharactersMap } from '../../types'
+import Modal from '../Modal/Modal'
 
 interface CharSelectorModalProps {
     isOpen: boolean;
@@ -35,22 +36,20 @@ export default function CharSelectorModal({ isOpen, setIsOpen, characters, setCh
 
     if (!Object.keys(characters).length) {
         return (
-            <div id="char-selector-modal">
-                <div style={{ position: "fixed", right: "1em", fontSize: "2em", cursor: "pointer" }} onClick={closeModal}>X</div>
+            <Modal title="Your characters" onClose={closeModal} size="narrow" className="char-selector-modal">
                 <div className="char-selector-empty">Please select a class and save a character</div>
-            </div>
+            </Modal>
         )
     }
 
     return isOpen ? (
-        <div id="char-selector-modal">
-            <div className="char-selector-close" onClick={closeModal}>X</div>
-            <div className="characters centered">
+        <Modal title="Your characters" onClose={closeModal} className="char-selector-modal">
+            <div className="characters">
                 {Object.keys(characters).map((characterId, i) => {
                     return (
                         <div className="characterSelectorCard" key={i}>
-                            <div className="charSelectorName">Name: {characters[characterId].name}</div>
-                            <div className="charSelectorType">Class: {characters[characterId].type}</div>
+                            <div className="charSelectorName">{characters[characterId].name}</div>
+                            <div className="charSelectorType">{characters[characterId].type}</div>
                             <div className='selectDeleteDiv'>
                                 <button className="char-selector-btn" onClick={() => { chooseCharacter(characters[characterId]) }}>Select</button>
                                 <button className="char-selector-btn" onClick={() => { deleteCharacter(characterId) }}>Delete</button>
@@ -59,6 +58,6 @@ export default function CharSelectorModal({ isOpen, setIsOpen, characters, setCh
                     )
                 })}
             </div>
-        </div>
+        </Modal>
     ) : null
 }

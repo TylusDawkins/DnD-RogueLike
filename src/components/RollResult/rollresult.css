@@ -1,10 +1,10 @@
 .roll-result {
     margin: 0.75em 0;
     padding: 0.6em 0.8em;
-    background-color: rgba(250, 235, 210, 0.95);
-    border: 2px solid #79552d;
-    border-radius: 6px;
-    color: #1a1a1a;
+    background-color: var(--paper-light);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
     text-align: left;
     font-size: 1rem;
 }
@@ -13,19 +13,24 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-weight: bold;
-    font-size: 1.1em;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
 }
 
 .roll-close {
     background: none;
-    color: #392817;
+    color: var(--ink);
     border: none;
+    box-shadow: none;
     font-size: 1.4em;
     line-height: 1;
     cursor: pointer;
     min-width: 44px;
     min-height: 44px;
+}
+
+.roll-close:hover:not(:disabled) {
+    background: none;
 }
 
 .roll-tohit.crit {
@@ -50,7 +55,7 @@
 }
 
 .roll-detail {
-    color: #563715;
+    color: var(--ink-soft);
     font-size: 0.9em;
 }
 

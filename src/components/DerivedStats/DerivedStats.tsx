@@ -55,75 +55,78 @@ function DerivedStats({ character, canCast, setCharacter, saveCharacter }: Deriv
 
     return (
         <div className="derived-stats">
-            <h2>Combat</h2>
-            <div className="attack-options">
-                <label><input type="checkbox" checked={advantage} onChange={(e) => setAdvantage(e.target.checked)} /> Advantage</label>
-                {options.map(({ feature, option }) => {
-                    const selection = chosen.find((selection) => selection.feature === feature)
-                    const level = selection?.level ?? levels[feature] ?? (option.cost && 'spellPoints' in option.cost ? option.cost.levels[0].level : undefined)
-                    const next = { feature, level }
-                    const cost = attackOptionCost(character, next)
-                    const affordable = !!payAttackOptions(character, [...chosen.filter((selection) => selection.feature !== feature), next])
-                    return (
-                        <div key={feature}>
-                            <label title={option.reminder}>
-                                <input type="checkbox" checked={!!selection} disabled={!selection && !affordable}
-                                    onChange={(e) => setSelections(e.target.checked ? [...chosen, next] : chosen.filter((selection) => selection.feature !== feature))} />
-                                {option.label}{cost ? ` (${cost.amount} ${cost.resource})` : ''}{option.replacesAttack ? ' — replaces one attack' : ''}
-                            </label>
-                            {option.cost && 'spellPoints' in option.cost ? (
-                                <select aria-label={`${option.label} level`} value={level}
-                                    onChange={(e) => {
-                                        const level = Number(e.target.value)
-                                        setLevels({ ...levels, [feature]: level })
-                                        if (selection) setSelections([...chosen.filter((selection) => selection.feature !== feature), { feature, level }])
-                                    }}>
-                                    {option.cost.levels.map((entry) => (
-                                        <option key={entry.level} value={entry.level} disabled={!payAttackOptions(character, [...chosen.filter((selection) => selection.feature !== feature), { feature, level: entry.level }])}>
-                                            Level {entry.level} ({entry.points} points, {entry.dice}d{option.dice?.die})
-                                        </option>
-                                    ))}
-                                </select>
-                            ) : null}
-                        </div>
-                    )
-                })}
-            </div>
-            <div className="attack-actions">
-                <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={attack}>
-                    Attack{attackCount(character) > 1 ? ` (×${attackCount(character)})` : ''}
-                </button>
-                {bonusAttacks(character).map(({ feature, attack, character: context }) => <SingleWeaponAttack key={feature}
-                    character={character} attackCharacter={context} label={attack.label} reminder={attack.reminder}
-                    setCharacter={setCharacter} saveCharacter={saveCharacter} />)}
-            </div>
-            <AttackResults character={character} results={attacks} setResults={setAttacks} setCharacter={setCharacter} saveCharacter={saveCharacter} />
-            {row('ac', 'AC', String(stats.ac))}
-            {stats.initiative ? row('initiative', 'Initiative', signed(stats.initiative)) : null}
-            {stats.speed ? row('speed', 'Speed', `${stats.speed} ft`) : null}
-            {stats.saves ? row('saves', 'Saving throws', signed(stats.saves)) : null}
-            {stats.maxHp ? row('maxHp', 'Max HP bonus', signed(stats.maxHp)) : null}
-            {row('attack', 'To-hit', signed(stats.attack))}
-            {row('damage', 'Damage', damageText, stats.extraDamageDice.length ? (
-                <ul className="derived-breakdown">
-                    {stats.extraDamageDice.map((d, i) => <li key={i}><span>{d.label}</span><span>{d.dice}</span></li>)}
-                </ul>
-            ) : undefined)}
-            {canCast ? <>
-                {row('spellAttack', 'Spell attack', signed(stats.spellAttack))}
-                {row('spellSaveDC', 'Spell save DC', String(stats.spellSaveDC))}
-                {stats.spellDamage ? row('spellDamage', 'Spell damage', signed(stats.spellDamage)) : null}
-            </> : null}
-            {stats.situational.length ? (
-                <div className="derived-situational">
-                    <h3>Situational</h3>
-                    <ul>
-                        {stats.situational.map((m, i) => (
-                            <li key={i}>{m.source}: {m.die ? `+${m.value}d${m.die}` : signed(m.value)} {m.stat === 'ac' ? 'AC' : m.stat} {m.condition}</li>
-                        ))}
-                    </ul>
+            <div className="derived-actions">
+                <div className="attack-options">
+                    <label><input type="checkbox" checked={advantage} onChange={(e) => setAdvantage(e.target.checked)} /> Advantage</label>
+                    {options.map(({ feature, option }) => {
+                        const selection = chosen.find((selection) => selection.feature === feature)
+                        const level = selection?.level ?? levels[feature] ?? (option.cost && 'spellPoints' in option.cost ? option.cost.levels[0].level : undefined)
+                        const next = { feature, level }
+                        const cost = attackOptionCost(character, next)
+                        const affordable = !!payAttackOptions(character, [...chosen.filter((selection) => selection.feature !== feature), next])
+                        return (
+                            <div key={feature}>
+                                <label title={option.reminder}>
+                                    <input type="checkbox" checked={!!selection} disabled={!selection && !affordable}
+                                        onChange={(e) => setSelections(e.target.checked ? [...chosen, next] : chosen.filter((selection) => selection.feature !== feature))} />
+                                    {option.label}{cost ? ` (${cost.amount} ${cost.resource})` : ''}{option.replacesAttack ? ' — replaces one attack' : ''}
+                                </label>
+                                {option.cost && 'spellPoints' in option.cost ? (
+                                    <select aria-label={`${option.label} level`} value={level}
+                                        onChange={(e) => {
+                                            const level = Number(e.target.value)
+                                            setLevels({ ...levels, [feature]: level })
+                                            if (selection) setSelections([...chosen.filter((selection) => selection.feature !== feature), { feature, level }])
+                                        }}>
+                                        {option.cost.levels.map((entry) => (
+                                            <option key={entry.level} value={entry.level} disabled={!payAttackOptions(character, [...chosen.filter((selection) => selection.feature !== feature), { feature, level: entry.level }])}>
+                                                Level {entry.level} ({entry.points} points, {entry.dice}d{option.dice?.die})
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : null}
+                            </div>
+                        )
+                    })}
                 </div>
-            ) : null}
+                <div className="attack-actions">
+                    <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={attack}>
+                        Attack{attackCount(character) > 1 ? ` (×${attackCount(character)})` : ''}
+                    </button>
+                    {bonusAttacks(character).map(({ feature, attack, character: context }) => <SingleWeaponAttack key={feature}
+                        character={character} attackCharacter={context} label={attack.label} reminder={attack.reminder}
+                        setCharacter={setCharacter} saveCharacter={saveCharacter} />)}
+                </div>
+                <AttackResults character={character} results={attacks} setResults={setAttacks} setCharacter={setCharacter} saveCharacter={saveCharacter} />
+            </div>
+            <div className="derived-sheet">
+                {row('ac', 'AC', String(stats.ac))}
+                {stats.initiative ? row('initiative', 'Initiative', signed(stats.initiative)) : null}
+                {stats.speed ? row('speed', 'Speed', `${stats.speed} ft`) : null}
+                {stats.saves ? row('saves', 'Saving throws', signed(stats.saves)) : null}
+                {stats.maxHp ? row('maxHp', 'Max HP bonus', signed(stats.maxHp)) : null}
+                {row('attack', 'To-hit', signed(stats.attack))}
+                {row('damage', 'Damage', damageText, stats.extraDamageDice.length ? (
+                    <ul className="derived-breakdown">
+                        {stats.extraDamageDice.map((d, i) => <li key={i}><span>{d.label}</span><span>{d.dice}</span></li>)}
+                    </ul>
+                ) : undefined)}
+                {canCast ? <>
+                    {row('spellAttack', 'Spell attack', signed(stats.spellAttack))}
+                    {row('spellSaveDC', 'Spell save DC', String(stats.spellSaveDC))}
+                    {stats.spellDamage ? row('spellDamage', 'Spell damage', signed(stats.spellDamage)) : null}
+                </> : null}
+                {stats.situational.length ? (
+                    <div className="derived-situational">
+                        <h3>Situational</h3>
+                        <ul>
+                            {stats.situational.map((m, i) => (
+                                <li key={i}>{m.source}: {m.die ? `+${m.value}d${m.die}` : signed(m.value)} {m.stat === 'ac' ? 'AC' : m.stat} {m.condition}</li>
+                            ))}
+                        </ul>
+                    </div>
+                ) : null}
+            </div>
         </div>
     )
 }

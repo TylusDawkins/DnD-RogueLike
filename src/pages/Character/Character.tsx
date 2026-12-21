@@ -15,7 +15,9 @@ import InventoryModal from '../../components/InventoryModal/InventoryModal'
 import DerivedStats from '../../components/DerivedStats/DerivedStats'
 import Resources from '../../components/Resources/Resources'
 import getRandomReward from '../../utilities/RewardsUtil'
-import { formatDescription } from '@utils/formatDescription'
+import ScrollButton from '../../components/ScrollButton/ScrollButton'
+import FeaturesListModal from '../../components/featureslist/FeaturesListModal'
+import Modal from '../../components/Modal/Modal'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
 import { chooseFeatureSpell, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells } from '../../utilities/rules'
 import allFeatures from '../../utilities/features'
@@ -52,6 +54,8 @@ export default function Character({ character, setCharacter, characters, getChar
     const [isSpellBookOpen, setIsSpellBookOpen] = useState(false)
     const [shouldOpenSpellModal, setShouldOpenSpellModal] = useState(true)
     const [isInventoryOpen, setIsInventoryOpen] = useState(false)
+    const [isCombatOpen, setIsCombatOpen] = useState(false)
+    const [isFeaturesListOpen, setIsFeaturesListOpen] = useState(false)
     const [pointsLeft, setPointsLeft] = useState(0)
     const [pendingSpellFeature, setPendingSpellFeature] = useState<string | null>(null)
 
@@ -291,34 +295,136 @@ export default function Character({ character, setCharacter, characters, getChar
         }
     }, [characters])
 
-    return (
-        <div className="main">
-            <a href="/">
-                <img src={backButtonImage} className="backImage icon" />
-            </a>
+    const statNames = { physical: 'Physical', fortitude: 'Fortitude', mental: 'Mental' } as const
+    const meterPercent = (current: number | undefined, max: number | undefined) =>
+        max ? Math.max(0, Math.min(100, ((current ?? 0) / max) * 100)) : 0
+    const proficiency = getProficiencyBonus(character.level)
 
-            <div className='topRight'>
-                <div className='gameplayButtons'>
-                    {canUseSpells ?
-                        <>
-                            <SpellBook
-                                spells={character.spells}
-                                isOpen={isSpellBookOpen}
-                                setIsOpen={setIsSpellBookOpen}
-                                character={character}
-                                setCharacter={setCharacter}
-                                saveCharacter={saveCharacter}
-                            />
-                            <img src={bookImage} className="spellBookIcon icon" onClick={openSpellBook} />
-                        </> :
-                        null
-                    }
-                    <img src={restIcon} onClick={rest} className='restIcon icon' alt='Rest Button' />
-                    <img src={deathIcon} onClick={reset} className='deathIconb icon' alt="Death Icon" />
-                    <img src={inventoryIcon} onClick={openInventory} className="icon" alt="Inventory Icon" />
+    return (
+        <div className="page">
+            <aside className="portrait-col">
+                <a href="/" className="back-link" aria-label="Back to character selection">
+                    <img src={backButtonImage} className="backImage" alt="" />
+                </a>
+                <img className="charImage" src={charClass.image} alt={`${type} portrait`} />
+                <div className="cardText">
+                    <label className="charName">
+                        <span className="field-label">Name</span>
+                        <input type="text" placeholder="Name" onChange={(e) => { changeName(e) }} value={character.name} />
+                    </label>
+                    <label className="charDescription">
+                        <span className="field-label">Description</span>
+                        <textarea className="charTextArea" placeholder="Description" onChange={(e) => { changeDescription(e) }} value={character.description}></textarea>
+                    </label>
                 </div>
-                <button onClick={() => saveCharacter()} className='saveButton'>Save</button>
-            </div>
+            </aside>
+
+            <section className="sheet">
+                <header className="sheet-head">
+                    <h1 className="level-title">Level {character.level}</h1>
+                    <details className="proficiencyInfo">
+                        <summary>Proficiency +{proficiency}</summary>
+                        <table className="proficiencyTable">
+                            <thead>
+                                <tr><th>Level</th><th>Bonus</th></tr>
+                            </thead>
+                            <tbody>
+                                {PROFICIENCY_TABLE.map((row) => (
+                                    <tr key={row.minLevel} className={proficiency === row.bonus ? 'current' : undefined}>
+                                        <td>{row.minLevel}-{row.maxLevel}</td>
+                                        <td>+{row.bonus}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </details>
+                </header>
+
+                <nav className="icon-bar" aria-label="Character actions">
+                    {canUseSpells ? <ScrollButton src={bookImage} label="Spells" onClick={openSpellBook} /> : null}
+                    <ScrollButton glyph="combat" label="Combat" onClick={() => setIsCombatOpen(true)} />
+                    <ScrollButton glyph="features" label="Features" onClick={() => setIsFeaturesListOpen(true)} />
+                    <ScrollButton src={restIcon} label="Rest" onClick={rest} />
+                    <ScrollButton src={deathIcon} label="Reset" onClick={reset} />
+                    <ScrollButton src={inventoryIcon} label="Inventory" onClick={openInventory} />
+                    <button onClick={() => saveCharacter()} className="saveButton">Save</button>
+                </nav>
+
+                <section className="vitals" aria-label="Vitals">
+                    <div className="meter hp">
+                        <div className="meter-head">
+                            <span className="meter-label"><span className="meter-full">Hit points</span><span className="meter-short" aria-hidden="true">HP</span></span>
+                            <span className="meter-value">
+                                <input type="number" min={0} max={character.stats.maxHp} value={character.stats.currentHp} className="hpInput" aria-label="Current HP" onChange={(e) => { changeHp(e) }}></input>
+                                <span> / {character.stats.maxHp}</span>
+                            </span>
+                        </div>
+                        <div className="meter-track"><div className="meter-fill" style={{ width: `${meterPercent(character.stats.currentHp, character.stats.maxHp)}%` }}></div></div>
+                    </div>
+                    {charClass.canCast ? <div className="meter sp">
+                        <div className="meter-head">
+                            <span className="meter-label"><span className="meter-full">Spell points</span><span className="meter-short" aria-hidden="true">SP</span></span>
+                            <span className="meter-value">
+                                <input type="number" className="hpInput" aria-label="Current spell points" max={character.maxSpellPoints} value={character.currentSpellPoints} onChange={(e) => changeCurrentSpellPoints(e)} ></input>
+                                <span> / {character.maxSpellPoints}</span>
+                            </span>
+                        </div>
+                        <div className="meter-track"><div className="meter-fill" style={{ width: `${meterPercent(character.currentSpellPoints, character.maxSpellPoints)}%` }}></div></div>
+                    </div> : null}
+                </section>
+
+                <section className="stats" aria-label="Ability scores">
+                    {(Object.keys(statNames) as (keyof typeof statNames)[]).map((stat) => (
+                        <div className="stat-tile" key={stat}>
+                            <div className="stat-name">{statNames[stat]}</div>
+                            <div className="stat-value">{character.stats[stat]}</div>
+                            <div className="statButtons">
+                                <button className="statButton" aria-label={`Increase ${statNames[stat]}`} onClick={() => { changeStats(stat, 1) }}>&#8593;</button>
+                                <button className="statButton" aria-label={`Decrease ${statNames[stat]}`} onClick={() => { changeStats(stat, -1) }}>&#8595;</button>
+                            </div>
+                        </div>
+                    ))}
+                    <div className="points-box">
+                        <div className="points-left">Stat points left <strong>{character.pointsLeft}</strong></div>
+                        <div className="points-buttons">
+                            <button className="addStatButton" onClick={addStatPoint}>Add Stat</button>
+                            <button className="addStatButton" onClick={removeStatPoint}>Remove Stat</button>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="resources-slot">
+                    <Resources character={character} setCharacter={setCharacter} saveCharacter={saveCharacter} />
+                </div>
+            </section>
+
+            {canUseSpells ? <SpellBook
+                spells={character.spells}
+                isOpen={isSpellBookOpen}
+                setIsOpen={setIsSpellBookOpen}
+                character={character}
+                setCharacter={setCharacter}
+                saveCharacter={saveCharacter}
+            /> : null}
+
+            <Modal title="Combat" open={isCombatOpen} keepMounted onClose={() => setIsCombatOpen(false)} size="wide" className="combat-modal">
+                <DerivedStats character={character} canCast={canUseSpells} setCharacter={setCharacter} saveCharacter={saveCharacter} />
+            </Modal>
+
+            <InventoryModal
+                isOpen={isInventoryOpen}
+                setIsOpen={setIsInventoryOpen}
+                character={character}
+                setCharacter={setCharacter}
+                saveCharacter={saveCharacter}
+            />
+
+            <FeaturesListModal
+                isOpen={isFeaturesListOpen}
+                onClose={() => setIsFeaturesListOpen(false)}
+                character={character}
+                levelUp={levelUp}
+            />
 
             <SpellModal
                 playerLevel={character.level}
@@ -351,100 +457,6 @@ export default function Character({ character, setCharacter, characters, getChar
                 playerLevel={character.level}
                 character={character}
             />
-
-            <InventoryModal
-                isOpen={isInventoryOpen}
-                setIsOpen={setIsInventoryOpen}
-                character={character}
-                setCharacter={setCharacter}
-                saveCharacter={saveCharacter}
-            />
-
-            <div className="characterCard">
-                <img className="charImage" src={charClass.image} />
-                <div className="cardText">
-                    <div className="charName">Name: <input style={{ backgroundColor: "" }} onChange={(e) => { changeName(e) }} value={character.name}></input></div>
-                    <div className="charDescription charText"> Description: <br></br> <textarea className='dark charTextArea' onChange={(e) => { changeDescription(e) }} value={character.description}></textarea></div>
-                </div>
-            </div>
-
-            <div className="characterInfo">
-                <h1>Stats</h1>
-                <div className="topInfo">
-                    <div className='levelInfo'>
-                        <h1>Level: {character.level}</h1>
-                        <h1>Stat Points Left: {character.pointsLeft}</h1>
-                    </div>
-                    <div className='proficiencyInfo'>
-                        <h1>Proficiency Bonus: +{getProficiencyBonus(character.level)}</h1>
-                        <details>
-                            <summary>Proficiency table</summary>
-                            <table className="proficiencyTable">
-                                <thead>
-                                    <tr><th>Level</th><th>Bonus</th></tr>
-                                </thead>
-                                <tbody>
-                                    {PROFICIENCY_TABLE.map((row) => (
-                                        <tr key={row.minLevel} className={getProficiencyBonus(character.level) === row.bonus ? 'current' : undefined}>
-                                            <td>{row.minLevel}-{row.maxLevel}</td>
-                                            <td>+{row.bonus}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </details>
-                    </div>
-                    <div className='hpInfo'>
-                        <h1> Max HP: {character.stats.maxHp}</h1>
-                        <h1>Current HP: <input type="number" min={0} max={character.stats.maxHp} value={character.stats.currentHp} className='hpInput' onChange={(e) => { changeHp(e) }}></input></h1>
-                    </div>
-                    {charClass.canCast ? <div className='spellPointsInfo'>
-                        <h1>Max Spell Points: {character.maxSpellPoints}</h1>
-                        <h1>Current Spell Points: <input type="number" className='hpInput' max={character.maxSpellPoints} value={character.currentSpellPoints} onChange={(e) => changeCurrentSpellPoints(e)} ></input></h1>
-                    </div> : null}
-                </div>
-                <div className="stats">
-                    <div id="stat">
-                        <h2 id="physical">Physical: {character.stats.physical}</h2>
-                        <div className="statButtons">
-                            <button className="statButton" onClick={() => { changeStats("physical", 1) }}>&#8593;</button>
-                            <button className="statButton" onClick={() => { changeStats("physical", -1) }}>&#8595;</button>
-                        </div>
-                    </div>
-                    <div id="stat">
-                        <h2>Fortitude: {character.stats.fortitude}</h2>
-                        <div className="statButtons">
-                            <button className="statButton" onClick={() => { changeStats("fortitude", 1) }}>&#8593;</button>
-                            <button className="statButton" onClick={() => { changeStats("fortitude", -1) }}>&#8595;</button>
-                        </div>
-                    </div>
-                    <div id="stat">
-                        <h2>Mental: {character.stats.mental}</h2>
-                        <div className="statButtons">
-                            <button className="statButton" onClick={() => { changeStats("mental", 1) }}>&#8593;</button>
-                            <button className="statButton" onClick={() => { changeStats("mental", -1) }}>&#8595;</button>
-                        </div>
-                        <button className="addStatButton" onClick={addStatPoint}> Add Stat </button>
-                        <button className="addStatButton" onClick={removeStatPoint}> Remove Stat </button>
-                    </div>
-                </div>
-                <DerivedStats character={character} canCast={canUseSpells} setCharacter={setCharacter} saveCharacter={saveCharacter} />
-                <Resources character={character} setCharacter={setCharacter} saveCharacter={saveCharacter} />
-                <button className="levelButton" onClick={levelUp}>Level up!</button>
-                <div className="features">
-                    {character.features.map((feature, i) => {
-                        const featureLevel = character.features.filter((f) => f.name === feature.name).length;
-                        return (
-                            <div className="feature-row" key={i} tabIndex={0}>
-                                <h3>Level {i + 1}: {feature.name}</h3>
-                                <div className="feature-popup">
-                                    {formatDescription(feature.description, featureLevel)}
-                                </div>
-                            </div>
-                        )
-                    })}
-                </div>
-            </div>
         </div>
     )
 }

@@ -1,79 +1,49 @@
-
-#spell-choice-modal {
-    display: flex;
-    justify-content: space-between;
-    position: fixed;
-    flex-direction: column;
-    z-index: 1;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    /* overflow: auto; */
-    background-color: rgba(193, 154, 107, .5);
-    flex-wrap: wrap;
-}
-
 .spell-choice-modal-content {
-    background-image: url("/assets/parchment_texture.jpg");
-    margin: auto;
-    width: 30%;
-    height: 48%;
-    display:flex;
+    display: flex;
     flex-direction: column;
-    font-size:1.75em;
-    padding: 5px;
+    gap: 0.4rem;
+    min-height: 14rem;
+    max-height: 60dvh;
+    padding: 0.9rem 1rem;
+    background: rgba(247, 236, 208, 0.6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
 }
 
-.spell-choice-desc{
-    height:70%;
+.spell-choice-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.1;
 }
 
-.spell-choice-btn{
-    height: 50px;
-    width: 100%;
+.spell-choice-desc {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: 1rem;
+    line-height: 1.45;
 }
 
-.spell-choice-tier{
-    margin-top:auto;
+.spell-choice-btn {
+    min-height: 2.75rem;
 }
 
-@media (max-width:1200px){
-
-    #spell-choice-modal {
-        flex-wrap: nowrap;
-        overflow:auto;
-    }
-
-    .spell-choice-modal-content{
-        margin-top:1%;
-        height:100%;
-        width:65%;
-    }
-    
+.spell-choice-tier {
+    color: var(--ink-soft);
+    font-style: italic;
 }
+
+.spell-choice-empty {
+    font-style: italic;
+}
+
 @media (max-width: 768px) {
-    #spell-choice-modal {
-        background-color: rgba(193, 154, 107, .92);
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-items: center;
-        justify-content: flex-start;
-        overflow-y: auto;
-        padding-bottom: 6em;
-    }
-
     .spell-choice-modal-content {
-        width: 92%;
-        height: auto;
-        flex-shrink: 0;
-        margin: 0.75em auto 0;
-        font-size: 1.2em;
+        max-height: none;
+        min-height: 0;
     }
 
     .spell-choice-desc {
-        height: auto;
-        max-height: 12em;
-        overflow-y: auto;
+        overflow: visible;
     }
 }

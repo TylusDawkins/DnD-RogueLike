@@ -3,6 +3,7 @@ import "./spellmodal.css"
 import '../../../src/globals.css'
 import spells from "@utils/spells_updated.json"
 import type { Spell } from "../../types"
+import Modal from "../Modal/Modal"
 
 const typedSpells = spells as Spell[];
 
@@ -74,25 +75,26 @@ function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, ty
     }
 
     return isOpen ? (
-        <div id="spell-choice-modal">
-            {!spellChoices.length ? <div>No eligible spells remain. <button type="button" onClick={closeModal}>Close</button></div> : null}
-            {spellChoices.map((spell, i) => {
-                return (
-                    <div className="spell-choice-modal-content" key={i}>
-                        <div className="spell-choice-name" style={{ fontWeight: '700' }}>{spell.name}</div>
-                        <div
-                            className="spell-choice-desc"
-                            style={{ fontSize: ".9em", overflow: "auto" }}
-                            dangerouslySetInnerHTML={{
-                                __html: [...spell.description, ...spell.higherLevel].join("<br><br>")
-                            }}
-                        ></div>
-                        <div className="spell-choice-tier">Tier: {spell.level}</div>
-                        <button className="spell-choice-btn" onClick={() => { handleClick(spell) }}>Choose</button>
-                    </div>
-                )
-            })}
-        </div>
+        <Modal title="Choose a spell" onClose={closeModal} className="spell-choice-modal">
+            {!spellChoices.length ? <div className="spell-choice-empty">No eligible spells remain. <button type="button" onClick={closeModal}>Close</button></div> : null}
+            <div className="spell-choice-grid">
+                {spellChoices.map((spell, i) => {
+                    return (
+                        <div className="spell-choice-modal-content" key={i}>
+                            <div className="spell-choice-name">{spell.name}</div>
+                            <div
+                                className="spell-choice-desc"
+                                dangerouslySetInnerHTML={{
+                                    __html: [...spell.description, ...spell.higherLevel].join("<br><br>")
+                                }}
+                            ></div>
+                            <div className="spell-choice-tier">{spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`}</div>
+                            <button className="spell-choice-btn" onClick={() => { handleClick(spell) }}>Choose</button>
+                        </div>
+                    )
+                })}
+            </div>
+        </Modal>
     ) : null
 }
 

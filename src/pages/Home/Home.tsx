@@ -19,7 +19,7 @@ function Home({ characters, setCharacters, setCharacter, character }: HomeProps)
     const [isCharSelectorModalOpen, setIsCharSelectorModalOpen] = useState(false)
 
     return (
-        <div id="main">
+        <div className="home">
             <CharSelectorModal
                 isOpen={isCharSelectorModalOpen}
                 setIsOpen={setIsCharSelectorModalOpen}
@@ -27,14 +27,13 @@ function Home({ characters, setCharacters, setCharacter, character }: HomeProps)
                 setCharacters={setCharacters}
                 setCharacter={setCharacter}
             />
-            <img
-                src={charSelectorIcon}
-                className='charSelectorIcon'
-                onClick={() => { setIsCharSelectorModalOpen(!isCharSelectorModalOpen) }}
-            />
-            <div id="header" className='text'>
-                <div>Choose Your Character!</div>
-            </div>
+            <header className="home-head">
+                <button type="button" className="charSelectorButton" aria-label="Saved characters" title="Saved characters"
+                    onClick={() => { setIsCharSelectorModalOpen(!isCharSelectorModalOpen) }}>
+                    <img src={charSelectorIcon} className='charSelectorIcon' alt="" />
+                </button>
+                <h1 className="home-title">Choose Your Character!</h1>
+            </header>
             <div id="classes">
                 {classes.map((classObj, i) => {
                     return (

@@ -1,227 +1,551 @@
-.levelInfo {
-    display:flex;
+.page {
+    display: grid;
+    grid-template-columns: clamp(15rem, min(30vw, 52dvh), 26rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    height: 100dvh;
+    padding: 1rem 1.25rem;
+    overflow: hidden;
+}
+
+.portrait-col {
+    position: relative;
+    display: flex;
     flex-direction: column;
-    text-align: center;
-    align-items: center;
+    gap: 0.6rem;
+    min-height: 0;
 }
 
-.hpInput {
-    height:2em;
-    width:3em;
-    border-radius: 5px;
-    vertical-align: middle
+.back-link {
+    position: absolute;
+    top: 0.35rem;
+    left: 0.35rem;
+    width: 3.4rem;
+    line-height: 0;
 }
 
+.backImage {
+    width: 100%;
+    filter: drop-shadow(0 2px 2px rgba(42, 26, 14, 0.5));
+}
 
-.proficiencyInfo{
-    display:flex;
+.charImage {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.cardText {
+    flex: 1 1 0;
+    display: flex;
     flex-direction: column;
-    text-align: center;
-    align-items: center;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.7rem 0.8rem;
+    background: var(--paper) url("/assets/parchment_texture.jpg");
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(122, 84, 48, 0.45), 0 2px 6px rgba(42, 26, 14, 0.3);
 }
 
-.proficiencyInfo summary{
-    cursor: pointer;
+.charName,
+.charDescription {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
 }
 
-.proficiencyTable{
-    margin: 0.5em auto 0;
+.charDescription {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.field-label {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+}
+
+.charName input {
+    font-size: 1.3rem;
+    font-weight: 700;
+    width: 100%;
+}
+
+.charTextArea {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    resize: none;
+    line-height: 1.4;
+}
+
+.sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "head bar"
+        "vitals vitals"
+        "stats stats"
+        "res res";
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: 0.9rem 1rem;
+    min-height: 0;
+}
+
+.sheet-head {
+    grid-area: head;
+    align-self: center;
+    position: relative;
+}
+
+.level-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+
+.proficiencyInfo {
+    position: relative;
+    z-index: 4;
+}
+
+.proficiencyInfo summary {
+    display: inline-block;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    padding: 0.15rem 0;
+}
+
+.proficiencyTable {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.3rem;
     border-collapse: collapse;
-    background-color: #242424;
-    color: white;
-    border-radius: 5px;
+    background: var(--paper-light);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    box-shadow: var(--shadow);
 }
 
 .proficiencyTable th,
-.proficiencyTable td{
-    padding: 0.25em 1em;
-    border: 1px solid rgb(193,154,107);
-}
-
-.proficiencyTable tr.current{
-    font-weight: bold;
-    background-color: rgb(193,154,107);
-    color: #1a1a1a;
-}
-
-.hpInfo{
-    display:flex;
-    flex-direction: column;
+.proficiencyTable td {
+    padding: 0.2em 1.1em;
+    border: 1px solid var(--line);
     text-align: center;
-    align-items: center;
 }
 
-.spellPointsInfo{
-    display:flex;
-    flex-direction: column;
-    text-align: center;
-    align-items: center;
+.proficiencyTable tr.current {
+    font-weight: 700;
+    background: var(--ink-button);
+    color: var(--on-ink);
 }
 
-.h1 {
-    display: block;
-    font-size: 2em;
-    margin-block-start: 0.67em;
-    margin-block-end: 0.67em;
-    margin-inline-start: 0px;
-    margin-inline-end: 0px;
-    font-weight: bold;
-    unicode-bidi: isolate;
-}
-
-.topInfo{
-    display:flex;
-    flex-direction: row;
-    justify-content: space-around;
-    width:100%;
-    margin-bottom:3em
-}
-
-.topRight{
-    position:fixed;
-    width:5%;
-    height:7.5em;
-    right:1em;
-    display:flex;
-    flex-direction: column;
+.icon-bar {
+    grid-area: bar;
+    display: flex;
     align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.saveButton {
+    align-self: center;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.3rem;
+}
+
+.vitals {
+    grid-area: vitals;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.9rem;
+}
+
+.meter {
+    padding: 0.55rem 0.9rem 0.7rem;
+    background: var(--paper) url("/assets/parchment_texture.jpg");
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(122, 84, 48, 0.45), 0 2px 6px rgba(42, 26, 14, 0.3);
+}
+
+.meter-head {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
 }
 
-.gameplayButtons{
-    display:flex;
+.meter-label {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
 }
 
-.spellBookIcon{
-    width:5em;
+.meter-short {
+    display: none;
 }
 
-.restIcon{
-    width:5em;
+.meter-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
-.deathIcon{
-    width:5em;
+.hpInput {
+    width: 3.6rem;
+    height: 2rem;
+    font-size: 1.1rem;
 }
 
-.icon{
-    width:5vw;
-    cursor: pointer;
+.meter-track {
+    height: 0.95rem;
+    background: var(--paper-shade);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(42, 26, 14, 0.5);
 }
 
-.saveButton{
-    margin-top: 2vh;
-    width:5vw;
-    font-size: 1.5vw;
+.meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
 }
 
-.levelButton {
-    width: 100%;
-    height: 2em;
-    margin-top: 10px;
-    font-size: 1.5vw
-  }
-
-.addStatButton{
-    margin-left:5%;
+.hp .meter-fill {
+    background: linear-gradient(#b53a2d, #7a241b);
 }
 
-.feature-row {
-    position: relative;
-    display: inline-block;
-    width: 100%;
+.sp .meter-fill {
+    background: linear-gradient(#41669a, #26405f);
 }
 
-.feature-row .feature-popup {
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    transform: translateX(-50%);
-    z-index: 10;
-    width: max-content;
-    max-width: 28em;
-    padding: 0.75em 1em;
-    margin-top: 0.25em;
-    font-size: 0.9em;
-    text-align: left;
-    color: #1a1a1a;
-    background-color: rgba(193, 154, 107, 0.75);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-radius: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    transition: opacity 0.1s ease-in;
+.stats {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(12rem, auto);
+    gap: 0.9rem;
 }
 
-.feature-row:hover .feature-popup,
-.feature-row:focus .feature-popup,
-.feature-row:focus-within .feature-popup {
-    visibility: visible;
-    opacity: 1;
+.stat-tile,
+.points-box {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "name btns"
+        "value btns";
+    align-items: center;
+    padding: 0.4rem 0.8rem;
+    background: var(--paper) url("/assets/parchment_texture.jpg");
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(122, 84, 48, 0.45), 0 2px 6px rgba(42, 26, 14, 0.3);
+}
+
+.stat-name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--ink-soft);
+}
+
+.stat-value {
+    grid-area: value;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 2.6rem;
+    line-height: 1;
+}
+
+.statButtons {
+    grid-area: btns;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.statButton {
+    width: 2.25rem;
+    height: 2rem;
+    padding: 0;
+    font-size: 1.1rem;
+}
+
+.points-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0.4rem;
+    text-align: center;
+}
+
+.points-left {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+}
+
+.points-left strong {
+    margin-left: 0.3rem;
+    font-family: var(--font-body);
+    font-size: 1.5rem;
+}
+
+.points-buttons {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.addStatButton {
+    flex: 1;
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
+    font-size: 0.95rem;
+}
+
+.resources-slot {
+    grid-area: res;
+    display: flex;
+    min-height: 0;
 }
 
 @media (max-width: 768px) {
-    .topInfo {
+    .page {
+        display: flex;
         flex-direction: column;
-        flex-wrap: wrap;
-        align-items: center;
-        margin-bottom: 1.5em;
+        gap: 0.5rem;
+        padding: 0.5rem 0.6rem;
     }
 
-    .characterInfo h1 {
-        font-size: 1.4em;
-        margin: 0.4em 0;
+    .portrait-col {
+        display: grid;
+        grid-template-columns: 2.9rem 4rem minmax(0, 1fr);
+        align-items: stretch;
+        gap: 0.5rem;
+        flex: none;
     }
 
-    .characterInfo h2 {
-        font-size: 1.2em;
-        margin: 0.4em 0;
-    }
-
-    .topRight {
-        bottom: 0;
-        left: 0;
-        right: 0;
+    .back-link {
+        position: static;
         width: 100%;
-        height: auto;
+        align-self: center;
+    }
+
+    .charImage {
+        width: 4rem;
+        height: 4rem;
+        align-self: center;
+    }
+
+    .cardText {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .charName,
+    .charDescription {
         flex-direction: row;
         align-items: center;
+        gap: 0.4rem;
+    }
+
+    .field-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .meter-full {
+        display: none;
+    }
+
+    .meter-short {
+        display: inline;
+    }
+
+    .meter-head {
+        flex-wrap: nowrap;
+    }
+
+    .points-left {
+        white-space: nowrap;
+        font-size: 0.95rem;
+    }
+
+    .charName input {
+        flex: 1;
+        min-width: 0;
+        font-size: 1.1rem;
+        padding: 0.1rem 0.4rem;
+    }
+
+    .charDescription {
+        flex: none;
+    }
+
+    .charTextArea {
+        flex: 1;
+        height: 1.9rem;
+        min-height: 0;
+        padding: 0.15rem 0.4rem;
+        line-height: 1.2;
+    }
+
+    .charTextArea:focus {
+        height: 6.5rem;
+    }
+
+    .sheet {
+        flex: 1 1 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "vitals"
+            "stats"
+            "res"
+            "bar";
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+        gap: 0.5rem;
+    }
+
+    .sheet-head {
+        display: flex;
+        align-items: baseline;
+        gap: 0.9rem;
+    }
+
+    .level-title {
+        font-size: 1.7rem;
+    }
+
+    .proficiencyTable {
+        left: auto;
+        right: 0;
+    }
+
+    .proficiencyInfo {
+        position: static;
+    }
+
+    .sheet-head {
+        position: relative;
+    }
+
+    .icon-bar {
         justify-content: space-between;
-        padding: 0.5em 1em;
-        background-color: rgba(193, 154, 107, 0.9);
-        z-index: 5;
-    }
-
-    .gameplayButtons {
-        align-items: center;
-        gap: 0.5em;
-    }
-
-    .icon,
-    .spellBookIcon,
-    .restIcon,
-    .deathIcon {
-        width: 2.75em;
+        gap: 0.25rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid var(--line);
     }
 
     .saveButton {
-        margin-top: 0;
-        width: auto;
-        min-height: 44px;
-        padding: 0 1em;
-        font-size: 1em;
+        position: absolute;
+        top: 0;
+        right: 0;
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        font-size: 1.15rem;
     }
 
-    .levelButton {
-        font-size: 1.2em;
-        min-height: 44px;
+    .vitals {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
     }
 
-    .feature-row .feature-popup {
-        width: 90vw;
-        max-width: 90vw;
+    .meter {
+        padding: 0.35rem 0.55rem 0.5rem;
+    }
+
+    .meter-label {
+        font-size: 1.05rem;
+    }
+
+.meter-value {
+        font-size: 1rem;
+    }
+
+    .hpInput {
+        width: 3rem;
+        height: 1.8rem;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .stat-tile {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "name"
+            "value"
+            "btns";
+        justify-items: center;
+        padding: 0.3rem 0.4rem 0.4rem;
+    }
+
+    .stat-name {
+        font-size: 1.05rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+    }
+
+    .statButtons {
+        flex-direction: row;
+    }
+
+    .statButton {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .points-box {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.3rem 0.6rem;
+    }
+
+    .points-buttons {
+        flex: none;
+    }
+
+    .addStatButton {
+        min-height: 2.75rem;
+        padding: 0 0.5rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-height: 700px) and (max-width: 768px) {
+    .level-title {
+        font-size: 1.4rem;
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
     }
 }
