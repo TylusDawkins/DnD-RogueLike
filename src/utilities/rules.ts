@@ -195,15 +195,29 @@ export function unequip(equipped: Equipped | undefined, id: string | undefined):
     return next
 }
 
+export interface StatPart {
+    label: string;
+    value: number;
+}
+
+export interface StatDice {
+    label: string;
+    dice: string;
+}
+
+export type DerivedStatKey = 'ac' | 'attack' | 'damage' | 'spellAttack' | 'spellSaveDC' | 'spellDamage'
+
 export interface DerivedStats {
     ac: number;
     attack: number;
     damage: number;
     weaponDice?: string;
+    extraDamageDice: StatDice[];
     spellAttack: number;
     spellSaveDC: number;
     spellDamage: number;
     situational: ResolvedModifier[];
+    breakdown: Record<DerivedStatKey, StatPart[]>;
 }
 
 // Versatile weapons use their larger die when the off hand is empty.
@@ -224,14 +238,38 @@ export function derivedStats(character: Character, equipped: Equipped = characte
     const offHand = findItem(character, equipped.offHand)
     const shield = offHand?.type === 'Shield' ? offHand : undefined
     const main = findItem(character, equipped.mainHand)
+    const prof = proficiencyBonus(character.level)
+    const physical = abilityModifier(character.stats.physical)
+    const mental = abilityModifier(character.stats.mental)
+    const fromMods = (stat: ModifierStat): StatPart[] =>
+        mods.filter((m) => m.stat === stat && !m.condition).map((m) => ({ label: m.source, value: m.value }))
+    const parts = (...list: (StatPart | false | undefined)[]): StatPart[] =>
+        list.filter((p): p is StatPart => !!p && p.value !== 0)
+
+    const breakdown: Record<DerivedStatKey, StatPart[]> = {
+        ac: [{ label: 'Base', value: 10 }, ...parts(
+            { label: 'Physical modifier', value: physical },
+            armor && { label: armor.name, value: itemAC(armor) },
+            shield && { label: shield.name, value: itemAC(shield) },
+        ), ...fromMods('ac')],
+        attack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Physical modifier', value: physical }), ...fromMods('attack')],
+        damage: [...parts({ label: 'Physical modifier', value: physical }), ...fromMods('damage')],
+        spellAttack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellAttack')],
+        spellSaveDC: [{ label: 'Base', value: 8 }, ...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellSaveDC')],
+        spellDamage: fromMods('spellDamage'),
+    }
+
     return {
         ac: armorClass(character, armor, shield, mods),
         attack: attackBonus(character, mods),
         damage: damageModifier(character, mods),
         weaponDice: weaponDice(main, !offHand),
+        extraDamageDice: mods.filter((m) => m.stat === 'damageDice' && !m.condition && m.die)
+            .map((m) => ({ label: m.source, dice: `${m.value}d${m.die}${m.damageType ? ` ${m.damageType}` : ''}` })),
         spellAttack: spellAttackBonus(character, mods),
         spellSaveDC: spellSaveDC(character, mods),
         spellDamage: modifierTotal(mods, 'spellDamage'),
         situational: mods.filter((m) => m.condition),
+        breakdown,
     }
 }

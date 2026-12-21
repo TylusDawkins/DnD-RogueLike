@@ -12,6 +12,7 @@ import SpellBook from "@components/spellbook/SpellBook"
 import classes from "@utils/classes"
 import { useParams } from 'react-router-dom'
 import InventoryModal from '../../components/InventoryModal/InventoryModal'
+import DerivedStats from '../../components/DerivedStats/DerivedStats'
 import getRandomReward from '../../utilities/RewardsUtil'
 import { formatDescription } from '@utils/formatDescription'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
@@ -386,6 +387,7 @@ export default function Character({ character, setCharacter, characters, getChar
                         <button className="addStatButton" onClick={removeStatPoint}> Remove Stat </button>
                     </div>
                 </div>
+                <DerivedStats character={character} canCast={charClass.canCast} />
                 <button className="levelButton" onClick={levelUp}>Level up!</button>
                 <div className="features">
                     {character.features.map((feature, i) => {

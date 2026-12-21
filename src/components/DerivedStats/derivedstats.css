@@ -1,0 +1,55 @@
+.derived-stats {
+    max-width: 28em;
+    margin: 1em auto;
+    padding: 0.5em 1em;
+    background-color: rgba(250, 220, 183, 0.33);
+    border: 1px solid #79552d;
+    border-radius: 6px;
+}
+
+.derived-stat summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.4em 0;
+    font-size: 1.3em;
+    cursor: pointer;
+    list-style: none;
+}
+
+.derived-stat summary::-webkit-details-marker {
+    display: none;
+}
+
+.derived-value {
+    font-weight: bold;
+}
+
+.derived-breakdown {
+    list-style: none;
+    margin: 0 0 0.5em;
+    padding: 0 0 0 1em;
+    font-size: 0.95em;
+}
+
+.derived-breakdown li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+.derived-situational ul {
+    padding-left: 1em;
+    text-align: left;
+}
+
+@media (max-width: 768px) {
+    .derived-stats {
+        margin: 0.5em;
+    }
+
+    .derived-stat summary {
+        min-height: 44px;
+        align-items: center;
+    }
+}
