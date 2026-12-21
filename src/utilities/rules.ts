@@ -34,6 +34,12 @@ function resolve(mods: Modifier[] | undefined, source: string, tier: number, sta
     }))
 }
 
+// Item properties (the comma list in rewards.json) that grant bonuses while equipped.
+const PROPERTY_MODIFIERS: Record<string, Modifier[]> = {
+    Amplifier: [{ stat: 'spellDamage', amount: 'tier' }],
+    Accurate: [{ stat: 'spellAttack', amount: 'tier' }],
+}
+
 // Modifiers are looked up by name in the source data, because characters saved in
 // localStorage hold copies of features and effects from before modifiers existed.
 export function collectModifiers(character: Character, equipped: Reward[] = []): ResolvedModifier[] {
@@ -46,6 +52,9 @@ export function collectModifiers(character: Character, equipped: Reward[] = []):
         result.push(...resolve(def?.modifiers, owned.name, 0, featureStacks(character, owned.name)))
     }
     for (const item of equipped) {
+        for (const [property, mods] of Object.entries(PROPERTY_MODIFIERS)) {
+            if (hasProperty(item, property)) result.push(...resolve(mods, `${item.name} (${property})`, item.tier, 1))
+        }
         for (const effect of item.effects ?? []) {
             const def = allEffects.find((e) => e.name === effect.name)
             result.push(...resolve(def?.modifiers, `${item.name} (${effect.name})`, item.tier, 1))
@@ -183,6 +192,7 @@ export interface DerivedStats {
     weaponDice?: string;
     spellAttack: number;
     spellSaveDC: number;
+    spellDamage: number;
     situational: ResolvedModifier[];
 }
 
@@ -211,6 +221,7 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         weaponDice: weaponDice(main, !offHand),
         spellAttack: spellAttackBonus(character, mods),
         spellSaveDC: spellSaveDC(character, mods),
+        spellDamage: modifierTotal(mods, 'spellDamage'),
         situational: mods.filter((m) => m.condition),
     }
 }
