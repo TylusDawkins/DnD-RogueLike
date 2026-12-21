@@ -1269,7 +1269,7 @@ const features: Feature[] = [
         name: "Arcane Ward",
         classes: [mage],
         dependency: null,
-        description: "Prerequisites: total level 4 and the Strike of the Giants (Fire Strike) feat. Increase your Physical, Fortitude or Mental by 1, to a maximum of 20. You have resistance to fire damage. When you take the Attack action, you can replace one attack with a burst of flame in a 15-foot-radius sphere centred on you, affecting each creature you choose. Each makes a Physical save against 8 + your proficiency bonus + the modifier of the ability this feat raised. On a failure it takes 1d8 plus your proficiency bonus in fire damage and is blinded until the start of your next turn; on a success it takes half damage and is not blinded. Usable once per turn, a number of times equal to your proficiency bonus, regaining all uses on a long rest.",
+        description: "When you cast an abjuration spell of 1st level or higher, you can create a magical ward on yourself that lasts until your next long rest. It has hit points equal to twice your level + your Mental modifier and takes damage in your place; at 0 it stops absorbing but stays active. Casting another abjuration spell of 1st level or higher restores hit points to it equal to twice the spell's level. You can create the ward once per long rest.",
         conflicts: [],
         tier: 1,
         stackable: false,
