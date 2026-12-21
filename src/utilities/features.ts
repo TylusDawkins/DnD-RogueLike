@@ -112,7 +112,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "Rage ends early only if you fall unconscious or choose to end it; inactivity does not end it." }
     },
     {
         name: "Indomitable Might",
@@ -122,7 +123,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "check", text: "If a Physical check totals less than your Physical score, use that score instead." }
     },
     {
         name: "Primal Champion",
@@ -132,7 +134,13 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        cb: (char: Character, setChar: (c: Character) => void) => {
+            const charCopy = { ...char, stats: { ...char.stats } }
+            charCopy.stats.physical = Math.min(24, charCopy.stats.physical + 4)
+            charCopy.stats.fortitude = Math.min(24, charCopy.stats.fortitude + 4)
+            setChar(charCopy)
+        }
     },
     {
         name: "Fighting Style",
@@ -262,7 +270,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "saves", amount: "proficiency" }],
+        reminder: { trigger: "save", text: "Proficiency in all saving throws; after a failed save, spend 1 Ki to reroll and take the second result." }
     },
     {
         name: "Sneak Attack",
@@ -305,7 +315,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "If you can hear, you know the location of hidden or invisible creatures within 10 feet." }
     },
     {
         name: "Elusive",
@@ -315,7 +326,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "Attack rolls against you cannot have advantage unless you are incapacitated." }
     },
     {
         name: "Stroke of Luck",
@@ -325,7 +337,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Stroke of Luck", perStack: 1, recharge: "short", unit: "uses" },
+        reminder: { trigger: "check", text: "Spend your use to turn a missed attack against a target within range into a hit, or treat a failed ability check's d20 as 20; recharges on a short or long rest." }
     },
     {
         name: "Ability Score Improvement",
@@ -474,7 +488,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At level 14, when Spirit Shield reduces attack damage, the attacker takes force damage equal to the amount prevented." }
     },
     {
         name: "Form of the Beast",
@@ -550,7 +565,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At level 14, when a creature within 5 feet damages you, use your reaction to make a melee weapon attack against it." }
     },
     {
         name: "Giant's Havoc",
@@ -595,7 +611,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Demiurgic Colossus (rage)", modifiers: [], note: "At level 14 while raging: reach increases by 10 feet; optionally become Large or Huge; Mighty Impel can move Large or smaller creatures; Elemental Cleaver's extra damage becomes 2d6." }
     },
     {
         name: "Storm Aura",
@@ -715,7 +732,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "Whenever you roll on the Wild Surge table, roll twice and choose; if both rolls match, ignore that result and choose any effect instead." }
     },
     {
         name: "Divine Fury",
@@ -760,7 +778,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "While raging, 0 HP does not knock you unconscious. Keep making death saves and taking normal damage effects at 0 HP; death from failed saves is delayed until rage ends, and only if you are still at 0 HP." }
     },
     {
         name: "Infusion",
@@ -813,7 +832,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "saves", amount: 1, condition: "per attuned magic item" }],
+        reminder: { trigger: "hurt", text: "If you drop to 0 HP without being killed outright, use your reaction to end one infusion and drop to 1 HP instead." }
     },
     {
         name: "Experimental Elixir",
@@ -856,7 +877,16 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: [
+            { resource: "Chemical Mastery: Greater Restoration", perStack: 1, recharge: "long", unit: "casts" },
+            { resource: "Chemical Mastery: Heal", perStack: 1, recharge: "long", unit: "casts" },
+        ],
+        castOption: [
+            { label: "Chemical Mastery: Greater Restoration", effect: "chemicalRestoration", cost: 0, spell: "Greater Restoration", resource: "Chemical Mastery: Greater Restoration", combinesWithOthers: true, reminder: "Use alchemist's supplies as your focus; cast without spell points, preparation or the material component, once per long rest." },
+            { label: "Chemical Mastery: Heal", effect: "chemicalHeal", cost: 0, spell: "Heal", resource: "Chemical Mastery: Heal", combinesWithOthers: true, reminder: "Use alchemist's supplies as your focus; cast without spell points, preparation or the material component, once per long rest." },
+        ],
+        reminder: { trigger: "hurt", text: "Resistance to acid and poison damage; immunity to the poisoned condition." }
     },
     {
         name: "Arcane Armor/Armor Model",
@@ -887,7 +917,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Perfected Armor (Guardian pull)", perStack: "proficiency", recharge: "long", unit: "uses" },
+        reminder: { trigger: "turn", text: "Guardian: when a visible Huge or smaller creature ends its turn within 30 feet, spend a use and reaction: Physical save vs your spell save DC or pull it up to 25 feet into an empty space; if within 5 feet, you may make a melee weapon attack. Infiltrator: Lightning Launcher damage makes the target glimmer until your next turn (5 feet dim light, disadvantage on attacks against you); the next attack against it has advantage and deals +1d6 lightning on a hit." }
     },
     {
         name: "Eldritch Cannon",
@@ -919,7 +951,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "ac", amount: 2, condition: "half cover within 10 feet of your Eldritch Cannon" }, { stat: "saves", amount: 2, condition: "Physical saves with half cover within 10 feet of your Eldritch Cannon" }],
+        reminder: { trigger: "turn", text: "You and allies have half cover within 10 feet of your cannon. Create up to two cannons with one action without spending spell points; activate both with one bonus action, but cannot create a third while two exist." }
     },
     {
         name: "Steel Defender",
@@ -953,7 +987,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "ac", amount: 2, condition: "Steel Defender only" }],
+        reminder: { trigger: "hit", text: "At level 15, Arcane Jolt deals or heals 4d6 instead of 2d6; when your Steel Defender uses Deflect Attack, the attacker takes 1d4 + Mental modifier force damage." }
     },
     {
         name: "Bardic Inspiration",
@@ -984,7 +1020,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "check", text: "From level 6, when an ally fails a check, attack or save using your Bardic Inspiration die, the ally keeps the die and no use is spent." }
     },
     {
         name: "Infectious Inspiration",
@@ -994,7 +1031,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Infectious Inspiration", perStack: "mental", recharge: "long", unit: "uses" },
+        reminder: { trigger: "check", text: "At level 14, when a creature within 60 feet succeeds using your Bardic Inspiration die, spend a use and reaction to give a die to a different creature within 60 feet that can hear you, without spending Bardic Inspiration. Uses equal Mental modifier (minimum 1) per long rest." }
     },
     {
         name: "Cutting Words",
@@ -1027,7 +1066,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "attack", text: "At level 14, each Blade Flourish uses a free d6 instead of spending a Bardic Inspiration die; still only one flourish option per turn." }
     },
     {
         name: "Superior Inspiration",
@@ -1161,7 +1201,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At level 14, you cannot be blinded, deafened, frightened or poisoned. Critical hits against you count as normal hits unless you are incapacitated." }
     },
     {
         name: "Archdruid",
@@ -1171,7 +1212,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "At level 20, Wild Shape uses are unlimited. Druid spells ignore verbal and somatic components and material components that have no cost and are not consumed, in normal and beast form." }
     },
     {
         name: "Starry Form",
@@ -1204,7 +1246,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At level 14 while in Starry Form, resist bludgeoning, piercing and slashing damage from nonmagical attacks." }
     },
     {
         name: "Balm of the Summer Court",
@@ -1323,7 +1366,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At total level 15, resist bludgeoning, piercing and slashing damage from nonmagical weapons." }
     },
     {
         name: "Vigilant Rebuke",
@@ -1344,7 +1388,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At total level 20, resist all damage from other creatures; an attacker that hits you takes radiant damage equal to half the attack damage dealt to you. Both benefits stop against a creature you attack, cast a spell on or damage by any other means until your next long rest." }
     },
     {
         name: "Protective Spirit",
@@ -1365,7 +1410,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Living Legend", perStack: 1, recharge: "long", unit: "uses" },
+        toggle: { label: "Living Legend", modifiers: [], spellPointCost: 7, note: "At total level 20, bonus action for 1 minute: advantage on Mental checks; once per turn turn a missed weapon attack into a hit; react to reroll a failed save and keep the new result. One use per long rest; further activations cost 7 spell points." }
     },
     {
         name: "Eldritch Invocations",
@@ -1494,7 +1541,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "save", text: "Advantage on saving throws against spells." }
     },
     {
         name: "Bladesong",
@@ -1526,7 +1574,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "Reaction when damaged: spend 2/3/5/6/7/9/10/11/13 spell points to reduce damage by 5/10/15/20/25/30/35/40/45, respectively." }
     },
     {
         name: "Song of Victory",
@@ -1536,7 +1585,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hit", text: "When you reduce a creature to 0 HP, gain temporary HP equal to Mental modifier + your level (minimum 1)." }
     },
     {
         name: "Chronal Shift",
@@ -1568,7 +1618,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "check", text: "At total level 14, reaction when you or a visible creature within 60 feet makes an attack, check or save: replace the d20 with the minimum needed to succeed or one less. Gain one level of exhaustion per use, removed only by a long rest." }
     },
     {
         name: "Portent",
@@ -1590,7 +1641,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "rest", text: "After a long rest, record three Portent d20s instead of two; these replace Portent's normal dice and do not add another pool." }
     },
     {
         name: "Benign Transportation",
@@ -1623,7 +1675,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "Each creature summoned or created with a conjuration spell receives 30 temporary HP." }
     },
     {
         name: "Sculpt Spells",
@@ -1655,7 +1708,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "spellDamage", amount: "mental", condition: "one damage roll per evocation spell" }]
     },
     {
         name: "Overchannel",
@@ -1665,7 +1719,10 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Overchannel", perStack: 0, recharge: "long", unit: "uses", counter: true },
+        castOption: [{ label: "Overchannel", effect: "overchannel", cost: 0, resource: "Overchannel", combinesWithOthers: true, reminder: "Maximize damage for a level 1-5 wizard damage spell. First use per long rest is free; second use deals 2d12 necrotic self-damage per spell level, increasing by 1d12 per spell level for each further use. This self-damage ignores resistance and immunity." }],
+        reminder: { trigger: "cast", text: "For a level 1-5 wizard damage spell, Overchannel maximizes damage. The first use since a long rest has no adverse effect; the second deals 2d12 necrotic self-damage per spell level, plus 1d12 per spell level for each further use. Self-damage ignores resistance and immunity." }
     },
     {
         name: "Gravity Well",
@@ -1698,7 +1755,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Event Horizon", perStack: 1, recharge: "long", unit: "uses" },
+        toggle: { label: "Event Horizon", modifiers: [], spellPointCost: 5, note: "At total level 14, action and concentration for up to 1 minute: 30-foot area; hostile creatures starting their turns there make Physical saves vs your spell save DC. Failure: 2d10 force damage and speed 0 until their next turn. Success: half damage, each foot of movement costs 2 extra feet. One use per long rest; further activations cost at least 5 spell points." }
     },
     {
         name: "Illusory Self",
@@ -1776,7 +1835,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "ac", amount: 2, condition: "while concentrating" }, { stat: "saves", amount: 2, condition: "while concentrating" }]
     },
     {
         name: "Deflecting Shroud",
@@ -1786,7 +1846,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "When you use Arcane Deflection, up to three creatures you choose within 60 feet each take force damage equal to half your level." }
     },
     {
         name: "Metamagic",
@@ -1852,7 +1913,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Trance of Order", perStack: 1, recharge: "long", unit: "uses" },
+        toggle: { label: "Trance of Order", modifiers: [], spellPointCost: 5, note: "From level 14, bonus action for 1 minute: attacks against you cannot have advantage; treat your d20 rolls of 9 or less on attacks, checks and saves as 10. One use per long rest; further activations cost 5 spell points." }
     },
     {
         name: "Draconic Resilience",
@@ -1921,17 +1984,20 @@ const features: Feature[] = [
         conflicts: ["Dragon Wings"],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Spectral wings", modifiers: [], note: "Bonus action to manifest or dismiss wings; flying speed 30 feet while present. Ends if incapacitated or dead." }
     },
     {
         name: "Unearthly Recovery",
         classes: [mage],
         dependency: null,
-        description: "You gain the ability to overcome grievous injuries. As a bonus action when you have fewer than half of your hit points remaining, you can regain a number of hit points equal to half your hit point maximum.",
+        description: "You gain the ability to overcome grievous injuries. As a bonus action when you have fewer than half of your hit points remaining, you can regain a number of hit points equal to half your hit point maximum. Once you use this feature, you cannot use it again until you finish a long rest.",
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Unearthly Recovery", perStack: 1, recharge: "long", unit: "uses" },
+        reminder: { trigger: "hurt", text: "Once per long rest, bonus action while below half your maximum HP: regain HP equal to half your maximum." }
     },
     {
         name: "Fortitude of the Grave",
@@ -1952,7 +2018,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "In dim light or darkness, bonus action to teleport up to 120 feet to a visible unoccupied space also in dim light or darkness." }
     },
     {
         name: "Umbral Form",
@@ -1996,7 +2063,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Wind Soul", perStack: 1, recharge: "short", unit: "uses" },
+        reminder: { trigger: "turn", text: "Immunity to lightning and thunder; magical flying speed 60 feet. Once per short or long rest, action to reduce your flying speed to 30 feet for 1 hour and give 3 + Mental modifier creatures within 30 feet a 30-foot magical flying speed for that hour." }
     },
     {
         name: "Heart of Fire",
@@ -2039,17 +2108,19 @@ const features: Feature[] = [
         conflicts: [],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "Immune to fire damage. Any spell or effect you create ignores fire resistance and treats fire immunity as resistance." }
     },
     {
         name: "Multitasking",
         classes: [mage],
         dependency: null,
-        description: "You are now able to cast another persistent spell at a time",
+        description: "You can maintain {level} additional persistent spells at a time.",
         conflicts: [],
         tier: 3,
         stackable: true,
-        maxStacks: 3
+        maxStacks: 3,
+        reminder: { trigger: "cast", text: "Maintain {level} additional persistent spells at a time." }
     },
     {
         name: "Regenerative Magic",

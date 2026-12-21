@@ -1,6 +1,6 @@
 import './spellbook.css'
 import { useState } from 'react'
-import { castOptions, castOptionCost, selectedCastOptions, validCastOptions, rollSpell, spellDefinition, type ActionResult } from '../../utilities/rules'
+import { castOptions, castOptionCost, selectedCastOptions, validCastOptions, payCastOptions, featureSpells, rollSpell, spellDefinition, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 import spellLimits from '@utils/spellLimits'
 import spellCosts from '@utils/spellCosts'
@@ -18,9 +18,9 @@ interface SpellBookProps {
 function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCharacter }: SpellBookProps) {
     const [lastCast, setLastCast] = useState<{ spell: string; result: ActionResult } | null>(null)
     const [selections, setSelections] = useState<Record<string, CastOption['effect'][]>>({})
-    const options = castOptions(character)
-    const chosen = (spell: Spell) => selectedCastOptions(character, selections[spell.name] ?? [])
-    const totalCost = (spell: Spell, selected = chosen(spell)) => (spellCosts[spell.level] ?? 0)
+    const availableSpells = [...spells, ...featureSpells(character).filter((spell) => !spells.some((known) => known.name === spell.name))]
+    const chosen = (spell: Spell) => selectedCastOptions(character, selections[spell.name] ?? [], spell)
+    const totalCost = (spell: Spell, selected = chosen(spell)) => (selected.some((option) => option.spell === spell.name) ? 0 : spellCosts[spell.level] ?? 0)
         + selected.reduce((sum, option) => sum + castOptionCost(option, spell), 0)
 
     const closeModal = () => {
@@ -30,10 +30,12 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
     const castSpell = (spell: Spell) => {
         const selected = chosen(spell)
         if (!validCastOptions(selected)) return
-        const characterCopy = { ...character }
+        const characterCopy = payCastOptions(character, selected)
+        if (!characterCopy) return
+        if (!spells.some((known) => known.name === spell.name) && !selected.some((option) => option.spell === spell.name)) return
         characterCopy.spellSlotsUsed = { ...characterCopy.spellSlotsUsed }
         if (((character.currentSpellPoints ?? 0) - totalCost(spell, selected) >= 0)) {
-            if (spellLimits[spell.level]) {
+            if (spellLimits[spell.level] && !selected.some((option) => option.spell === spell.name)) {
                 if ((character.spellSlotsUsed?.[spell.level] ?? 0) >= spellLimits[spell.level]!) {
                     alert(`You can only use ${spellLimits[spell.level]} spells at that level before resting, please rest.`)
                     return
@@ -43,7 +45,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
             characterCopy.currentSpellPoints = (character.currentSpellPoints ?? 0) - totalCost(spell, selected)
             saveCharacter(characterCopy)
             setCharacter(characterCopy)
-            setLastCast({ spell: spell.name, result: rollSpell(characterCopy, spell, selected.map((option) => option.effect)) })
+            setLastCast({ spell: spell.name, result: rollSpell(character, spell, selected.map((option) => option.effect)) })
             setSelections({})
         } else {
             alert("Not enough points")
@@ -65,7 +67,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
             <div className="spell-book-title">Spell Book</div>
             <div className="close-modal" onClick={closeModal}>X</div>
             <div className='spell-book'>
-                {spells.map((spell) => (
+                {availableSpells.map((spell) => (
                     <div className='spell' key={spell.name}>
                         <div className="spell-name">{spell.name}</div>
                         <div>level:{spell.level}</div>
@@ -78,7 +80,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
                         <div className="spell-higherlevel" style={{ color: 'black', WebkitTextFillColor: '' }}>{spell.higherLevel}</div>
                         <div className="spell-tags">{spellTags(spell)}</div>
                         <div className="cast-options" style={{ textAlign: 'left', fontSize: '0.75em' }}>
-                            {options.map((option) => {
+                            {castOptions(character, spell).map((option) => {
                                 const selected = chosen(spell)
                                 const checked = selected.some((entry) => entry.effect === option.effect)
                                 const next = [...selected, option]
@@ -86,18 +88,19 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
                                     <div key={option.effect}>
                                         <label title={option.reminder}>
                                             <input type="checkbox" checked={checked}
-                                                disabled={!checked && (!validCastOptions(next) || totalCost(spell, next) > (character.currentSpellPoints ?? 0))}
+                                                disabled={!checked && (!validCastOptions(next) || !payCastOptions(character, next) || totalCost(spell, next) > (character.currentSpellPoints ?? 0))}
                                                 onChange={(e) => setSelections({ ...selections, [spell.name]: e.target.checked
                                                     ? [...selected.map((entry) => entry.effect), option.effect]
                                                     : selected.filter((entry) => entry.effect !== option.effect).map((entry) => entry.effect) })} />
-                                            {option.label} ({castOptionCost(option, spell)} spell points)
+                                            {option.label} ({castOptionCost(option, spell)} spell points{option.spell ? ', once per long rest' : ''})
                                         </label>
                                     </div>
                                 )
                             })}
                         </div>
                         <button style={{ fontSize: "1em", marginTop: "1em" }}
-                            disabled={totalCost(spell) > (character.currentSpellPoints ?? 0) || !validCastOptions(chosen(spell))}
+                            disabled={totalCost(spell) > (character.currentSpellPoints ?? 0) || !validCastOptions(chosen(spell)) || !payCastOptions(character, chosen(spell))
+                                || (!spells.some((known) => known.name === spell.name) && !chosen(spell).some((option) => option.spell === spell.name))}
                             onClick={() => { castSpell(spell) }}>Cast ({totalCost(spell)} points)</button>
                         {lastCast?.spell === spell.name ? <RollResult result={lastCast.result} onClose={() => setLastCast(null)} /> : null}
                     </div>

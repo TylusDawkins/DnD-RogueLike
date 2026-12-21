@@ -47,11 +47,13 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
         const active = character.activeToggles ?? []
         const wasActive = active.includes(feature.name)
         const pool = pools.find((pool) => pool.resource === feature.name)
-        if (!wasActive && pool && pool.remaining <= 0) return
+        const spellPointCost = !wasActive && pool && pool.remaining <= 0 ? feature.toggle?.spellPointCost : undefined
+        if (!wasActive && pool && pool.remaining <= 0 && (!spellPointCost || (character.currentSpellPoints ?? 0) < spellPointCost)) return
         const characterCopy = {
             ...character,
             activeToggles: wasActive ? active.filter((name) => name !== feature.name) : [...active, feature.name],
-            poolsUsed: !wasActive && pool ? { ...character.poolsUsed, [pool.resource]: pool.used + 1 } : character.poolsUsed,
+            poolsUsed: !wasActive && pool && !spellPointCost ? { ...character.poolsUsed, [pool.resource]: pool.used + 1 } : character.poolsUsed,
+            currentSpellPoints: (character.currentSpellPoints ?? 0) - (spellPointCost ?? 0),
         }
         setCharacter(characterCopy)
         saveCharacter(characterCopy)
@@ -68,7 +70,8 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                         <div className="resource-summary">
                             <span>{feature.toggle!.label}</span>
                             <button type="button" role="switch" aria-checked={active} aria-label={feature.toggle!.label}
-                                disabled={!active && !!pool && pool.remaining <= 0}
+                                disabled={!active && !!pool && pool.remaining <= 0
+                                    && (!feature.toggle!.spellPointCost || (character.currentSpellPoints ?? 0) < feature.toggle!.spellPointCost)}
                                 onClick={() => changeToggle(feature)}>{active ? 'On' : 'Off'}</button>
                         </div>
                         {feature.toggle!.note ? <p className="resource-recharge">{feature.toggle!.note}</p> : null}
@@ -85,16 +88,17 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                 <div className="resource-pool" key={pool.resource}>
                     <div className="resource-summary">
                         <span>{pool.resource}</span>
-                        <strong>{pool.remaining}/{pool.max} {pool.unit}</strong>
+                        <strong>{pool.counter ? `${pool.used} ${pool.unit} since last long rest`
+                            : pool.max === Infinity ? `Unlimited ${pool.unit}` : `${pool.remaining}/${pool.max} ${pool.unit}`}</strong>
                     </div>
                     <div className="resource-recharge">{pool.resource === 'Power Surge'
                         ? 'Long rest: reset to 1; short rest: regain 1 if empty'
                         : `Recharges on a ${pool.recharge} rest`}</div>
                     <div className="resource-actions">
-                        <button type="button" disabled={pool.remaining <= 0}
-                            onClick={() => changeUsed(pool.resource, pool.used + 1, pool.max)}>Use</button>
-                        <button type="button" disabled={pool.remaining >= pool.max}
-                            onClick={() => changeUsed(pool.resource, pool.used - 1, pool.max)}>+1</button>
+                        <button type="button" disabled={!pool.counter && pool.remaining <= 0}
+                            onClick={() => changeUsed(pool.resource, pool.used + 1, pool.counter ? Infinity : pool.max)}>Use</button>
+                        <button type="button" disabled={pool.counter ? pool.used <= 0 : pool.remaining >= pool.max}
+                            onClick={() => changeUsed(pool.resource, pool.used - 1, pool.counter ? Infinity : pool.max)}>{pool.counter ? 'Undo use' : '+1'}</button>
                     </div>
                 </div>
             ))}

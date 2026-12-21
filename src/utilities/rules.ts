@@ -36,25 +36,29 @@ export function featurePools(character: Character): {
     remaining: number;
     recharge: 'short' | 'long';
     unit?: string;
+    counter?: boolean;
 }[] {
     const pools = new Map<string, { max: number; pool: FeaturePool }>()
     const seen = new Set<string>()
     for (const owned of character.features) {
         if (seen.has(owned.name)) continue
         seen.add(owned.name)
-        const pool = allFeatures.find((f) => f.name === owned.name)?.pool
-        if (!pool) continue
-        const perStack = typeof pool.perStack === 'number' ? pool.perStack
-            : pool.perStack === 'proficiency' ? proficiencyBonus(character.level)
-            : Math.max(1, abilityModifier(character.stats[pool.perStack]))
-        const max = featureStacks(character, owned.name) * perStack * (pool.perLevel ? character.level : 1)
-        const existing = pools.get(pool.resource)
-        if (existing) existing.max += max
-        else pools.set(pool.resource, { max, pool })
+        const definition = allFeatures.find((f) => f.name === owned.name)?.pool
+        for (const pool of definition ? Array.isArray(definition) ? definition : [definition] : []) {
+            const perStack = typeof pool.perStack === 'number' ? pool.perStack
+                : pool.perStack === 'proficiency' ? proficiencyBonus(character.level)
+                : Math.max(1, abilityModifier(character.stats[pool.perStack]))
+            const max = owned.name === 'Wild Shape' && featureStacks(character, 'Archdruid') ? Infinity
+                : owned.name === 'Portent' && featureStacks(character, 'Greater Portent') ? 3
+                : featureStacks(character, owned.name) * perStack * (pool.perLevel ? character.level : 1)
+            const existing = pools.get(pool.resource)
+            if (existing) existing.max += max
+            else pools.set(pool.resource, { max, pool })
+        }
     }
     return Array.from(pools, ([resource, { max, pool }]) => {
         const used = character.poolsUsed?.[resource] ?? (resource === 'Power Surge' ? max - 1 : 0)
-        return { resource, max, used, remaining: Math.max(0, max - used), recharge: pool.recharge, unit: pool.unit }
+        return { resource, max, used, remaining: Math.max(0, max - used), recharge: pool.recharge, unit: pool.unit, counter: pool.counter }
     })
 }
 
@@ -472,8 +476,10 @@ function manualEffects(item: Reward | undefined): string[] {
 
 export function featureReminders(character: Character, triggers: NonNullable<Feature['reminder']>['trigger'][]): string[] {
     return allFeatures.filter((feature) => feature.reminder && triggers.includes(feature.reminder.trigger)
-        && featureStacks(character, feature.name)).map((feature) =>
-        `${feature.name}: ${feature.reminder!.text.replaceAll('{level}', String(featureStacks(character, feature.name)))}`)
+        && featureStacks(character, feature.name)).map((feature) => {
+        const text = feature.reminder!.text.replaceAll('{level}', String(featureStacks(character, feature.name)))
+        return `${feature.name}: ${feature.name === 'Portent' && featureStacks(character, 'Greater Portent') ? text.replace('two d20s', 'three d20s') : text}`
+    })
 }
 
 export function attackCount(character: Character): number {
@@ -611,7 +617,8 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
                 const die = rider.die === 'weapon' ? weapon?.sides : rider.die
                 if (!die) continue
                 const dice = rider.dice === 'stacks' ? featureStacks(character, feature.name)
-                    : feature.name === 'Elemental Cleaver' && character.level >= 14 ? 2 : rider.dice
+                    : feature.name === 'Elemental Cleaver' && featureStacks(character, 'Demiurgic Colossus')
+                        && character.activeToggles?.includes('Demiurgic Colossus') ? 2 : rider.dice
                 const damageType = rider.damageType ?? weapon?.damageType
                 damage.push({
                     ...rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature.name, 0, crit && !rider.onCrit, random),
@@ -651,16 +658,37 @@ function scaleDice(dice: string, multiplier: number): string {
     return `${parsed.count * multiplier}d${parsed.sides}${parsed.flat ? (parsed.flat > 0 ? `+${parsed.flat}` : parsed.flat) : ''}`
 }
 
-export function castOptions(character: Character): CastOption[] {
+export function castOptions(character: Character, spell?: Spell): CastOption[] {
     return allFeatures.filter((feature) => featureStacks(character, feature.name)).flatMap((feature) => feature.castOption ?? [])
+        .filter((option) => !spell || ((!option.spell || option.spell === spell.name)
+            && (option.effect !== 'overchannel' || (spell.level >= 1 && spell.level <= 5 && !!spellDefinition(spell).damage?.length))))
+}
+
+export function featureSpells(character: Character): Spell[] {
+    return castOptions(character).flatMap((option) => {
+        const spell = option.spell ? allSpells.find((spell) => spell.name === option.spell) : undefined
+        return spell ? [spell] : []
+    })
 }
 
 export function castOptionCost(option: CastOption, spell: Spell): number {
     return option.cost === 'spellLevel' ? Math.max(1, spell.level) : option.cost
 }
 
-export function selectedCastOptions(character: Character, effects: CastOption['effect'][]): CastOption[] {
-    return castOptions(character).filter((option) => effects.includes(option.effect))
+export function selectedCastOptions(character: Character, effects: CastOption['effect'][], spell?: Spell): CastOption[] {
+    return castOptions(character, spell).filter((option) => effects.includes(option.effect))
+}
+
+export function payCastOptions(character: Character, options: CastOption[]): Character | null {
+    const pools = featurePools(character)
+    const poolsUsed = { ...character.poolsUsed }
+    for (const option of options) {
+        if (!option.resource) continue
+        const pool = pools.find((pool) => pool.resource === option.resource)
+        if (!pool || (!pool.counter && pool.remaining <= 0)) return null
+        poolsUsed[pool.resource] = (poolsUsed[pool.resource] ?? pool.used) + 1
+    }
+    return { ...character, poolsUsed }
 }
 
 export function validCastOptions(options: CastOption[]): boolean {
@@ -670,7 +698,7 @@ export function validCastOptions(options: CastOption[]): boolean {
 export function rollSpell(character: Character, cast: Spell, optionsOrRandom: CastOption['effect'][] | Random = [], random: Random = Math.random): ActionResult {
     const effects = typeof optionsOrRandom === 'function' ? [] : optionsOrRandom
     if (typeof optionsOrRandom === 'function') random = optionsOrRandom
-    const options = selectedCastOptions(character, effects)
+    const options = selectedCastOptions(character, effects, cast)
     const spell = spellDefinition(cast)
     const stats = derivedStats(character)
     const result: ActionResult = { title: `Cast ${spell.name}`, damage: [], reminders: [] }
@@ -711,5 +739,16 @@ export function rollSpell(character: Character, cast: Spell, optionsOrRandom: Ca
     }
     result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast']),
         ...options.map((option) => `${option.label}: ${option.reminder}`)]
+    if (options.some((option) => option.effect === 'overchannel')) {
+        for (const damage of result.damage) {
+            const parsed = parseDice(damage.expression)
+            if (!parsed) continue
+            damage.rolls = damage.rolls.map(() => parsed.sides)
+            damage.total = Math.max(0, damage.rolls.reduce((sum, value) => sum + value, 0) + damage.bonus)
+        }
+        const used = character.poolsUsed?.Overchannel ?? 0
+        result.reminders.push(used ? `Overchannel self-damage: take ${(used + 1) * spell.level}d12 necrotic damage; ignores resistance and immunity.`
+            : 'Overchannel: first use since your last long rest; no self-damage.')
+    }
     return result
 }

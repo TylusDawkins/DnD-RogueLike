@@ -45,6 +45,7 @@ export interface FeaturePool {
   perLevel?: boolean;
   recharge: 'short' | 'long';
   unit?: string;
+  counter?: boolean;
 }
 
 export interface FeatureTable {
@@ -67,10 +68,12 @@ export interface AttackOption {
 
 export interface CastOption {
   label: string;
-  effect: 'quicken' | 'twin' | 'extend' | 'distant' | 'subtle' | 'careful' | 'heighten' | 'transmute' | 'empower' | 'seeking';
+  effect: 'quicken' | 'twin' | 'extend' | 'distant' | 'subtle' | 'careful' | 'heighten' | 'transmute' | 'empower' | 'seeking' | 'chemicalRestoration' | 'chemicalHeal' | 'overchannel';
   cost: number | 'spellLevel';
   reminder: string;
   combinesWithOthers?: boolean;
+  spell?: string;
+  resource?: string;
 }
 
 export interface Feature {
@@ -84,14 +87,14 @@ export interface Feature {
   maxStacks?: number;
   link?: string;
   modifiers?: Modifier[];
-  pool?: FeaturePool;
+  pool?: FeaturePool | FeaturePool[];
   table?: FeatureTable;
   acFormula?: {
     base: number;
     abilities: ('physical' | 'fortitude' | 'mental')[];
     condition: 'unarmored';
   };
-  toggle?: { label: string; modifiers: Modifier[]; note?: string };
+  toggle?: { label: string; modifiers: Modifier[]; note?: string; spellPointCost?: number };
   attackOption?: AttackOption;
   castOption?: CastOption[];
   reminder?: {

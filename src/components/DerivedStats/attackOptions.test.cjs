@@ -30,6 +30,7 @@ const features = load(path.resolve(__dirname, '../../utilities/features.ts')).de
 const DerivedStats = load(path.resolve(__dirname, 'DerivedStats.tsx')).default
 const SpellBook = load(path.resolve(__dirname, '../spellbook/SpellBook.tsx')).default
 const RollResult = load(path.resolve(__dirname, '../RollResult/RollResult.tsx')).default
+const Resources = load(path.resolve(__dirname, '../Resources/Resources.tsx')).default
 
 function character(names = [], properties = 'Finesse') {
     return {
@@ -278,4 +279,113 @@ test('roll results display both advantage naturals and both Savage Attacker dama
     expect(rendered).toContain('2d20 [3, 11], keep 11')
     expect(rendered).toContain('Kept higher: [8] = 10; other roll [1] = 3')
     act(() => renderer.unmount())
+})
+
+test('tier-3 Primal Champion raises both scores on pick, caps at 24 and preserves the original stats', () => {
+    const fighter = character()
+    fighter.stats.physical = 23
+    fighter.stats.fortitude = 18
+    let updated
+    features.find((feature) => feature.name === 'Primal Champion').cb(fighter, (next) => { updated = next })
+    expect(updated.stats).toMatchObject({ physical: 24, fortitude: 22, mental: 14 })
+    expect(fighter.stats).toMatchObject({ physical: 23, fortitude: 18 })
+})
+
+test('tier-3 Greater Portent replaces two dice with three in the existing pool and preserves expenditure', () => {
+    const mage = character(['Portent'])
+    expect(rules.featurePools(mage)[0].max).toBe(2)
+    mage.features.push({ name: 'Greater Portent' })
+    mage.poolsUsed = { 'Portent rolls': 1 }
+    expect(rules.featurePools(mage)).toHaveLength(1)
+    expect(rules.featurePools(mage)[0]).toMatchObject({ resource: 'Portent rolls', max: 3, used: 1, remaining: 2 })
+    expect(rules.featureReminders(mage, ['check']).join(' ')).toContain('three d20s')
+})
+
+test('tier-3 Overchannel maximizes eligible spells and tracks escalating self-damage without a use cap', () => {
+    let mage = character(['Overchannel'])
+    const cast = { ...spell, level: 2 }
+    expect(rules.castOptions(mage, spell)).toEqual([])
+    expect(rules.castOptions(mage, { ...cast, level: 6 })).toEqual([])
+    expect(rules.castOptions(mage, { ...cast, damage: [] })).toEqual([])
+    for (let used = 0; used < 3; used++) {
+        const result = rules.rollSpell(mage, cast, ['overchannel'], () => 0)
+        expect(result.damage[0]).toMatchObject({ rolls: [6, 6, 6], total: 18 })
+        expect(result.reminders.join(' ')).toContain(used ? `${(used + 1) * 2}d12 necrotic damage` : 'no self-damage')
+        mage = rules.payCastOptions(mage, rules.castOptions(mage, cast))
+        expect(mage.poolsUsed.Overchannel).toBe(used + 1)
+    }
+    expect(rules.featurePools(mage)[0]).toMatchObject({ counter: true, used: 3, recharge: 'long' })
+})
+
+test('tier-3 Chemical Mastery grants separate free casts without preparation and preserves spell points', () => {
+    const mage = character(['Chemical Mastery'])
+    mage.currentSpellPoints = 0
+    const grants = rules.featureSpells(mage)
+    expect(grants.map((spell) => spell.name)).toEqual(['Greater Restoration', 'Heal'])
+    const saved = []
+    let renderer
+    act(() => { renderer = create(React.createElement(SpellBook, { character: mage, spells: [], isOpen: true, setIsOpen: () => {}, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
+    const restoration = renderer.root.findAllByProps({ className: 'spell' })[0]
+    expect(restoration.findByType('button').props.disabled).toBe(true)
+    act(() => restoration.findByType('input').props.onChange({ target: { checked: true } }))
+    expect(restoration.findByType('button').props.disabled).toBe(false)
+    act(() => restoration.findByType('button').props.onClick())
+    expect(saved[0]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Chemical Mastery: Greater Restoration': 1 }, spellSlotsUsed: {} })
+    expect(rules.payCastOptions(saved[0], rules.castOptions(saved[0], grants[0]))).toBeNull()
+    expect(rules.payCastOptions(saved[0], rules.castOptions(saved[0], grants[1])).poolsUsed).toEqual({
+        'Chemical Mastery: Greater Restoration': 1, 'Chemical Mastery: Heal': 1,
+    })
+    act(() => renderer.unmount())
+})
+
+test('tier-3 casting Overchannel pays once and reports self-damage using the prior use count', () => {
+    const mage = character(['Overchannel'])
+    mage.poolsUsed = { Overchannel: 1 }
+    const saved = []
+    let renderer
+    act(() => { renderer = create(React.createElement(SpellBook, { character: mage, spells: [{ ...spell, level: 2 }], isOpen: true, setIsOpen: () => {}, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
+    act(() => renderer.root.findByType('input').props.onChange({ target: { checked: true } }))
+    act(() => renderer.root.findByType('button').props.onClick())
+    expect(saved[0]).toMatchObject({ currentSpellPoints: 27, poolsUsed: { Overchannel: 2 } })
+    expect(renderer.root.findByType(RollResult).props.result.reminders.join(' ')).toContain('4d12 necrotic damage')
+    act(() => renderer.unmount())
+})
+
+test('tier-3 resources allow repeated counter uses and paid Event Horizon reactivation', () => {
+    const mage = character(['Overchannel', 'Event Horizon'])
+    mage.poolsUsed = { Overchannel: 4, 'Event Horizon': 1 }
+    mage.currentSpellPoints = 5
+    const saved = []
+    let renderer
+    act(() => { renderer = create(React.createElement(Resources, { character: mage, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
+    const counter = renderer.root.findAllByProps({ className: 'resource-pool' })[0]
+    expect(counter.findAllByType('button')[0].props.disabled).toBe(false)
+    act(() => counter.findAllByType('button')[0].props.onClick())
+    expect(saved[0].poolsUsed.Overchannel).toBe(5)
+    const toggle = renderer.root.findByProps({ role: 'switch' })
+    expect(toggle.props.disabled).toBe(false)
+    act(() => toggle.props.onClick())
+    expect(saved[1]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Event Horizon': 1 }, activeToggles: ['Event Horizon'] })
+    act(() => renderer.unmount())
+})
+
+test('tier-3 recovery defaults to one long-rest use and Archdruid removes the Wild Shape cap', () => {
+    const druid = character(['Unearthly Recovery', 'Wild Shape', 'Archdruid'])
+    expect(rules.featurePools(druid)).toEqual(expect.arrayContaining([
+        expect.objectContaining({ resource: 'Unearthly Recovery', max: 1, recharge: 'long' }),
+        expect.objectContaining({ resource: 'Wild Shape', max: Infinity, remaining: Infinity }),
+    ]))
+    const sorcerer = character(['Infectious Inspiration'])
+    sorcerer.stats.mental = 8
+    expect(rules.featurePools(sorcerer)[0].max).toBe(1)
+})
+
+test('tier-3 Demiurgic Colossus upgrades the conditional Cleaver rider only while toggled', () => {
+    const fighter = character(['Elemental Cleaver', 'Demiurgic Colossus'])
+    fighter.level = 20
+    expect(rules.rollAttacks(fighter, () => 0.5)[0].damage[1].expression).toContain('1d6')
+    fighter.activeToggles = ['Demiurgic Colossus']
+    expect(rules.rollAttacks(fighter, () => 0.5)[0].damage[1].expression).toContain('2d6')
+    expect(features.find((feature) => feature.name === 'Demiurgic Colossus').toggle.modifiers).toEqual([])
+    expect(features.find((feature) => feature.name === 'Angelic Form').toggle.modifiers).toEqual([])
 })
