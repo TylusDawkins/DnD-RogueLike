@@ -50,6 +50,47 @@
     margin-bottom: 20px;
 }
 
+.inventory .item.equipped {
+    border: 3px solid #79552d;
+}
+
+.equipped-label {
+    color: #563715;
+    font-weight: bold;
+    margin-top: 0.5em;
+}
+
+.equipment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75em;
+    padding: 0.75em;
+}
+
+.equipment-option {
+    min-width: 0;
+}
+
+.equipment-option button {
+    background-color: #ead2ab;
+    color: #392817;
+    border: 1px solid #79552d;
+    border-radius: 4px;
+    padding: 0.4em 0.75em;
+    font: inherit;
+    cursor: pointer;
+}
+
+.equipment-preview {
+    list-style: none;
+    margin: 0.5em 0 0;
+    padding: 0;
+    font-size: 0.8em;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 768px) {
     .inventory-modal {
         left: 0;
@@ -68,6 +109,16 @@
         padding: 1em;
         font-size: 1.1em;
         height: auto;
+    }
+
+    .equipment-actions {
+        flex-direction: column;
+        align-self: stretch;
+    }
+
+    .equipment-option button {
+        min-height: 44px;
+        width: 100%;
     }
 
     .close-modal {

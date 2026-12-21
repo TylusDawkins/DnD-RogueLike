@@ -130,6 +130,8 @@ export default function Character({ character, setCharacter, characters, getChar
         }
         characterCopy.type = character.type || type!
         characterCopy.inventory = characterCopy.inventory || []
+        characterCopy.inventory = characterCopy.inventory.map((item) => ({ ...item, id: item.id || crypto.randomUUID() }))
+        characterCopy.equipped = characterCopy.equipped || {}
         setCharacter({ ...characterCopy })
     }
 
