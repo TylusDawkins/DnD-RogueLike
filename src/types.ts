@@ -29,7 +29,13 @@ export interface Character {
   maxSpellPoints?: number;
   canCast?: boolean;
   physical?: number;
+  equipped?: Equipped;
 }
+
+export type EquipSlot = 'mainHand' | 'offHand' | 'armor';
+
+// Values are Reward ids; a two-handed item sits in mainHand and leaves offHand empty.
+export type Equipped = Partial<Record<EquipSlot, string>>;
 
 export interface Feature {
   name: string;

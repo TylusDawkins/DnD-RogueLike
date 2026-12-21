@@ -1,4 +1,4 @@
-import { Character, ItemEffect, Modifier, ModifierStat, Reward } from '../types'
+import { Character, EquipSlot, Equipped, ItemEffect, Modifier, ModifierStat, Reward } from '../types'
 import { getProficiencyBonus } from './proficiency'
 import allFeatures from './features'
 import effectsData from './itemEffects.json'
@@ -110,5 +110,107 @@ export function parseDice(text: string): DiceExpression | null {
         sides: parseInt(match[2], 10),
         flat: match[3] ? parseInt(match[3].replace(/\s/g, ''), 10) : 0,
         damageType: match[4] || undefined,
+    }
+}
+
+export function hasProperty(item: Reward, property: string): boolean {
+    const wanted = property.toLowerCase().replace(/[\s-]/g, '')
+    return (item.properties ?? '').split(',').some((p) => p.toLowerCase().replace(/[\s-]/g, '').startsWith(wanted))
+}
+
+export function isTwoHanded(item: Reward): boolean {
+    return hasProperty(item, 'Two-Handed')
+}
+
+export function allowedSlots(item: Reward): EquipSlot[] {
+    switch (item.type) {
+        case 'Armor':
+            return ['armor']
+        case 'Shield':
+            return ['offHand']
+        case 'Wand':
+            return ['mainHand', 'offHand']
+        case 'Staff':
+            return ['mainHand']
+        case 'Weapon':
+            return !isTwoHanded(item) && hasProperty(item, 'Light') ? ['mainHand', 'offHand'] : ['mainHand']
+        default:
+            return []
+    }
+}
+
+export function findItem(character: Character, id: string | undefined): Reward | undefined {
+    return id ? character.inventory.find((i) => i.id === id) : undefined
+}
+
+export function equippedItems(character: Character, equipped: Equipped = character.equipped ?? {}): Reward[] {
+    return (['mainHand', 'offHand', 'armor'] as EquipSlot[])
+        .map((slot) => findItem(character, equipped[slot]))
+        .filter((i): i is Reward => !!i)
+}
+
+export function slotOf(equipped: Equipped | undefined, id: string | undefined): EquipSlot | undefined {
+    if (!equipped || !id) return undefined
+    return (Object.keys(equipped) as EquipSlot[]).find((slot) => equipped[slot] === id)
+}
+
+// Returns a new Equipped; frees whatever the move displaces, including the other hand
+// when either side of the move is two-handed.
+export function equip(character: Character, item: Reward, slot: EquipSlot): Equipped {
+    const next: Equipped = { ...(character.equipped ?? {}) }
+    const previous = slotOf(next, item.id)
+    if (previous) delete next[previous]
+    next[slot] = item.id
+    if (slot === 'mainHand' && isTwoHanded(item)) delete next.offHand
+    if (slot === 'offHand') {
+        const main = findItem(character, next.mainHand)
+        if (main && isTwoHanded(main)) delete next.mainHand
+    }
+    return next
+}
+
+export function unequip(equipped: Equipped | undefined, id: string | undefined): Equipped {
+    const next: Equipped = { ...(equipped ?? {}) }
+    const slot = slotOf(next, id)
+    if (slot) delete next[slot]
+    return next
+}
+
+export interface DerivedStats {
+    ac: number;
+    attack: number;
+    damage: number;
+    weaponDice?: string;
+    spellAttack: number;
+    spellSaveDC: number;
+    situational: ResolvedModifier[];
+}
+
+// Versatile weapons use their larger die when the off hand is empty.
+export function weaponDice(weapon: Reward | undefined, offHandEmpty: boolean): string | undefined {
+    if (!weapon?.damage) return undefined
+    const versatile = (weapon.properties ?? '').match(/Versatile\s*\((\d+d\d+)\)/i)
+    if (versatile && offHandEmpty) {
+        const type = parseDice(weapon.damage)?.damageType
+        return type ? `${versatile[1]} ${type}` : versatile[1]
+    }
+    return weapon.damage
+}
+
+export function derivedStats(character: Character, equipped: Equipped = character.equipped ?? {}): DerivedStats {
+    const items = equippedItems(character, equipped)
+    const mods = collectModifiers(character, items)
+    const armor = findItem(character, equipped.armor)
+    const offHand = findItem(character, equipped.offHand)
+    const shield = offHand?.type === 'Shield' ? offHand : undefined
+    const main = findItem(character, equipped.mainHand)
+    return {
+        ac: armorClass(character, armor, shield, mods),
+        attack: attackBonus(character, mods),
+        damage: damageModifier(character, mods),
+        weaponDice: weaponDice(main, !offHand),
+        spellAttack: spellAttackBonus(character, mods),
+        spellSaveDC: spellSaveDC(character, mods),
+        situational: mods.filter((m) => m.condition),
     }
 }
