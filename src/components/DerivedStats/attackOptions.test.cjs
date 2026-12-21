@@ -210,6 +210,42 @@ test('all ten Metamagic options carry their costs and reminders; Twinned costs o
     }
 })
 
+test('giant strikes form a unique root and dependent chain ending in Ember', () => {
+    const strikes = ['Fire Strike', 'Frost Strike', 'Hill Strike', 'Stone Strike', 'Storm Strike', 'Cloud Strike']
+    const root = features.find((feature) => feature.name === 'Strike of the Giants')
+    expect(root).toMatchObject({ classes: ['Hybrid'], dependency: null, tier: 1, stackable: false, maxStacks: 1,
+        description: "Choose a giant's strike; each strike is its own feature you can take afterwards." })
+    expect(root.attackOption).toBeUndefined()
+    expect(root.pool).toBeUndefined()
+    for (const name of ['Strike of the Giants', ...strikes]) {
+        expect(features.filter((feature) => feature.name === name)).toHaveLength(1)
+    }
+    for (const name of strikes) {
+        expect(features.find((feature) => feature.name === name)).toMatchObject({ classes: ['Hybrid'],
+            dependency: root.name, tier: 1, stackable: false, maxStacks: 1,
+            pool: { resource: `${name} uses`, perStack: 'proficiency', recharge: 'long' },
+            attackOption: { oncePerTurn: true, cost: { resource: `${name} uses`, amount: 1 } } })
+    }
+    const ember = features.find((feature) => feature.name === 'Ember of the Fire Giant')
+    expect(ember.dependency).toBe('Fire Strike')
+    expect(features.find((feature) => feature.name === ember.dependency)).toBeDefined()
+    expect(ember.description).not.toContain('Prerequisites:')
+})
+
+test('Fire Strike adds 1d10 fire once per turn and spends one proficiency-based use', () => {
+    const fighter = character(['Fire Strike', 'Extra Attack'])
+    const selected = [{ feature: 'Fire Strike' }]
+    const results = rules.rollAttacks(fighter, { options: selected }, () => 0.5)
+    expect(results[0].damage[1]).toMatchObject({ label: 'Fire Strike', expression: '1d10 fire', total: 6 })
+    expect(results[0].reminders.join(' ')).toContain('Only on a melee or thrown weapon hit, once per turn.')
+    expect(results[1].damage).toHaveLength(1)
+    expect(rules.featurePools(fighter)[0]).toMatchObject({ resource: 'Fire Strike uses', max: 3, recharge: 'long' })
+    expect(rules.payAttackOptions(fighter, selected).poolsUsed).toEqual({ 'Fire Strike uses': 1 })
+    expect(fighter.poolsUsed).toBeUndefined()
+    fighter.poolsUsed = { 'Fire Strike uses': 3 }
+    expect(rules.payAttackOptions(fighter, selected)).toBeNull()
+})
+
 test('Ember replaces the first attack and Eldritch Strike remains a hit reminder', () => {
     const fighter = character(['Ember of the Fire Giant', 'Extra Attack', 'Eldritch Strike'])
     const selected = [{ feature: 'Ember of the Fire Giant' }]
