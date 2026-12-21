@@ -17,6 +17,7 @@ import Resources from '../../components/Resources/Resources'
 import getRandomReward from '../../utilities/RewardsUtil'
 import { formatDescription } from '@utils/formatDescription'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
+import { featurePools } from '../../utilities/rules'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
 
 interface CharacterPageProps {
@@ -83,6 +84,8 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.stats.currentHp = character.stats.maxHp
         characterCopy.currentSpellPoints = character.maxSpellPoints ?? 0
         characterCopy.poolsUsed = {}
+        const powerSurge = featurePools(characterCopy).find((pool) => pool.resource === 'Power Surge')
+        if (powerSurge) characterCopy.poolsUsed[powerSurge.resource] = powerSurge.max - 1
         characterCopy.activeToggles = []
         characterCopy.spellSlotsUsed = { ...characterCopy.spellSlotsUsed }
         for (const spellslot in characterCopy.spellSlotsUsed) {

@@ -38,6 +38,7 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
         const poolsUsed = { ...character.poolsUsed }
         for (const pool of pools) {
             if (pool.recharge === 'short') poolsUsed[pool.resource] = 0
+            if (pool.resource === 'Power Surge' && pool.remaining === 0) poolsUsed[pool.resource] = pool.max - 1
         }
         savePools(poolsUsed)
     }
@@ -86,7 +87,9 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                         <span>{pool.resource}</span>
                         <strong>{pool.remaining}/{pool.max} {pool.unit}</strong>
                     </div>
-                    <div className="resource-recharge">Recharges on a {pool.recharge} rest</div>
+                    <div className="resource-recharge">{pool.resource === 'Power Surge'
+                        ? 'Long rest: reset to 1; short rest: regain 1 if empty'
+                        : `Recharges on a ${pool.recharge} rest`}</div>
                     <div className="resource-actions">
                         <button type="button" disabled={pool.remaining <= 0}
                             onClick={() => changeUsed(pool.resource, pool.used + 1, pool.max)}>Use</button>
@@ -95,7 +98,7 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                     </div>
                 </div>
             ))}
-            {pools.some((pool) => pool.recharge === 'short') ? (
+            {pools.some((pool) => pool.recharge === 'short' || pool.resource === 'Power Surge') ? (
                 <button type="button" className="short-rest-button" onClick={shortRest}>Short rest</button>
             ) : null}
             {tables.map((feature) => (

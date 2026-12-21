@@ -41,7 +41,7 @@ export type Equipped = Partial<Record<EquipSlot, string>>;
 
 export interface FeaturePool {
   resource: string;
-  perStack: number | 'proficiency';
+  perStack: number | 'proficiency' | 'physical' | 'fortitude' | 'mental';
   perLevel?: boolean;
   recharge: 'short' | 'long';
   unit?: string;

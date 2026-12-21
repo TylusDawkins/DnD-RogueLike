@@ -44,14 +44,18 @@ export function featurePools(character: Character): {
         seen.add(owned.name)
         const pool = allFeatures.find((f) => f.name === owned.name)?.pool
         if (!pool) continue
-        const perStack = pool.perStack === 'proficiency' ? proficiencyBonus(character.level) : pool.perStack
+        const perStack = owned.name === 'Action Surge' ? (character.level >= 17 ? 2 : 1)
+            : owned.name === 'Indomitable' ? (character.level >= 17 ? 3 : character.level >= 13 ? 2 : 1)
+            : typeof pool.perStack === 'number' ? pool.perStack
+            : pool.perStack === 'proficiency' ? proficiencyBonus(character.level)
+            : Math.max(1, abilityModifier(character.stats[pool.perStack]))
         const max = featureStacks(character, owned.name) * perStack * (pool.perLevel ? character.level : 1)
         const existing = pools.get(pool.resource)
         if (existing) existing.max += max
         else pools.set(pool.resource, { max, pool })
     }
     return Array.from(pools, ([resource, { max, pool }]) => {
-        const used = character.poolsUsed?.[resource] ?? 0
+        const used = character.poolsUsed?.[resource] ?? (resource === 'Power Surge' ? max - 1 : 0)
         return { resource, max, used, remaining: Math.max(0, max - used), recharge: pool.recharge, unit: pool.unit }
     })
 }
@@ -96,7 +100,10 @@ export function collectModifiers(character: Character, equipped: Reward[] = [], 
         seen.add(owned.name)
         const def = allFeatures.find((f) => f.name === owned.name)
         const stacks = featureStacks(character, owned.name)
-        result.push(...resolve(def?.modifiers, owned.name, 0, stacks, character))
+        const modifiers = def?.modifiers?.map((m) => owned.name === 'Unarmored Movement' && m.stat === 'speed'
+            ? { ...m, amount: character.level >= 18 ? 30 : character.level >= 14 ? 25 : character.level >= 10 ? 20 : character.level >= 6 ? 15 : 10 }
+            : m)
+        result.push(...resolve(modifiers, owned.name, 0, stacks, character))
         if (character.activeToggles?.includes(owned.name)) {
             if (owned.name === 'Rage' && (ranged || (main && main.type !== 'Weapon'))) continue
             if (owned.name === 'Great Weapon Master' && (main?.type !== 'Weapon' || ranged || !hasProperty(main, 'Heavy'))) continue
@@ -497,7 +504,8 @@ export function rollAttacks(character: Character, random: Random = Math.random):
                 const weapon = stats.weaponDice ? parseDice(stats.weaponDice) : null
                 const die = rider.die === 'weapon' ? weapon?.sides : rider.die
                 if (!die) continue
-                const dice = rider.dice === 'stacks' ? featureStacks(character, feature.name) : rider.dice
+                const dice = rider.dice === 'stacks' ? featureStacks(character, feature.name)
+                    : feature.name === 'Elemental Cleaver' && character.level >= 14 ? 2 : rider.dice
                 const damageType = rider.damageType ?? weapon?.damageType
                 damage.push({
                     ...rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature.name, 0, crit && !rider.onCrit, random),
