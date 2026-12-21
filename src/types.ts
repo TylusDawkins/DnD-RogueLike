@@ -102,6 +102,9 @@ export interface TypesMap {
 export type ModifierStat =
   | 'ac'
   | 'critRange'
+  | 'attacks'
+  | 'weaponDice'
+  | 'spellDice'
   | 'attack'
   | 'damage'
   | 'damageDice'

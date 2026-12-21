@@ -38,6 +38,8 @@ function resolve(mods: Modifier[] | undefined, source: string, tier: number, sta
 
 // The one modifier condition the app can check itself; others stay situational.
 const SHIELD_CONDITION = 'while wielding a shield'
+// Applied by rollSpell for spells above cantrip level.
+const PAID_SPELL_CONDITION = 'with spells that cost spell points'
 
 // Item properties (the comma list in rewards.json) that grant bonuses while equipped.
 const PROPERTY_MODIFIERS: Record<string, Modifier[]> = {
@@ -231,6 +233,13 @@ export interface DerivedStats {
     breakdown: Record<DerivedStatKey, StatPart[]>;
 }
 
+export function addDice(dice: string | undefined, extra: number): string | undefined {
+    const parsed = dice ? parseDice(dice) : null
+    if (!parsed || !extra) return dice
+    const flat = parsed.flat ? (parsed.flat > 0 ? `+${parsed.flat}` : String(parsed.flat)) : ''
+    return `${parsed.count + extra}d${parsed.sides}${flat}${parsed.damageType ? ` ${parsed.damageType}` : ''}`
+}
+
 // Versatile weapons use their larger die when the off hand is empty.
 export function weaponDice(weapon: Reward | undefined, offHandEmpty: boolean): string | undefined {
     if (!weapon?.damage) return undefined
@@ -276,7 +285,7 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         ac: armorClass(character, armor, shield, mods),
         attack: attackBonus(character, mods),
         damage: damageModifier(character, mods),
-        weaponDice: weaponDice(main, !offHand),
+        weaponDice: addDice(weaponDice(main, !offHand), modifierTotal(mods, 'weaponDice')),
         extraDamageDice: mods.filter((m) => m.stat === 'damageDice' && !m.condition && m.die)
             .map((m) => ({ label: m.source, dice: `${m.value}d${m.die}${m.damageType ? ` ${m.damageType}` : ''}` })),
         spellAttack: spellAttackBonus(character, mods),
@@ -357,18 +366,31 @@ function manualEffects(item: Reward | undefined): string[] {
     }).map((effect) => `${item.name} — ${effectText(effect, item.tier)}`)
 }
 
-export function rollAttack(character: Character, random: Random = Math.random): ActionResult {
+export function attackCount(character: Character): number {
+    return 1 + modifierTotal(collectModifiers(character), 'attacks')
+}
+
+export function rollAttacks(character: Character, random: Random = Math.random): ActionResult[] {
     const equipped = character.equipped ?? {}
     const main = findItem(character, equipped.mainHand)
     const stats = derivedStats(character)
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
-    const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
-    const crit = toHit.crit
-    const damage = toHit.fumble ? [] : [
-        rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage, crit && !!stats.weaponDice, random),
-        ...stats.extraDamageDice.map((d) => rollDice(d.dice, d.label, 0, crit, random)),
-    ]
-    return { title: `Attack${main ? ` with ${main.name}` : ''}`, toHit, damage, reminders: manualEffects(main) }
+    const count = attackCount(character)
+    return Array.from({ length: count }, (_, i) => {
+        const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
+        const crit = toHit.crit
+        const damage = toHit.fumble ? [] : [
+            rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage, crit && !!stats.weaponDice, random),
+            ...stats.extraDamageDice.map((d) => rollDice(d.dice, d.label, 0, crit, random)),
+        ]
+        const weapon = main ? ` with ${main.name}` : ''
+        return {
+            title: count > 1 ? `Attack ${i + 1} of ${count}${weapon}` : `Attack${weapon}`,
+            toHit,
+            damage,
+            reminders: i === 0 ? manualEffects(main) : [],
+        }
+    })
 }
 
 export function spellDefinition(spell: Spell): Spell {
@@ -392,7 +414,9 @@ export function rollSpell(character: Character, cast: Spell, random: Random = Ma
     const spell = spellDefinition(cast)
     const stats = derivedStats(character)
     const result: ActionResult = { title: `Cast ${spell.name}`, damage: [], reminders: [] }
-    if (spell.attack) result.toHit = rollD20(stats.spellAttack, 0, random)
+    const paid = spell.level > 0
+    const paidMods = paid ? collectModifiers(character).filter((m) => m.condition === PAID_SPELL_CONDITION) : []
+    if (spell.attack) result.toHit = rollD20(stats.spellAttack + modifierTotal(paidMods.map((m) => ({ ...m, condition: undefined })), 'spellAttack'), 0, random)
     if (spell.save) {
         result.saveDC = stats.spellSaveDC
         result.saveStat = spell.save
@@ -400,8 +424,9 @@ export function rollSpell(character: Character, cast: Spell, random: Random = Ma
     const crit = !!result.toHit?.crit
     if (!result.toHit?.fumble) {
         const multiplier = cantripMultiplier(spell, character.level)
+        const extraDice = paid ? modifierTotal(collectModifiers(character), 'spellDice') : 0
         result.damage = (spell.damage ?? []).map((d, i) =>
-            rollDice(`${scaleDice(d.dice, multiplier)} ${d.type}`, i === 0 ? spell.name : `${spell.name} (${d.type})`,
+            rollDice(`${addDice(scaleDice(d.dice, multiplier), i === 0 ? extraDice : 0)} ${d.type}`, i === 0 ? spell.name : `${spell.name} (${d.type})`,
                 i === 0 ? stats.spellDamage : 0, crit, random))
     }
     if (spell.heal) {

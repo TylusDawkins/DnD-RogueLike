@@ -133,6 +133,10 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.inventory = characterCopy.inventory || []
         characterCopy.inventory = characterCopy.inventory.map((item) => ({ ...item, id: item.id || crypto.randomUUID() }))
         characterCopy.equipped = characterCopy.equipped || {}
+        characterCopy.features = (characterCopy.features || []).map((feature) => {
+            const name = feature.name === "Meta Magic" ? "Metamagic" : feature.name
+            return charClass.features.find((f) => f.name === name) ?? feature
+        })
         setCharacter({ ...characterCopy })
     }
 
