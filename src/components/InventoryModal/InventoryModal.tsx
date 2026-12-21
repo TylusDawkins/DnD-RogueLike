@@ -39,11 +39,9 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
         const changes: string[] = []
         if (before.ac !== after.ac) changes.push(`AC ${before.ac} → ${after.ac}`)
         if (before.attack !== after.attack) changes.push(`To-hit ${bonus(before.attack)} → ${bonus(after.attack)}`)
-        if (before.damage !== after.damage || before.weaponDice !== after.weaponDice) {
-            const beforeDamage = [before.weaponDice, bonus(before.damage)].filter(Boolean).join(' ')
-            const afterDamage = [after.weaponDice, bonus(after.damage)].filter(Boolean).join(' ')
-            changes.push(`Damage ${beforeDamage} → ${afterDamage}`)
-        }
+        const damageText = (stats: typeof before) => [stats.weaponDice, bonus(stats.damage),
+            ...stats.extraDamageDice.map((d) => `+ ${d.dice}`)].filter(Boolean).join(' ')
+        if (damageText(before) !== damageText(after)) changes.push(`Damage ${damageText(before)} → ${damageText(after)}`)
         if (before.spellAttack !== after.spellAttack) changes.push(`Spell attack ${bonus(before.spellAttack)} → ${bonus(after.spellAttack)}`)
         if (before.spellSaveDC !== after.spellSaveDC) changes.push(`Spell save DC ${before.spellSaveDC} → ${after.spellSaveDC}`)
         if (before.spellDamage !== after.spellDamage) changes.push(`Spell damage ${bonus(before.spellDamage)} → ${bonus(after.spellDamage)}`)

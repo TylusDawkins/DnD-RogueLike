@@ -34,6 +34,9 @@ function resolve(mods: Modifier[] | undefined, source: string, tier: number, sta
     }))
 }
 
+// The one modifier condition the app can check itself; others stay situational.
+const SHIELD_CONDITION = 'while wielding a shield'
+
 // Item properties (the comma list in rewards.json) that grant bonuses while equipped.
 const PROPERTY_MODIFIERS: Record<string, Modifier[]> = {
     Amplifier: [{ stat: 'spellDamage', amount: 'tier' }],
@@ -233,10 +236,12 @@ export function weaponDice(weapon: Reward | undefined, offHandEmpty: boolean): s
 
 export function derivedStats(character: Character, equipped: Equipped = character.equipped ?? {}): DerivedStats {
     const items = equippedItems(character, equipped)
-    const mods = collectModifiers(character, items)
     const armor = findItem(character, equipped.armor)
     const offHand = findItem(character, equipped.offHand)
     const shield = offHand?.type === 'Shield' ? offHand : undefined
+    const met = (condition: string | undefined) => !!shield && condition === SHIELD_CONDITION
+    const mods = collectModifiers(character, items)
+        .map((m) => met(m.condition) ? { ...m, condition: undefined } : m)
     const main = findItem(character, equipped.mainHand)
     const prof = proficiencyBonus(character.level)
     const physical = abilityModifier(character.stats.physical)

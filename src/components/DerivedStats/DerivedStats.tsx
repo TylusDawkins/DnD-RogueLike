@@ -12,7 +12,7 @@ const signed = (value: number) => value >= 0 ? `+${value}` : String(value)
 function Breakdown({ parts }: { parts: StatPart[] }) {
     return (
         <ul className="derived-breakdown">
-            {parts.map((part, i) => <li key={i}><span>{part.label}</span><span>{signed(part.value)}</span></li>)}
+            {parts.map((part, i) => <li key={i}><span>{part.label}</span><span>{part.label === 'Base' ? part.value : signed(part.value)}</span></li>)}
         </ul>
     )
 }
