@@ -83,6 +83,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.stats.currentHp = character.stats.maxHp
         characterCopy.currentSpellPoints = character.maxSpellPoints ?? 0
         characterCopy.poolsUsed = {}
+        characterCopy.activeToggles = []
         characterCopy.spellSlotsUsed = { ...characterCopy.spellSlotsUsed }
         for (const spellslot in characterCopy.spellSlotsUsed) {
             characterCopy.spellSlotsUsed[Number(spellslot)] = 0

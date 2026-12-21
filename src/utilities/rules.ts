@@ -8,7 +8,7 @@ const allEffects = effectsData as unknown as ItemEffect[]
 const allSpells = spellsData as unknown as Spell[]
 
 // Every game formula lives here so the ruleset can be swapped without touching components.
-// Physical stands in for STR, DEX and CON on attacks and AC; Fortitude is CON for HP only;
+// Physical stands in for STR and DEX on attacks and AC; Fortitude supplies CON;
 // Mental is the spellcasting ability.
 
 export function abilityModifier(score: number): number {
@@ -44,7 +44,8 @@ export function featurePools(character: Character): {
         seen.add(owned.name)
         const pool = allFeatures.find((f) => f.name === owned.name)?.pool
         if (!pool) continue
-        const max = featureStacks(character, owned.name) * pool.perStack * (pool.perLevel ? character.level : 1)
+        const perStack = pool.perStack === 'proficiency' ? proficiencyBonus(character.level) : pool.perStack
+        const max = featureStacks(character, owned.name) * perStack * (pool.perLevel ? character.level : 1)
         const existing = pools.get(pool.resource)
         if (existing) existing.max += max
         else pools.set(pool.resource, { max, pool })
@@ -60,12 +61,13 @@ export interface ResolvedModifier extends Omit<Modifier, 'amount'> {
     value: number;
 }
 
-function resolve(mods: Modifier[] | undefined, source: string, tier: number, stacks: number): ResolvedModifier[] {
-    return (mods ?? []).map(({ amount, ...rest }) => ({
-        ...rest,
-        source,
-        value: amount === 'tier' ? tier : amount === 'stacks' ? stacks : amount,
-    }))
+function resolve(mods: Modifier[] | undefined, source: string, tier: number, stacks: number, character: Character): ResolvedModifier[] {
+    return (mods ?? []).map(({ amount, minimum, perLevel, ...rest }) => {
+        const value = typeof amount === 'number' ? amount
+            : amount === 'tier' ? tier : amount === 'stacks' ? stacks
+            : amount === 'proficiency' ? proficiencyBonus(character.level) : abilityModifier(character.stats[amount])
+        return { ...rest, source, value: Math.max(minimum ?? -Infinity, value) * (perLevel ? character.level : 1) }
+    })
 }
 
 // The one modifier condition the app can check itself; others stay situational.
@@ -87,22 +89,30 @@ const WEAPON_STATS: ModifierStat[] = ['attack', 'damage', 'damageDice', 'critRan
 export function collectModifiers(character: Character, equipped: Reward[] = [], mainHandId?: string): ResolvedModifier[] {
     const result: ResolvedModifier[] = []
     const seen = new Set<string>()
+    const main = findItem(character, mainHandId ?? character.equipped?.mainHand)
+    const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
     for (const owned of character.features) {
         if (seen.has(owned.name)) continue
         seen.add(owned.name)
         const def = allFeatures.find((f) => f.name === owned.name)
-        result.push(...resolve(def?.modifiers, owned.name, 0, featureStacks(character, owned.name)))
+        const stacks = featureStacks(character, owned.name)
+        result.push(...resolve(def?.modifiers, owned.name, 0, stacks, character))
+        if (character.activeToggles?.includes(owned.name)) {
+            if (owned.name === 'Rage' && (ranged || (main && main.type !== 'Weapon'))) continue
+            if (owned.name === 'Great Weapon Master' && (main?.type !== 'Weapon' || ranged || !hasProperty(main, 'Heavy'))) continue
+            result.push(...resolve(def?.toggle?.modifiers, owned.name, 0, stacks, character))
+        }
     }
     for (const item of equipped) {
         for (const [property, mods] of Object.entries(PROPERTY_MODIFIERS)) {
-            if (hasProperty(item, property)) result.push(...resolve(mods, `${item.name} (${property})`, item.tier, 1))
+            if (hasProperty(item, property)) result.push(...resolve(mods, `${item.name} (${property})`, item.tier, 1, character))
         }
         for (const effect of item.effects ?? []) {
             const def = allEffects.find((e) => e.name === effect.name)
             const mods = item.type === 'Weapon' && item.id !== mainHandId
                 ? def?.modifiers?.filter((m) => !WEAPON_STATS.includes(m.stat))
                 : def?.modifiers
-            result.push(...resolve(mods, `${item.name} (${effect.name})`, item.tier, 1))
+            result.push(...resolve(mods, `${item.name} (${effect.name})`, item.tier, 1, character))
         }
     }
     return result
@@ -137,7 +147,12 @@ export function itemAC(item: Reward | undefined): number {
 
 export function armorClass(character: Character, armor?: Reward, shield?: Reward,
     mods: ResolvedModifier[] = collectModifiers(character, [armor, shield].filter((i): i is Reward => !!i))): number {
-    return 10 + abilityModifier(character.stats.physical) + itemAC(armor) + itemAC(shield) + modifierTotal(mods, 'ac')
+    const normal = 10 + abilityModifier(character.stats.physical) + itemAC(armor) + itemAC(shield) + modifierTotal(mods, 'ac')
+    if (armor) return normal
+    const alternatives = allFeatures.filter((feature) => feature.acFormula && featureStacks(character, feature.name))
+        .map((feature) => feature.acFormula!.base + feature.acFormula!.abilities.reduce((sum, ability) =>
+            sum + abilityModifier(character.stats[ability]), 0) + itemAC(shield) + modifierTotal(mods, 'ac'))
+    return Math.max(normal, ...alternatives)
 }
 
 // Level 1 gets the class's full base HP; each later level adds half of it. Fortitude
@@ -250,7 +265,7 @@ export interface StatDice {
     dice: string;
 }
 
-export type DerivedStatKey = 'ac' | 'attack' | 'damage' | 'spellAttack' | 'spellSaveDC' | 'spellDamage'
+export type DerivedStatKey = 'ac' | 'attack' | 'damage' | 'spellAttack' | 'spellSaveDC' | 'spellDamage' | 'saves' | 'initiative' | 'speed' | 'maxHp'
 
 export interface DerivedStats {
     ac: number;
@@ -261,6 +276,10 @@ export interface DerivedStats {
     spellAttack: number;
     spellSaveDC: number;
     spellDamage: number;
+    saves: number;
+    initiative: number;
+    speed: number;
+    maxHp: number;
     situational: ResolvedModifier[];
     breakdown: Record<DerivedStatKey, StatPart[]>;
 }
@@ -311,6 +330,23 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         spellAttack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellAttack')],
         spellSaveDC: [{ label: 'Base', value: 8 }, ...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellSaveDC')],
         spellDamage: fromMods('spellDamage'),
+        saves: fromMods('saves'),
+        initiative: [...parts({ label: 'Physical modifier', value: physical }), ...fromMods('initiative')],
+        speed: [{ label: 'Base', value: 30 }, ...fromMods('speed')],
+        maxHp: fromMods('maxHp'),
+    }
+
+    if (!armor) {
+        for (const feature of allFeatures) {
+            const formula = feature.acFormula
+            if (!formula || !featureStacks(character, feature.name)) continue
+            const candidate = [{ label: feature.name, value: formula.base }, ...formula.abilities.map((ability) => ({
+                label: `${ability[0].toUpperCase()}${ability.slice(1)} modifier`, value: abilityModifier(character.stats[ability]),
+            })), ...parts(shield && { label: shield.name, value: itemAC(shield) }), ...fromMods('ac')]
+            if (candidate.reduce((sum, part) => sum + part.value, 0) > breakdown.ac.reduce((sum, part) => sum + part.value, 0)) {
+                breakdown.ac = candidate
+            }
+        }
     }
 
     return {
@@ -324,6 +360,10 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         spellAttack: spellAttackBonus(character, mods),
         spellSaveDC: spellSaveDC(character, mods),
         spellDamage: modifierTotal(mods, 'spellDamage'),
+        saves: modifierTotal(mods, 'saves'),
+        initiative: physical + modifierTotal(mods, 'initiative'),
+        speed: 30 + modifierTotal(mods, 'speed'),
+        maxHp: modifierTotal(mods, 'maxHp'),
         situational: mods.filter((m) => m.condition),
         breakdown,
     }
@@ -420,6 +460,12 @@ function manualEffects(item: Reward | undefined): string[] {
     }).map((effect) => `${item.name} — ${effectText(effect, item.tier)}`)
 }
 
+export function featureReminders(character: Character, triggers: NonNullable<Feature['reminder']>['trigger'][]): string[] {
+    return allFeatures.filter((feature) => feature.reminder && triggers.includes(feature.reminder.trigger)
+        && featureStacks(character, feature.name)).map((feature) =>
+        `${feature.name}: ${feature.reminder!.text.replaceAll('{level}', String(featureStacks(character, feature.name)))}`)
+}
+
 export function attackCount(character: Character): number {
     return 1 + modifierTotal(collectModifiers(character), 'attacks')
 }
@@ -437,7 +483,7 @@ export function rollAttacks(character: Character, random: Random = Math.random):
         if (rider.requires === 'finesseOrRanged') return hasProperty(main, 'Finesse') || ranged
         return rider.requires !== 'melee' || !ranged
     })
-    return Array.from({ length: count }, (_, i) => {
+    const results = Array.from({ length: count }, (_, i) => {
         const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
         const crit = toHit.crit
         const damage = toHit.fumble ? [] : [
@@ -464,9 +510,11 @@ export function rollAttacks(character: Character, random: Random = Math.random):
             title: count > 1 ? `Attack ${i + 1} of ${count}${weapon}` : `Attack${weapon}`,
             toHit,
             damage,
-            reminders: i === 0 ? manualEffects(main) : [],
+            reminders: i === 0 ? [...manualEffects(main), ...featureReminders(character, ['attack', 'hit'])] : [],
         }
     })
+    if (results.some((result) => result.toHit.crit)) results[0].reminders.push(...featureReminders(character, ['crit']))
+    return results
 }
 
 export function spellDefinition(spell: Spell): Spell {
@@ -511,6 +559,6 @@ export function rollSpell(character: Character, cast: Spell, random: Random = Ma
         result.heal = rollDice(spell.heal, 'Healing', addsMental ? abilityModifier(character.stats.mental) : 0, false, random)
     }
     const items = equippedItems(character).filter((i) => i.type === 'Staff' || i.type === 'Wand')
-    result.reminders = items.flatMap(manualEffects)
+    result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast'])]
     return result
 }

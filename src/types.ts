@@ -31,6 +31,7 @@ export interface Character {
   physical?: number;
   equipped?: Equipped;
   poolsUsed?: Record<string, number>;
+  activeToggles?: string[];
 }
 
 export type EquipSlot = 'mainHand' | 'offHand' | 'armor';
@@ -40,7 +41,7 @@ export type Equipped = Partial<Record<EquipSlot, string>>;
 
 export interface FeaturePool {
   resource: string;
-  perStack: number;
+  perStack: number | 'proficiency';
   perLevel?: boolean;
   recharge: 'short' | 'long';
   unit?: string;
@@ -64,6 +65,16 @@ export interface Feature {
   modifiers?: Modifier[];
   pool?: FeaturePool;
   table?: FeatureTable;
+  acFormula?: {
+    base: number;
+    abilities: ('physical' | 'fortitude' | 'mental')[];
+    condition: 'unarmored';
+  };
+  toggle?: { label: string; modifiers: Modifier[]; note?: string };
+  reminder?: {
+    trigger: 'attack' | 'hit' | 'crit' | 'cast' | 'hurt' | 'save' | 'turn' | 'rest' | 'check' | 'initiative';
+    text: string;
+  };
   rider?: {
     dice: number | 'stacks';
     die: number | 'weapon';
@@ -135,13 +146,19 @@ export type ModifierStat =
   | 'damageDice'
   | 'spellAttack'
   | 'spellSaveDC'
-  | 'spellDamage';
+  | 'spellDamage'
+  | 'saves'
+  | 'initiative'
+  | 'speed'
+  | 'maxHp';
 
 // 'tier' scales with the item's tier, 'stacks' with how many times a feature was taken.
 // A modifier with a condition is situational and never added to totals.
 export interface Modifier {
   stat: ModifierStat;
-  amount: number | 'tier' | 'stacks';
+  amount: number | 'tier' | 'stacks' | 'mental' | 'physical' | 'fortitude' | 'proficiency';
+  minimum?: number;
+  perLevel?: boolean;
   die?: number;
   damageType?: string;
   condition?: string;

@@ -1,8 +1,8 @@
 import './resources.css'
 import { useState } from 'react'
-import type { Character } from '../../types'
+import type { Character, Feature } from '../../types'
 import allFeatures from '../../utilities/features'
-import { featureDie, featurePools, featureStacks, rollFeatureTable, type ActionResult } from '../../utilities/rules'
+import { featureDie, featurePools, featureReminders, featureStacks, rollFeatureTable, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 
 interface ResourcesProps {
@@ -14,11 +14,15 @@ interface ResourcesProps {
 function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
     const pools = featurePools(character)
     const tables = allFeatures.filter((feature) => feature.table && character.features.some((owned) => owned.name === feature.name))
+    const toggles = allFeatures.filter((feature) => feature.toggle && featureStacks(character, feature.name))
+    const triggers: NonNullable<Feature['reminder']>['trigger'][] = ['hurt', 'save', 'turn', 'rest', 'check', 'initiative']
+    const reminders = triggers.map((trigger) => ({ trigger, texts: featureReminders(character, [trigger]) }))
+        .filter((group) => group.texts.length)
     const dice = (['Bardic Inspiration', 'Martial Arts', 'Martial Adept'] as const)
         .filter((name) => featureStacks(character, name))
     const [results, setResults] = useState<Record<string, ActionResult>>({})
 
-    if (!pools.length && !tables.length && !dice.length) return null
+    if (!pools.length && !tables.length && !dice.length && !toggles.length && !reminders.length) return null
 
     const savePools = (poolsUsed: Record<string, number>) => {
         const characterCopy = { ...character, poolsUsed }
@@ -38,9 +42,38 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
         savePools(poolsUsed)
     }
 
+    const changeToggle = (feature: Feature) => {
+        const active = character.activeToggles ?? []
+        const wasActive = active.includes(feature.name)
+        const pool = pools.find((pool) => pool.resource === feature.name)
+        if (!wasActive && pool && pool.remaining <= 0) return
+        const characterCopy = {
+            ...character,
+            activeToggles: wasActive ? active.filter((name) => name !== feature.name) : [...active, feature.name],
+            poolsUsed: !wasActive && pool ? { ...character.poolsUsed, [pool.resource]: pool.used + 1 } : character.poolsUsed,
+        }
+        setCharacter(characterCopy)
+        saveCharacter(characterCopy)
+    }
+
     return (
         <div className="resources">
             <h2>Resources</h2>
+            {toggles.map((feature) => {
+                const active = character.activeToggles?.includes(feature.name) ?? false
+                const pool = pools.find((pool) => pool.resource === feature.name)
+                return (
+                    <div className="resource-toggle" key={feature.name}>
+                        <div className="resource-summary">
+                            <span>{feature.toggle!.label}</span>
+                            <button type="button" role="switch" aria-checked={active} aria-label={feature.toggle!.label}
+                                disabled={!active && !!pool && pool.remaining <= 0}
+                                onClick={() => changeToggle(feature)}>{active ? 'On' : 'Off'}</button>
+                        </div>
+                        {feature.toggle!.note ? <p className="resource-recharge">{feature.toggle!.note}</p> : null}
+                    </div>
+                )
+            })}
             {dice.map((name) => (
                 <div className="resource-summary" key={name}>
                     <span>{name === 'Martial Adept' ? 'Superiority die' : name}</span>
@@ -78,6 +111,17 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                     ) : null}
                 </div>
             ))}
+            {reminders.length ? (
+                <div className="resource-reminders">
+                    <h3>Reminders</h3>
+                    {reminders.map(({ trigger, texts }) => (
+                        <details key={trigger}>
+                            <summary>{trigger[0].toUpperCase() + trigger.slice(1)}</summary>
+                            <ul>{texts.map((text) => <li key={text}>{text}</li>)}</ul>
+                        </details>
+                    ))}
+                </div>
+            ) : null}
         </div>
     )
 }

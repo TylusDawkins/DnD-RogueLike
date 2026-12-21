@@ -44,6 +44,10 @@ function DerivedStats({ character, canCast }: DerivedStatsProps) {
                 <RollResult key={i} result={result} onClose={() => setAttacks(attacks.filter((_, j) => j !== i))} />
             ))}
             {row('ac', 'AC', String(stats.ac))}
+            {stats.initiative ? row('initiative', 'Initiative', signed(stats.initiative)) : null}
+            {stats.speed ? row('speed', 'Speed', `${stats.speed} ft`) : null}
+            {stats.saves ? row('saves', 'Saving throws', signed(stats.saves)) : null}
+            {stats.maxHp ? row('maxHp', 'Max HP bonus', signed(stats.maxHp)) : null}
             {row('attack', 'To-hit', signed(stats.attack))}
             {row('damage', 'Damage', damageText, stats.extraDamageDice.length ? (
                 <ul className="derived-breakdown">

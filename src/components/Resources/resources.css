@@ -8,7 +8,8 @@
 }
 
 .resource-pool,
-.resource-table {
+.resource-table,
+.resource-toggle {
     padding: 0.4em 0;
 }
 
@@ -49,6 +50,22 @@
     width: 100%;
     margin: 0.5em 0;
     font-size: 1.1em;
+}
+
+.resource-reminders {
+    margin: 0.5em 0;
+    font-size: 0.95em;
+    text-align: left;
+}
+
+.resource-reminders summary {
+    padding: 0.3em 0;
+    cursor: pointer;
+}
+
+.resource-reminders ul {
+    margin: 0.2em 0;
+    padding-left: 1.2em;
 }
 
 @media (max-width: 768px) {

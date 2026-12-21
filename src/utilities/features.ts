@@ -14,7 +14,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: true,
         maxStacks: 999,
-        pool: { resource: "Rage", perStack: 1, recharge: "long", unit: "uses" }
+        pool: { resource: "Rage", perStack: 1, recharge: "long", unit: "uses" },
+        toggle: { label: "Rage", modifiers: [{ stat: "damage", amount: 2 }], note: "For 1 minute, melee Physical damage +2, advantage on Physical checks and saves, and resistance to bludgeoning, piercing and slashing; no casting or concentration, and end early if unconscious or a turn ends without attacking or taking damage." }
     },
     {
         name: "Unarmored Defense",
@@ -24,7 +25,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        acFormula: { base: 10, abilities: ["physical", "fortitude"], condition: "unarmored" }
     },
     {
         name: "Reckless Attack",
@@ -34,7 +36,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Reckless Attack", modifiers: [], note: "Choose on your first attack: advantage on melee Physical weapon attacks this turn; attacks against you have advantage until your next turn." }
     },
     {
         name: "Danger Sense",
@@ -44,7 +47,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "save", text: "Gain advantage on Physical saves against visible effects unless blinded, deafened or incapacitated." }
     },
     {
         name: "Extra Attack",
@@ -268,7 +272,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "Use a bonus action to Dash, Disengage or Hide." }
     },
     {
         name: "Uncanny Dodge",
@@ -334,7 +339,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:shield-master"
+        link: "http://dnd5e.wikidot.com/feat:shield-master",
+        reminder: { trigger: "save", text: "With a shield, bonus-action shove after attacking, add shield AC to single-target Physical saves, or react for no damage on a successful half-damage Physical save." }
     },
     {
         name: "Sentinel",
@@ -345,7 +351,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:sentinel"
+        link: "http://dnd5e.wikidot.com/feat:sentinel",
+        reminder: { trigger: "attack", text: "Opportunity hits stop movement, Disengage still provokes, and a nearby enemy attacking someone else can provoke your reaction attack." }
     },
     {
         name: "Savage Attacker",
@@ -356,7 +363,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:savage-attacker"
+        link: "http://dnd5e.wikidot.com/feat:savage-attacker",
+        reminder: { trigger: "hit", text: "Once per turn, reroll melee weapon damage dice and use either total." }
     },
     {
         name: "Polearm Master",
@@ -367,7 +375,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:polearm-master"
+        link: "http://dnd5e.wikidot.com/feat:polearm-master",
+        reminder: { trigger: "attack", text: "After attacking only with a glaive, halberd, quarterstaff or spear, bonus-action strike for 1d4 + Physical bludgeoning; polearm reach entry also provokes opportunity attacks." }
     },
     {
         name: "Heavy Armor Master",
@@ -394,7 +403,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:great-weapon-master"
+        link: "http://dnd5e.wikidot.com/feat:great-weapon-master",
+        toggle: { label: "Great Weapon Master", modifiers: [{ stat: "attack", amount: -5 }, { stat: "damage", amount: 10 }], note: "Enable before a proficient heavy melee weapon attack for -5 to hit and +10 damage." },
+        reminder: { trigger: "hit", text: "A melee weapon critical hit or kill allows one bonus-action melee attack." }
     },
     {
         name: "Dual Wielder",
@@ -405,7 +416,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:dual-wielder"
+        link: "http://dnd5e.wikidot.com/feat:dual-wielder",
+        modifiers: [{ stat: "ac", amount: 1, condition: "while wielding a separate melee weapon in each hand" }],
+        reminder: { trigger: "turn", text: "Use two-weapon fighting with non-light one-handed melee weapons and draw or stow two weapons together." }
     },
     {
         name: "Defensive Duelist",
@@ -416,7 +429,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:defensive-duelist"
+        link: "http://dnd5e.wikidot.com/feat:defensive-duelist",
+        modifiers: [{ stat: "ac", amount: "proficiency", condition: "as a reaction against one melee hit while wielding a proficient finesse weapon" }],
+        reminder: { trigger: "hurt", text: "With a proficient finesse weapon, react to add proficiency to AC against one melee hit." }
     },
     {
         name: "Ancestral Protectors",
@@ -426,7 +441,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hit", text: "While raging, your first target each turn has disadvantage against others and grants them resistance to its attack damage until your next turn or rage ends." }
     },
     {
         name: "Spirit Shield",
@@ -456,7 +472,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Form of the Beast", modifiers: [], note: "While raging, choose a Physical-based natural weapon: bite 1d8 piercing, claws 1d6 slashing, or reach tail 1d8 piercing; end with Rage." },
+        reminder: { trigger: "turn", text: "While raging, bite heals proficiency once per turn below half HP, claws grant one extra claw attack, or tail grants a reaction d8 AC bonus." }
     },
     {
         name: "Bestial Soul",
@@ -486,7 +504,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "After the turn you start a frenzied rage, bonus-action melee attack each turn; gain one exhaustion when that rage ends." }
     },
     {
         name: "Mindless Rage",
@@ -526,7 +545,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Giant's Havoc", modifiers: [], note: "While raging, add Rage damage to Physical thrown hits, gain 5 feet of reach, and become Large if space permits; end with Rage." },
+        reminder: { trigger: "attack", text: "While raging, add your Rage damage bonus to successful Physical thrown weapon attacks." }
     },
     {
         name: "Elemental Cleaver",
@@ -566,7 +587,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Storm Aura", modifiers: [], note: "While raging, a 10-foot aura activates on entry and as a bonus action; choose desert, sea or tundra and end with Rage." },
+        reminder: { trigger: "turn", text: "While raging, activate your desert damage, sea lightning save or tundra temporary-HP aura as a bonus action, using its level scaling." }
     },
     {
         name: "Storm Soul",
@@ -679,7 +702,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        rider: { dice: 1, die: 6, damageType: "necrotic or radiant", requires: "weapon", oncePerTurn: true, condition: "while raging, on the first weapon hit this turn; also add half your total level" },
+        reminder: { trigger: "hit", text: "While raging, add half your total level to the first weapon hit's conditional 1d6 necrotic or radiant rider each turn." }
     },
     {
         name: "Fanatical Focus",
@@ -941,7 +966,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "attack", text: "React and spend Bardic Inspiration to subtract its die from a visible, hearing, charm-susceptible creature's attack, check or damage roll within 60 feet." }
     },
     {
         name: "Blade Flourish",
@@ -991,7 +1017,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "attack", text: "With a free hand, attack with a 1d6 + Physical psychic blade, then bonus-action attack with a 1d4 blade if your other hand is free." }
     },
     {
         name: "Battle Magic",
@@ -1043,7 +1070,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "Wild Shape as a bonus action, or while transformed spend a spell slot as a bonus action to heal 1d8 per slot level." }
     },
     {
         name: "Halo of Spores",
@@ -1053,7 +1081,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "turn", text: "React to a visible creature entering or starting within 10 feet: Fortitude save versus spell DC or 1d4 necrotic, rising at levels 6/10/14 to d6/d8/d10." }
     },
     {
         name: "Symbiotic Entity",
@@ -1103,7 +1132,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Starry Form", modifiers: [], note: "Manually spend one Wild Shape use for 10 minutes; choose Archer, Chalice or Dragon, and end if dismissed, incapacitated or dead." },
+        reminder: { trigger: "turn", text: "In Starry Form, Archer bonus-action attacks for 1d8 + Mental radiant, Chalice adds 1d8 + Mental healing after slotted healing, or Dragon floors concentration rolls at 10." }
     },
     {
         name: "Twinkling Constellations",
@@ -1133,7 +1164,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Balm of the Summer Court dice", perStack: 1, perLevel: true, recharge: "long", unit: "d6s" },
+        reminder: { trigger: "turn", text: "Bonus action: spend up to half your level in d6s to heal a visible ally within 120 feet and grant one temporary HP per die." }
     },
     {
         name: "War Magic",
@@ -1143,7 +1176,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "After an action cantrip, make one bonus-action weapon attack; at level 18 this also follows other action spells." }
     },
     {
         name: "Improved War Magic",
@@ -1184,7 +1218,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        rider: { dice: 2, die: 8, damageType: "radiant", requires: "melee", condition: "spend spell points as for a 1st-level spell (2); add 1d8 per spell level above 1st (3/5/6/7 points for 2nd-5th, maximum 5d8), plus 1d8 against undead or fiends" }
     },
     {
         name: "Aura of Protection",
@@ -1194,7 +1229,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "saves", amount: "mental", minimum: 1 }],
+        reminder: { trigger: "save", text: "While conscious, grant your Mental modifier (minimum +1) to your saves and allies within 10 feet, or 30 feet at level 18." }
     },
     {
         name: "Improved Divine Smite",
@@ -1286,7 +1323,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Bolstering Magic uses", perStack: "proficiency", recharge: "long", unit: "uses" },
+        reminder: { trigger: "turn", text: "Spend one use as an action for +1d3 attacks and checks for 10 minutes, or restore a slot up to d3 level once per recipient per long rest." }
     },
     {
         name: "Martial Adept",
@@ -1317,7 +1356,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:war-caster"
+        link: "http://dnd5e.wikidot.com/feat:war-caster",
+        reminder: { trigger: "save", text: "Gain advantage on concentration saves after damage, perform somatics with occupied hands, and cast a single-target action spell instead of a provoked opportunity attack." }
     },
     {
         name: "Shadow Touched",
@@ -1328,7 +1368,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:shadow-touched"
+        link: "http://dnd5e.wikidot.com/feat:shadow-touched",
+        pool: { resource: "Shadow Touched free casts", perStack: 2, recharge: "long", unit: "uses" },
+        reminder: { trigger: "cast", text: "Manually add +1 Mental (maximum 20) and learn Invisibility plus one 1st-level Illusion or Necromancy spell, each castable free once per long rest." }
     },
     {
         name: "Fey Touched",
@@ -1339,7 +1381,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:fey-touched"
+        link: "http://dnd5e.wikidot.com/feat:fey-touched",
+        pool: { resource: "Fey Touched free casts", perStack: 2, recharge: "long", unit: "uses" },
+        reminder: { trigger: "cast", text: "Manually add +1 Mental (maximum 20) and learn Misty Step plus one 1st-level Divination or Enchantment spell, each castable free once per long rest." }
     },
     {
         name: "Ember of the Fire Giant",
@@ -1350,7 +1394,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        link: "http://dnd5e.wikidot.com/feat:ember-of-the-fire-giant"
+        link: "http://dnd5e.wikidot.com/feat:ember-of-the-fire-giant",
+        pool: { resource: "Ember of the Fire Giant uses", perStack: "proficiency", recharge: "long", unit: "uses" },
+        reminder: { trigger: "attack", text: "Once per turn, spend a use to replace one attack with a 15-foot fire burst for 1d8 + proficiency and blindness on a failed Physical save, half on success." }
     },
     {
         name: "Arcane Ward",
@@ -1360,7 +1406,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Arcane Ward creation", perStack: 1, recharge: "long", unit: "uses" },
+        reminder: { trigger: "cast", text: "A slotted abjuration can create a ward of 2 × level + Mental HP once per long rest, or restore 2 × spell level ward HP." }
     },
     {
         name: "Projected Ward",
@@ -1390,7 +1438,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        toggle: { label: "Bladesong", modifiers: [{ stat: "ac", amount: "mental", minimum: 1 }, { stat: "speed", amount: 10 }, { stat: "saves", amount: "mental", minimum: 1, condition: "on Fortitude saves to maintain concentration" }], note: "For 1 minute, gain advantage on Acrobatics; no medium/heavy armor or shield, and end if incapacitated or attacking with two hands." },
+        reminder: { trigger: "check", text: "While Bladesong is active, gain advantage on Physical Acrobatics checks and add Mental (minimum +1) to Fortitude concentration saves." }
     },
     {
         name: "Extra Attack",
@@ -1481,7 +1531,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Benign Transportation uses", perStack: 1, recharge: "long", unit: "uses" },
+        reminder: { trigger: "turn", text: "Spend a use as an action to teleport or swap with a willing Small or Medium creature within 30 feet; a slotted conjuration also restores the use." }
     },
     {
         name: "Focused Conjuration",
@@ -1511,7 +1563,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "For an evocation spell, choose up to 1 + spell level visible creatures to succeed on saves and take no half damage." }
     },
     {
         name: "Potent Cantrip",
@@ -1551,7 +1604,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "Move one spell target 5 feet into an empty space if willing, hit by the spell, or failing its save." }
     },
     {
         name: "Violent Attraction",
@@ -1591,7 +1645,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "Once per turn, a slotted spell kill heals 2 × spell level HP, or 3 × for Necromancy, excluding constructs and undead." }
     },
     {
         name: "Undead Thralls",
@@ -1611,7 +1666,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "React to a hit or failed save for +2 AC or +4 to that save; cast only cantrips until your next turn ends." }
     },
     {
         name: "Tactical Wit",
@@ -1621,7 +1677,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "initiative", amount: "mental" }]
     },
     {
         name: "Power Surge",
@@ -1671,7 +1728,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "initiative", text: "If you have no spell points when rolling initiative, regain 4 spell points." }
     },
     {
         name: "Restore Balance",
@@ -1681,7 +1739,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Restore Balance uses", perStack: "proficiency", recharge: "long", unit: "uses" },
+        reminder: { trigger: "check", text: "React and spend a use to cancel advantage or disadvantage on a visible creature's d20 roll within 60 feet." }
     },
     {
         name: "Bastion of Law",
@@ -1711,7 +1771,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        acFormula: { base: 13, abilities: ["physical"], condition: "unarmored" },
+        modifiers: [{ stat: "maxHp", amount: 1, perLevel: true }]
     },
     {
         name: "Elemental Affinity",
@@ -1721,7 +1783,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        modifiers: [{ stat: "spellDamage", amount: "mental", condition: "on one damage roll of a spell matching your draconic ancestry damage type" }],
+        reminder: { trigger: "cast", text: "Add Mental to one ancestry-type spell damage roll and optionally spend 1 spell point for resistance to that type for 1 hour." }
     },
     {
         name: "Dragon Wings",
@@ -1741,7 +1805,9 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Favored by the Gods uses", perStack: 1, recharge: "short", unit: "uses" },
+        reminder: { trigger: "save", text: "Spend a use after a failed save or missed attack to add 2d4 to the roll." }
     },
     {
         name: "Empowered Healing",
@@ -1781,7 +1847,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "hurt", text: "At 0 HP, a Mental save against DC 5 + damage leaves you at 1 HP, unless the damage was radiant or a critical hit." }
     },
     {
         name: "Shadow Walk",
@@ -1811,7 +1878,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "Use a bonus action immediately before or after a slotted spell to fly 10 feet without opportunity attacks." }
     },
     {
         name: "Storm's Fury",
@@ -1841,7 +1909,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        reminder: { trigger: "cast", text: "When starting a slotted fire spell, chosen visible creatures within 10 feet take fire damage equal to half your level, minimum 1." }
     },
     {
         name: "Fire in the Veins",
@@ -1891,7 +1960,8 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: true,
-        maxStacks: 2
+        maxStacks: 2,
+        reminder: { trigger: "cast", text: "Restore HP equal to the spell points spent × {level}." }
     },
     {
         name: "Extra Spell Damage",
