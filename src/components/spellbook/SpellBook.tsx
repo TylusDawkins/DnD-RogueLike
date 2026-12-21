@@ -1,6 +1,6 @@
 import './spellbook.css'
 import { useState } from 'react'
-import { castOptions, castOptionCost, selectedCastOptions, validCastOptions, payCastOptions, featureSpells, rollSpell, spellDefinition, type ActionResult } from '../../utilities/rules'
+import { castOptions, castOptionCost, selectedCastOptions, validCastOptions, payCastOptions, featureSpells, featureStacks, rollSpell, spellDefinition, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 import spellLimits from '@utils/spellLimits'
 import spellCosts from '@utils/spellCosts'
@@ -19,6 +19,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
     const [lastCast, setLastCast] = useState<{ spell: string; result: ActionResult } | null>(null)
     const [selections, setSelections] = useState<Record<string, CastOption['effect'][]>>({})
     const availableSpells = [...spells, ...featureSpells(character).filter((spell) => !spells.some((known) => known.name === spell.name))]
+    const blastDescription = `Fire ${Math.max(1, featureStacks(character, 'Eldritch Connection'))} beams, one per Eldritch Connection stack. Each beam makes its own ranged spell attack and deals 1d10 force damage on a hit. You can aim the beams at the same target or different targets.`
     const chosen = (spell: Spell) => selectedCastOptions(character, selections[spell.name] ?? [], spell)
     const totalCost = (spell: Spell, selected = chosen(spell)) => (selected.some((option) => option.spell === spell.name) ? 0 : spellCosts[spell.level] ?? 0)
         + selected.reduce((sum, option) => sum + castOptionCost(option, spell), 0)
@@ -74,7 +75,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
                         <div className="spell-description"
                             style={{ color: 'black', WebkitTextFillColor: '' }}
                             dangerouslySetInnerHTML={{
-                                __html: [...spell.description, ...spell.higherLevel].join("<br><br>")
+                                __html: spell.name === 'Eldritch Blast' ? blastDescription : [...spell.description, ...spell.higherLevel].join("<br><br>")
                             }}>
                         </div>
                         <div className="spell-higherlevel" style={{ color: 'black', WebkitTextFillColor: '' }}>{spell.higherLevel}</div>

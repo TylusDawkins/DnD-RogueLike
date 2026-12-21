@@ -17,7 +17,8 @@ import Resources from '../../components/Resources/Resources'
 import getRandomReward from '../../utilities/RewardsUtil'
 import { formatDescription } from '@utils/formatDescription'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
-import { featurePools } from '../../utilities/rules'
+import { featurePools, grantFeatureSpells } from '../../utilities/rules'
+import allFeatures from '../../utilities/features'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
 
 interface CharacterPageProps {
@@ -31,6 +32,17 @@ interface CharacterPageProps {
 const RENAMED_FEATURES: Record<string, string> = {
     "Meta Magic": "Metamagic",
     "Physical of the Grave": "Fortitude of the Grave",
+    "Eldritch Invocations": "Eldritch Connection",
+}
+
+function restoreFeatures(character: CharacterType): CharacterType {
+    return grantFeatureSpells({
+        ...character,
+        features: (character.features ?? []).map((feature) => {
+            const name = RENAMED_FEATURES[feature.name] ?? feature.name
+            return allFeatures.find((definition) => definition.name === name) ?? feature
+        }),
+    })
 }
 
 export default function Character({ character, setCharacter, characters, getCharacters }: CharacterPageProps) {
@@ -74,6 +86,7 @@ export default function Character({ character, setCharacter, characters, getChar
         if (feature.cb) {
             feature.cb(updated, (c) => { updated = c })
         }
+        updated = grantFeatureSpells(updated)
         setCharacter(updated)
         saveCharacter(updated)
     }
@@ -146,11 +159,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.inventory = characterCopy.inventory || []
         characterCopy.inventory = characterCopy.inventory.map((item) => ({ ...item, id: item.id || crypto.randomUUID() }))
         characterCopy.equipped = characterCopy.equipped || {}
-        characterCopy.features = (characterCopy.features || []).map((feature) => {
-            const name = RENAMED_FEATURES[feature.name] ?? feature.name
-            return charClass.features.find((f) => f.name === name) ?? feature
-        })
-        setCharacter({ ...characterCopy })
+        setCharacter(restoreFeatures(characterCopy))
     }
 
     const saveCharacter = (toSave: CharacterType = character) => {
@@ -272,7 +281,7 @@ export default function Character({ character, setCharacter, characters, getChar
         if (!characters) return
         for (const charId in characters) {
             if (characters[charId].id === id) {
-                setCharacter(characters[charId])
+                setCharacter(restoreFeatures(characters[charId]))
             }
         }
     }, [characters])

@@ -53,7 +53,7 @@ function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, ty
         const known = new Set(playerSpells.map((spell) => spell.name))
         const candidates = new Map<string, Spell>()
         for (const spell of availableSpells ?? []) {
-            if (!known.has(spell.name)) candidates.set(spell.name, spell)
+            if (spell.name !== 'Eldritch Blast' && !known.has(spell.name)) candidates.set(spell.name, spell)
         }
         const pool = [...candidates.values()]
         for (let i = pool.length - 1; i > 0; i--) {

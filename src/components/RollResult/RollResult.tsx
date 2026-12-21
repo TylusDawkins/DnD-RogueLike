@@ -29,6 +29,7 @@ function RollResult({ result, onClose }: RollResultProps) {
                 <span>{result.title}</span>
                 <button type="button" className="roll-close" onClick={onClose} aria-label="Dismiss roll">×</button>
             </div>
+            {result.beams?.map((beam, i) => <RollResult key={i} result={beam} onClose={onClose} />)}
             {toHit ? (
                 <div className={`roll-tohit${toHit.crit ? ' crit' : ''}${toHit.fumble ? ' fumble' : ''}`}>
                     To hit: <strong>{toHit.total}</strong> <span className="roll-detail">({toHit.advantage ? `2d20 [${toHit.naturals.join(', ')}], keep ${toHit.natural}` : `d20 ${toHit.natural}`} {signed(toHit.bonus)})</span>

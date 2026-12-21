@@ -122,11 +122,19 @@ export function collectModifiers(character: Character, equipped: Reward[] = [], 
             result.push(...resolve(mods, `${item.name} (${effect.name})`, item.tier, 1, character))
         }
     }
-    return result
+    const offHand = findItem(character, character.equipped?.offHand)
+    return result.filter((m) => {
+        if (!m.requires) return true
+        if (main?.type !== 'Weapon') return false
+        if (m.requires === 'ranged') return ranged
+        if (m.requires === 'dueling') return !ranged && !isTwoHanded(main)
+            && (!hasProperty(main, 'Versatile') || !!offHand) && offHand?.type !== 'Weapon'
+        return !ranged
+    })
 }
 
 export function modifierTotal(mods: ResolvedModifier[], stat: ModifierStat): number {
-    return mods.filter((m) => m.stat === stat && !m.condition).reduce((sum, m) => sum + m.value, 0)
+    return mods.filter((m) => m.stat === stat && !m.condition && !m.spell).reduce((sum, m) => sum + m.value, 0)
 }
 
 export function attackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
@@ -154,7 +162,8 @@ export function itemAC(item: Reward | undefined): number {
 
 export function armorClass(character: Character, armor?: Reward, shield?: Reward,
     mods: ResolvedModifier[] = collectModifiers(character, [armor, shield].filter((i): i is Reward => !!i))): number {
-    const normal = 10 + abilityModifier(character.stats.physical) + itemAC(armor) + itemAC(shield) + modifierTotal(mods, 'ac')
+    const armorMods = mods.map((m) => armor && m.condition === 'while wearing armor' ? { ...m, condition: undefined } : m)
+    const normal = 10 + abilityModifier(character.stats.physical) + itemAC(armor) + itemAC(shield) + modifierTotal(armorMods, 'ac')
     if (armor) return normal
     const alternatives = allFeatures.filter((feature) => feature.acFormula && featureStacks(character, feature.name))
         .map((feature) => feature.acFormula!.base + feature.acFormula!.abilities.reduce((sum, ability) =>
@@ -315,16 +324,17 @@ export function derivedStats(character: Character, equipped: Equipped = characte
     const offHand = findItem(character, equipped.offHand)
     const shield = offHand?.type === 'Shield' ? offHand : undefined
     const met = (condition: string | undefined) => (!!shield && condition === SHIELD_CONDITION)
+        || (!!armor && condition === 'while wearing armor')
         || (!armor && condition === 'while not wearing armor')
         || (!armor && !shield && condition === 'not wearing armor or wielding a shield')
-    const mods = collectModifiers(character, items, equipped.mainHand)
+    const mods = collectModifiers({ ...character, equipped }, items, equipped.mainHand)
         .map((m) => met(m.condition) ? { ...m, condition: undefined } : m)
     const main = findItem(character, equipped.mainHand)
     const prof = proficiencyBonus(character.level)
     const physical = abilityModifier(character.stats.physical)
     const mental = abilityModifier(character.stats.mental)
     const fromMods = (stat: ModifierStat): StatPart[] =>
-        mods.filter((m) => m.stat === stat && !m.condition).map((m) => ({ label: m.source, value: m.value }))
+        mods.filter((m) => m.stat === stat && !m.condition && !m.spell).map((m) => ({ label: m.source, value: m.value }))
     const parts = (...list: (StatPart | false | undefined)[]): StatPart[] =>
         list.filter((p): p is StatPart => !!p && p.value !== 0)
 
@@ -433,6 +443,7 @@ export interface ActionResult {
     damage: DiceRoll[];
     heal?: DiceRoll;
     reminders: string[];
+    beams?: ActionResult[];
 }
 
 export function rollFeatureTable(feature: Feature, character: Character, random: Random = Math.random): ActionResult {
@@ -621,7 +632,9 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
                         && character.activeToggles?.includes('Demiurgic Colossus') ? 2 : rider.dice
                 const damageType = rider.damageType ?? weapon?.damageType
                 damage.push({
-                    ...rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature.name, 0, crit && !rider.onCrit, random),
+                    ...rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature.name,
+                        rider.bonus ? Math.max(rider.bonus.minimum ?? -Infinity, abilityModifier(character.stats[rider.bonus.amount])) : 0,
+                        crit && !rider.onCrit, random),
                     condition: rider.satisfiedByAdvantage && advantage ? undefined : rider.condition,
                 })
             }
@@ -671,6 +684,18 @@ export function featureSpells(character: Character): Spell[] {
     })
 }
 
+export function grantFeatureSpells(character: Character): Character {
+    const spells = [...(character.spells ?? [])]
+    for (const owned of character.features) {
+        const feature = allFeatures.find((feature) => feature.name === owned.name)
+        for (const name of feature?.grantsSpells ?? []) {
+            const spell = allSpells.find((spell) => spell.name === name)
+            if (spell && !spells.some((known) => known.name === name)) spells.push(spell)
+        }
+    }
+    return { ...character, spells }
+}
+
 export function castOptionCost(option: CastOption, spell: Spell): number {
     return option.cost === 'spellLevel' ? Math.max(1, spell.level) : option.cost
 }
@@ -696,11 +721,45 @@ export function validCastOptions(options: CastOption[]): boolean {
 }
 
 export function rollSpell(character: Character, cast: Spell, optionsOrRandom: CastOption['effect'][] | Random = [], random: Random = Math.random): ActionResult {
+    if (cast.name !== 'Eldritch Blast') return rollSingleSpell(character, cast, optionsOrRandom, random)
+    if (typeof optionsOrRandom === 'function') random = optionsOrRandom
+    const count = Math.max(1, featureStacks(character, 'Eldritch Connection'))
+    const beams = Array.from({ length: count }, (_, i) => ({
+        ...rollSingleSpell(character, cast, optionsOrRandom, random),
+        title: `Eldritch Blast beam ${i + 1} of ${count}`,
+    }))
+    if (typeof optionsOrRandom !== 'function' && optionsOrRandom.includes('empower')
+        && selectedCastOptions(character, optionsOrRandom, cast).some((option) => option.effect === 'empower')) {
+        empowerDamage(character, beams.flatMap((beam) => beam.damage), random)
+    }
+    return {
+        title: 'Cast Eldritch Blast', damage: [], reminders: [],
+        beams,
+    }
+}
+
+function empowerDamage(character: Character, damage: DiceRoll[], random: Random): void {
+    const lowest = damage.flatMap((roll, damageIndex) => roll.rolls.map((value, index) => ({ value, damageIndex, index })))
+        .sort((a, b) => a.value - b.value).slice(0, Math.max(0, abilityModifier(character.stats.mental)))
+    for (const { damageIndex, index } of lowest) {
+        const roll = damage[damageIndex]
+        const parsed = parseDice(roll.expression)
+        if (!parsed) continue
+        roll.originalRolls ??= [...roll.rolls]
+        roll.rolls[index] = rollDie(parsed.sides, random)
+    }
+    for (const roll of damage) {
+        roll.total = Math.max(0, roll.rolls.reduce((sum, value) => sum + value, 0) + roll.bonus)
+    }
+}
+
+function rollSingleSpell(character: Character, cast: Spell, optionsOrRandom: CastOption['effect'][] | Random, random: Random): ActionResult {
     const effects = typeof optionsOrRandom === 'function' ? [] : optionsOrRandom
     if (typeof optionsOrRandom === 'function') random = optionsOrRandom
     const options = selectedCastOptions(character, effects, cast)
     const spell = spellDefinition(cast)
     const stats = derivedStats(character)
+    const spellMods = collectModifiers(character).filter((m) => m.spell === spell.name).map((m) => ({ ...m, spell: undefined }))
     const result: ActionResult = { title: `Cast ${spell.name}`, damage: [], reminders: [] }
     const paid = spell.level > 0
     const paidMods = paid ? collectModifiers(character).filter((m) => m.condition === PAID_SPELL_CONDITION) : []
@@ -711,11 +770,11 @@ export function rollSpell(character: Character, cast: Spell, optionsOrRandom: Ca
     }
     const crit = !!result.toHit?.crit
     if (!result.toHit?.fumble) {
-        const multiplier = cantripMultiplier(spell, character.level)
+        const multiplier = spell.name === 'Eldritch Blast' ? 1 : cantripMultiplier(spell, character.level)
         const extraDice = paid ? modifierTotal(collectModifiers(character), 'spellDice') : 0
         result.damage = (spell.damage ?? []).map((d, i) =>
             rollDice(`${addDice(scaleDice(d.dice, multiplier), i === 0 ? extraDice : 0)} ${d.type}`, i === 0 ? spell.name : `${spell.name} (${d.type})`,
-                i === 0 ? stats.spellDamage : 0, crit, random))
+                i === 0 ? stats.spellDamage + modifierTotal(spellMods, 'spellDamage') : 0, crit, random))
     }
     if (spell.heal) {
         const text = spell.description.join(' ')
@@ -723,19 +782,8 @@ export function rollSpell(character: Character, cast: Spell, optionsOrRandom: Ca
         result.heal = rollDice(spell.heal, 'Healing', addsMental ? abilityModifier(character.stats.mental) : 0, false, random)
     }
     const items = equippedItems(character).filter((i) => i.type === 'Staff' || i.type === 'Wand')
-    if (options.some((option) => option.effect === 'empower')) {
-        const lowest = result.damage.flatMap((damage, damageIndex) => damage.rolls.map((value, index) => ({ value, damageIndex, index })))
-            .sort((a, b) => a.value - b.value).slice(0, Math.max(0, abilityModifier(character.stats.mental)))
-        for (const { damageIndex, index } of lowest) {
-            const damage = result.damage[damageIndex]
-            const parsed = parseDice(damage.expression)
-            if (!parsed) continue
-            damage.originalRolls ??= [...damage.rolls]
-            damage.rolls[index] = rollDie(parsed.sides, random)
-        }
-        for (const damage of result.damage) {
-            damage.total = Math.max(0, damage.rolls.reduce((sum, value) => sum + value, 0) + damage.bonus)
-        }
+    if (spell.name !== 'Eldritch Blast' && options.some((option) => option.effect === 'empower')) {
+        empowerDamage(character, result.damage, random)
     }
     result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast']),
         ...options.map((option) => `${option.label}: ${option.reminder}`)]

@@ -15,8 +15,11 @@ function load(filename) {
     else {
         const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2021 } }).outputText
         const localRequire = (name) => {
-            if (!name.startsWith('.') && !name.startsWith('@utils/')) return require(name)
-            const base = name.startsWith('@utils/') ? path.resolve(__dirname, '../../utilities', name.slice(7)) : path.resolve(path.dirname(filename), name)
+            if (/\.(png|css)$/.test(name)) return name.endsWith('.css') ? {} : name
+            if (!name.startsWith('.') && !name.startsWith('@utils/') && !name.startsWith('@components/')) return require(name)
+            const base = name.startsWith('@utils/') ? path.resolve(__dirname, '../../utilities', name.slice(7))
+                : name.startsWith('@components/') ? path.resolve(__dirname, '..', name.slice(12))
+                : path.resolve(path.dirname(filename), name)
             const target = [base, `${base}.ts`, `${base}.tsx`].find((file) => fs.existsSync(file))
             return load(target)
         }
@@ -388,4 +391,264 @@ test('tier-3 Demiurgic Colossus upgrades the conditional Cleaver rider only whil
     expect(rules.rollAttacks(fighter, () => 0.5)[0].damage[1].expression).toContain('2d6')
     expect(features.find((feature) => feature.name === 'Demiurgic Colossus').toggle.modifiers).toEqual([])
     expect(features.find((feature) => feature.name === 'Angelic Form').toggle.modifiers).toEqual([])
+})
+
+test('eldritch slice: all 58 pact and invocation features have distinct names, dependencies, tiers and conflicts', () => {
+    const pacts = ['Pact of the Blade', 'Pact of the Chain', 'Pact of the Tome', 'Pact of the Talisman']
+    const invocations = [
+        'Agonizing Blast', 'Armor of Shadows', 'Ascendant Step', 'Aspect of the Moon', 'Beast Speech',
+        'Beguiling Influence', 'Bewitching Whispers', 'Bond of the Talisman', 'Book of Ancient Secrets',
+        'Chains of Carceri', 'Cloak of Flies', "Devil's Sight", 'Dreadful Word', 'Eldritch Mind',
+        'Eldritch Sight', 'Eldritch Smite', 'Eldritch Spear', 'Eyes of the Rune Keeper', 'Far Scribe',
+        'Fiendish Vigor', 'Gaze of Two Minds', 'Ghostly Gaze', 'Gift of the Depths',
+        'Gift of the Ever-Living Ones', 'Gift of the Protectors', 'Grasp of Hadar', 'Improved Pact Weapon',
+        'Investment of the Chain Master', 'Lance of Lethargy', 'Lifedrinker', 'Maddening Hex',
+        'Mask of Many Faces', 'Master of Myriad Forms', 'Minions of Chaos', 'Mire the Mind', 'Misty Visions',
+        'One with Shadows', 'Otherworldly Leap', 'Protection of the Talisman', 'Rebuke of the Talisman',
+        'Relentless Hex', 'Repelling Blast', 'Sculptor of Flesh', 'Shroud of Shadow', 'Sign of Ill Omen',
+        'Thief of Five Fates', 'Thirsting Blade', 'Tomb of Levistus', "Trickster's Escape", 'Undying Servitude',
+        'Visions of Distant Realms', 'Voice of the Chain Master', 'Whispers of the Grave', 'Witch Sight',
+    ]
+    const tier2 = ['Ascendant Step', 'Bewitching Whispers', 'Dreadful Word', 'Ghostly Gaze', 'Gift of the Protectors',
+        'Minions of Chaos', 'Otherworldly Leap', 'Protection of the Talisman', 'Relentless Hex', 'Sculptor of Flesh',
+        "Trickster's Escape", 'Whispers of the Grave']
+    const tier3 = ['Bond of the Talisman', 'Chains of Carceri', 'Lifedrinker', 'Master of Myriad Forms',
+        'Shroud of Shadow', 'Visions of Distant Realms', 'Witch Sight']
+    const pactDependencies = {
+        'Pact of the Blade': ['Eldritch Smite', 'Improved Pact Weapon', 'Lifedrinker', 'Thirsting Blade'],
+        'Pact of the Chain': ['Chains of Carceri', 'Gift of the Ever-Living Ones', 'Investment of the Chain Master', 'Voice of the Chain Master'],
+        'Pact of the Tome': ['Aspect of the Moon', 'Book of Ancient Secrets', 'Far Scribe', 'Gift of the Protectors'],
+        'Pact of the Talisman': ['Bond of the Talisman', 'Protection of the Talisman', 'Rebuke of the Talisman'],
+    }
+    expect([...pacts, ...invocations]).toHaveLength(58)
+    for (const name of [...pacts, ...invocations]) {
+        const matches = features.filter((feature) => feature.name === name)
+        expect(matches).toHaveLength(1)
+        const pact = Object.entries(pactDependencies).find(([, names]) => names.includes(name))?.[0]
+        expect(matches[0]).toMatchObject({ classes: ['Hybrid'], dependency: pact ?? 'Eldritch Connection',
+            tier: tier3.includes(name) ? 3 : tier2.includes(name) ? 2 : 1, stackable: false, maxStacks: 1 })
+        expect(matches[0].conflicts).toEqual(pacts.includes(name) ? pacts.filter((other) => other !== name) : [])
+    }
+    expect(features.some((feature) => feature.name === 'Eldritch Invocations' || feature.dependency === 'Eldritch Invocations')).toBe(false)
+    expect(features.find((feature) => feature.name === 'Maddening Hex').description).toContain('Requires Hex or curse feature.')
+})
+
+test('eldritch slice: name-based grants add canonical spells once and preserve legacy known spells', () => {
+    const mage = character(['Eldritch Connection', 'Eldritch Connection', 'Pact of the Chain'])
+    mage.spells = [spell]
+    const granted = rules.grantFeatureSpells(mage)
+    expect(granted.spells.map((known) => known.name)).toEqual(['Test spell', 'Eldritch Blast', 'Find Familiar'])
+    expect(granted.spells[1]).toMatchObject({ level: 0, attack: 'ranged', damage: [{ dice: '1d10', type: 'force' }] })
+    expect(rules.grantFeatureSpells(granted).spells).toEqual(granted.spells)
+    expect(mage.spells).toEqual([spell])
+    const legacy = { name: 'Eldritch Blast', level: 0, description: ['Old saved spell'], higherLevel: [] }
+    mage.spells = [legacy]
+    expect(rules.grantFeatureSpells(mage).spells.filter((known) => known.name === legacy.name)).toEqual([legacy])
+    expect(features.find((feature) => feature.name === 'Eldritch Connection')).toMatchObject({
+        dependency: null, classes: ['Hybrid'], tier: 1, stackable: true, maxStacks: 999, grantsSpells: ['Eldritch Blast'],
+    })
+})
+
+test('eldritch slice: beams scale only with stacks and roll attacks, misses and critical damage independently', () => {
+    const mage = character(['Eldritch Connection', 'Eldritch Connection', 'Eldritch Connection', 'Agonizing Blast'])
+    mage.level = 20
+    const result = rules.rollSpell(mage, { name: 'Eldritch Blast' }, sequence([0.5, 0.5, 0, 0.99, 0, 0.9]))
+    expect(result.beams).toHaveLength(3)
+    expect(result.beams[0]).toMatchObject({ title: 'Eldritch Blast beam 1 of 3', toHit: { natural: 11, crit: false },
+        damage: [{ expression: '1d10+2 force', rolls: [6], total: 8 }] })
+    expect(result.beams[1]).toMatchObject({ toHit: { natural: 1, fumble: true }, damage: [] })
+    expect(result.beams[2]).toMatchObject({ toHit: { natural: 20, crit: true },
+        damage: [{ expression: '2d10+2 force', rolls: [1, 10], total: 13 }] })
+    expect(rules.rollSpell(character(), { name: 'Eldritch Blast' }, () => 0.5).beams).toHaveLength(1)
+    mage.features = [{ name: 'Eldritch Connection' }]
+    expect(rules.rollSpell(mage, { name: 'Eldritch Blast' }, () => 0.5).beams[0].damage[0].expression).toBe('1d10 force')
+})
+
+test('eldritch slice: Agonizing Blast never adds damage to other spells or weapons and supports negative Mental', () => {
+    const mage = character(['Agonizing Blast'])
+    expect(rules.derivedStats(mage)).toMatchObject({ spellDamage: 0, damage: 2 })
+    expect(rules.derivedStats(mage).breakdown.spellDamage).toEqual([])
+    expect(rules.rollSpell(mage, spell, () => 0.5).damage[0].total).toBe(12)
+    mage.stats.mental = 8
+    expect(rules.rollSpell(mage, { name: 'Eldritch Blast' }, () => 0.5).beams[0].damage[0]).toMatchObject({ bonus: -1, total: 5 })
+    expect(rules.featureReminders(character(['Repelling Blast', 'Grasp of Hadar', 'Lance of Lethargy']), ['cast'])).toHaveLength(3)
+})
+
+test('eldritch slice: Eldritch Smite pays spell points once and rolls uncapped force dice on the first attack', () => {
+    const fighter = character(['Eldritch Smite', 'Extra Attack'])
+    const selection = [{ feature: 'Eldritch Smite', level: 5 }]
+    const results = rules.rollAttacks(fighter, { options: selection }, () => 0.99)
+    expect(results[0].damage[1]).toMatchObject({ expression: '12d8 force', total: 96 })
+    expect(results[1].damage).toHaveLength(1)
+    expect(results[0].reminders.join(' ')).toMatch(/pact weapon.*once per turn.*prone/)
+    expect(rules.payAttackOptions(fighter, selection).currentSpellPoints).toBe(23)
+    expect(rules.rollAttacks(fighter, { options: [{ feature: 'Eldritch Smite', level: 1 }] }, () => 0.5)[0].damage[1].expression).toBe('2d8 force')
+    fighter.currentSpellPoints = 6
+    expect(rules.payAttackOptions(fighter, selection)).toBeNull()
+})
+
+test('eldritch slice: Lifedrinker is a conditional melee pact-weapon rider with a minimum flat bonus', () => {
+    const fighter = character(['Lifedrinker', 'Extra Attack'])
+    const results = rules.rollAttacks(fighter, () => 0.99)
+    for (const result of results) expect(result.damage[1]).toMatchObject({ label: 'Lifedrinker', total: 2,
+        rolls: [], bonus: 2, condition: 'only with your pact weapon' })
+    fighter.stats.mental = 8
+    expect(rules.rollAttacks(fighter, () => 0.5)[0].damage[1].total).toBe(1)
+    fighter.inventory[0].properties = 'Ammunition'
+    expect(rules.rollAttacks(fighter, () => 0.5)[0].damage).toHaveLength(1)
+})
+
+test('eldritch slice: all free-cast invocations get a long-rest counter and available spells can be cast free', () => {
+    const free = ['Armor of Shadows', 'Ascendant Step', 'Beast Speech', 'Bewitching Whispers', 'Chains of Carceri',
+        'Dreadful Word', 'Eldritch Sight', 'Far Scribe', 'Fiendish Vigor', 'Gift of the Depths', 'Mask of Many Faces',
+        'Master of Myriad Forms', 'Minions of Chaos', 'Mire the Mind', 'Misty Visions', 'Otherworldly Leap',
+        'Sculptor of Flesh', 'Shroud of Shadow', 'Sign of Ill Omen', 'Thief of Five Fates', "Trickster's Escape",
+        'Undying Servitude', 'Visions of Distant Realms', 'Whispers of the Grave']
+    for (const name of free) {
+        expect(rules.featurePools(character([name]))[0]).toMatchObject({ resource: name, max: 1, recharge: 'long' })
+        expect(features.find((feature) => feature.name === name).reminder).toMatchObject({ trigger: 'cast' })
+    }
+    const mage = character(['Armor of Shadows'])
+    mage.currentSpellPoints = 0
+    const saved = []
+    let renderer
+    act(() => { renderer = create(React.createElement(SpellBook, { character: mage, spells: [], isOpen: true,
+        setIsOpen: () => {}, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
+    const armor = renderer.root.findByProps({ className: 'spell' })
+    act(() => armor.findByType('input').props.onChange({ target: { checked: true } }))
+    expect(armor.findByType('button').props.disabled).toBe(false)
+    act(() => armor.findByType('button').props.onClick())
+    expect(saved[0]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Armor of Shadows': 1 }, spellSlotsUsed: {} })
+    expect(rules.payCastOptions(saved[0], rules.castOptions(saved[0], rules.featureSpells(saved[0])[0]))).toBeNull()
+    act(() => renderer.unmount())
+})
+
+test('eldritch slice: all 11 published fighting styles depend on the single-pick root', () => {
+    expect(features.find((feature) => feature.name === 'Fighting Style')).toMatchObject({ stackable: false, maxStacks: 1,
+        description: 'Choose a fighting style; each style is its own feature you can take afterwards.' })
+    const styles = features.filter((feature) => feature.dependency === 'Fighting Style')
+    expect(styles.map((feature) => feature.name)).toEqual(['Archery', 'Defense', 'Dueling', 'Great Weapon Fighting',
+        'Protection', 'Two-Weapon Fighting', 'Blind Fighting', 'Interception', 'Superior Technique', 'Thrown Weapon Fighting', 'Unarmed Fighting'])
+    for (const style of styles) expect(style).toMatchObject({ classes: ['Fighter', 'Hybrid'], tier: 1, stackable: false, maxStacks: 1 })
+    expect(features.some((feature) => ['Close Quarters Shooter', 'Mariner', 'Tunnel Fighter'].includes(feature.name))).toBe(false)
+})
+
+test('eldritch slice: Archery applies only to ranged weapons and Defense applies only in armor', () => {
+    const fighter = character(['Archery', 'Defense'])
+    expect(rules.derivedStats(fighter)).toMatchObject({ attack: 5, ac: 12 })
+    fighter.inventory[0].properties = 'Ranged'
+    expect(rules.derivedStats(fighter).attack).toBe(7)
+    fighter.inventory.push({ id: 'armor', name: 'Armor', type: 'Armor', AC: 3, properties: '', effects: [], tier: 1, classes: [] })
+    fighter.equipped.armor = 'armor'
+    expect(rules.derivedStats(fighter).ac).toBe(16)
+    expect(rules.derivedStats(fighter).breakdown.ac).toContainEqual({ label: 'Defense', value: 1 })
+    expect(rules.armorClass(fighter, fighter.inventory[1])).toBe(16)
+    fighter.equipped.mainHand = undefined
+    expect(rules.derivedStats(fighter).attack).toBe(5)
+})
+
+test('eldritch slice: Dueling checks handedness, weapon range and off-hand equipment', () => {
+    const fighter = character(['Dueling'])
+    expect(rules.derivedStats(fighter).damage).toBe(4)
+    fighter.inventory.push({ id: 'shield', name: 'Shield', type: 'Shield', properties: '', effects: [], tier: 1, classes: [] })
+    fighter.equipped.offHand = 'shield'
+    expect(rules.derivedStats(fighter).damage).toBe(4)
+    fighter.inventory[0].properties = 'Versatile (1d10)'
+    expect(rules.derivedStats(fighter)).toMatchObject({ damage: 4, weaponDice: '1d8 Slashing' })
+    fighter.equipped.offHand = undefined
+    expect(rules.derivedStats(fighter)).toMatchObject({ damage: 2, weaponDice: '1d10 Slashing' })
+    for (const properties of ['Two-Handed', 'Ammunition', 'Ranged']) {
+        fighter.inventory[0].properties = properties
+        expect(rules.derivedStats(fighter).damage).toBe(2)
+    }
+    fighter.inventory[0].properties = 'Finesse'
+    fighter.inventory.push({ ...fighter.inventory[0], id: 'other' })
+    fighter.equipped.offHand = 'other'
+    expect(rules.derivedStats(fighter).damage).toBe(2)
+})
+
+test('eldritch slice: Superior Technique adds a short-rest superiority die and a paid maneuver', () => {
+    const fighter = character(['Superior Technique'])
+    const selections = [{ feature: 'Superior Technique' }]
+    expect(rules.featurePools(fighter)[0]).toMatchObject({ resource: 'Superiority Dice', max: 1, recharge: 'short' })
+    expect(rules.rollAttacks(fighter, { options: selections }, () => 0.5)[0].damage[1].expression).toBe('1d6 Slashing')
+    expect(rules.payAttackOptions(fighter, selections).poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    expect(rules.featureReminders(character(['Great Weapon Fighting', 'Two-Weapon Fighting', 'Thrown Weapon Fighting', 'Unarmed Fighting']), ['attack'])).toHaveLength(4)
+})
+
+test('eldritch slice: equipment previews apply style bonuses to the proposed equipment', () => {
+    const fighter = character(['Dueling', 'Archery'])
+    fighter.inventory[0].properties = 'Versatile (1d10)'
+    fighter.inventory.push({ id: 'shield', name: 'Shield', type: 'Shield', properties: '', effects: [], tier: 1, classes: [] })
+    expect(rules.derivedStats(fighter, { mainHand: 'weapon', offHand: 'shield' })).toMatchObject({ damage: 4, weaponDice: '1d8 Slashing' })
+    fighter.equipped.offHand = 'shield'
+    expect(rules.derivedStats(fighter, { mainHand: 'weapon' })).toMatchObject({ damage: 2, weaponDice: '1d10 Slashing' })
+    expect(rules.derivedStats(fighter, {})).toMatchObject({ attack: 5, damage: 2 })
+    expect(fighter.equipped).toEqual({ mainHand: 'weapon', offHand: 'shield' })
+})
+
+test('eldritch slice: Empowered Spell rerolls a single Mental-modifier budget across all beams', () => {
+    const mage = character(['Eldritch Connection', 'Eldritch Connection', 'Eldritch Connection', 'Metamagic'])
+    const result = rules.rollSpell(mage, { name: 'Eldritch Blast' }, ['empower'],
+        sequence([0.5, 0, 0.5, 0.1, 0.5, 0.2, 0.9, 0.8]))
+    expect(result.beams[0].damage[0]).toMatchObject({ originalRolls: [1], rolls: [10], total: 10 })
+    expect(result.beams[1].damage[0]).toMatchObject({ originalRolls: [2], rolls: [9], total: 9 })
+    expect(result.beams[2].damage[0]).toMatchObject({ rolls: [3], total: 3 })
+    expect(result.beams[2].damage[0].originalRolls).toBeUndefined()
+})
+
+test('eldritch slice: spell picker excludes Eldritch Blast even when every other offered spell is known', () => {
+    const SpellModal = load(path.resolve(__dirname, '../spellmodal/SpellModal.tsx')).default
+    const catalog = load(path.resolve(__dirname, '../../utilities/spells_updated.json'))
+    let renderer
+    act(() => { renderer = create(React.createElement(SpellModal, { isOpen: true, setIsOpen: () => {}, addSpell: () => {},
+        playerSpells: catalog.filter((known) => known.name !== 'Eldritch Blast'), playerLevel: 20, type: 'mage' })) })
+    expect(renderer.root.findAllByProps({ className: 'spell-choice-name' })).toHaveLength(0)
+    act(() => renderer.unmount())
+})
+
+test('eldritch slice: casting UI shows separate beam results and stack-based rules', () => {
+    const mage = rules.grantFeatureSpells(character(['Eldritch Connection', 'Eldritch Connection', 'Agonizing Blast']))
+    let renderer
+    act(() => { renderer = create(React.createElement(SpellBook, { character: mage, spells: mage.spells, isOpen: true,
+        setIsOpen: () => {}, setCharacter: () => {}, saveCharacter: () => {} })) })
+    expect(renderer.root.findByProps({ className: 'spell-description' }).props.dangerouslySetInnerHTML.__html).toContain('Fire 2 beams')
+    act(() => renderer.root.findAllByType('button').find((button) => String(button.props.children).startsWith('Cast')).props.onClick())
+    const rendered = textContent(renderer.toJSON())
+    expect(rendered).toContain('Eldritch Blast beam 1 of 2')
+    expect(rendered).toContain('Eldritch Blast beam 2 of 2')
+    expect(renderer.root.findAllByProps({ className: 'roll-tohit' }).length
+        + renderer.root.findAllByProps({ className: 'roll-tohit crit' }).length
+        + renderer.root.findAllByProps({ className: 'roll-tohit fumble' }).length).toBe(2)
+    act(() => renderer.unmount())
+})
+
+test('eldritch slice: character loads migrate invocations and adding the root grants Eldritch Blast', () => {
+    const { MemoryRouter, Routes, Route } = require('react-router-dom')
+    const CharacterPage = load(path.resolve(__dirname, '../../pages/Character/Character.tsx')).default
+    const FeatureModal = load(path.resolve(__dirname, '../featuremodal/FeatureModal.tsx')).default
+    const previousStorage = global.localStorage
+    global.localStorage = { getItem: () => '{}', setItem: jest.fn() }
+    const legacy = character(['Eldritch Invocations'])
+    const updates = []
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(MemoryRouter, {
+            initialEntries: ['/character/Hybrid/test'], future: { v7_startTransition: true, v7_relativeSplatPath: true },
+        }, React.createElement(Routes, null, React.createElement(Route, { path: '/character/:type/:id',
+            element: React.createElement(CharacterPage, { character: legacy, setCharacter: (next) => updates.push(next),
+                characters: { test: legacy }, getCharacters: () => {} }),
+        })))) })
+        expect(updates).toHaveLength(2)
+        for (const update of updates) {
+            expect(update.features[0].name).toBe('Eldritch Connection')
+            expect(update.spells.map((known) => known.name)).toEqual(['Eldritch Blast'])
+        }
+        act(() => renderer.root.findByType(FeatureModal).props.addFeature(features.find((feature) => feature.name === 'Eldritch Connection')))
+        expect(updates.at(-1).spells.map((known) => known.name)).toEqual(['Eldritch Blast'])
+        expect(JSON.parse(global.localStorage.setItem.mock.calls[0][1]).test.spells[0].name).toBe('Eldritch Blast')
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+        global.localStorage = previousStorage
+    }
 })

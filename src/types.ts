@@ -68,7 +68,7 @@ export interface AttackOption {
 
 export interface CastOption {
   label: string;
-  effect: 'quicken' | 'twin' | 'extend' | 'distant' | 'subtle' | 'careful' | 'heighten' | 'transmute' | 'empower' | 'seeking' | 'chemicalRestoration' | 'chemicalHeal' | 'overchannel';
+  effect: 'quicken' | 'twin' | 'extend' | 'distant' | 'subtle' | 'careful' | 'heighten' | 'transmute' | 'empower' | 'seeking' | 'chemicalRestoration' | 'chemicalHeal' | 'overchannel' | 'invocation';
   cost: number | 'spellLevel';
   reminder: string;
   combinesWithOthers?: boolean;
@@ -97,6 +97,7 @@ export interface Feature {
   toggle?: { label: string; modifiers: Modifier[]; note?: string; spellPointCost?: number };
   attackOption?: AttackOption;
   castOption?: CastOption[];
+  grantsSpells?: string[];
   reminder?: {
     trigger: 'attack' | 'hit' | 'crit' | 'cast' | 'hurt' | 'save' | 'turn' | 'rest' | 'check' | 'initiative';
     text: string;
@@ -110,6 +111,7 @@ export interface Feature {
     oncePerTurn?: boolean;
     onCrit?: boolean;
     satisfiedByAdvantage?: boolean;
+    bonus?: { amount: 'mental'; minimum?: number };
   };
   cb?:(char: Character, setChar: (c: Character) => void) => void;
 }
@@ -189,6 +191,8 @@ export interface Modifier {
   die?: number;
   damageType?: string;
   condition?: string;
+  spell?: string;
+  requires?: 'melee' | 'ranged' | 'dueling';
 }
 
 export interface ItemEffect {
