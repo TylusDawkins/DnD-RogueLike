@@ -25,6 +25,12 @@ interface CharacterPageProps {
     getCharacters: () => void;
 }
 
+// Features renamed since characters were saved; keys are old names.
+const RENAMED_FEATURES: Record<string, string> = {
+    "Meta Magic": "Metamagic",
+    "Physical of the Grave": "Fortitude of the Grave",
+}
+
 export default function Character({ character, setCharacter, characters, getCharacters }: CharacterPageProps) {
 
     const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false)
@@ -134,7 +140,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.inventory = characterCopy.inventory.map((item) => ({ ...item, id: item.id || crypto.randomUUID() }))
         characterCopy.equipped = characterCopy.equipped || {}
         characterCopy.features = (characterCopy.features || []).map((feature) => {
-            const name = feature.name === "Meta Magic" ? "Metamagic" : feature.name
+            const name = RENAMED_FEATURES[feature.name] ?? feature.name
             return charClass.features.find((f) => f.name === name) ?? feature
         })
         setCharacter({ ...characterCopy })

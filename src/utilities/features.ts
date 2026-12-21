@@ -1686,7 +1686,7 @@ const features: Feature[] = [
         maxStacks: 1
     },
     {
-        name: "Physical of the Grave",
+        name: "Fortitude of the Grave",
         classes: [mage],
         dependency: null,
         description: "Your existence in a twilight state between life and death makes you difficult to defeat. When damage reduces you to 0 hit points, you can make a Mental saving throw (DC 5 + the damage taken). On a success, you instead drop to 1 hit point. You can't use this feature if you are reduced to 0 hit points by radiant damage or by a critical hit.",
@@ -1708,7 +1708,7 @@ const features: Feature[] = [
     {
         name: "Umbral Form",
         classes: [mage],
-        dependency: "Physical of the Grave",
+        dependency: "Fortitude of the Grave",
         description: "You can spend 6 spell points as a bonus action to magically transform yourself into a shadowy form. In this form, you have resistance to all damage except force and radiant damage, and you can move through other creatures and objects as if they were difficult terrain. You take 5 force damage if you end your turn inside an object. You remain in this form for 1 minute. It ends early if you are incapacitated, if you die, or if you dismiss it as a bonus action.",
         conflicts: [],
         tier: 2,
