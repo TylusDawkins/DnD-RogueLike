@@ -14,6 +14,8 @@ function DiceLine({ roll }: { roll: DiceRoll }) {
             <span>{roll.label}: <strong>{roll.total}</strong></span>
             {roll.condition ? <span className="roll-detail">Conditional: {roll.condition} (excluded from total)</span> : null}
             <span className="roll-detail">{roll.expression} [{roll.rolls.join(', ')}]{roll.bonus ? ` ${signed(roll.bonus)}` : ''}</span>
+            {roll.rerolled ? <span className="roll-detail">Kept higher: [{roll.rolls.join(', ')}] = {roll.total}; other roll [{roll.rerolled.rolls.join(', ')}] = {roll.rerolled.total}</span> : null}
+            {roll.originalRolls ? <span className="roll-detail">Before Empowered Spell: [{roll.originalRolls.join(', ')}]</span> : null}
         </li>
     )
 }
@@ -29,7 +31,7 @@ function RollResult({ result, onClose }: RollResultProps) {
             </div>
             {toHit ? (
                 <div className={`roll-tohit${toHit.crit ? ' crit' : ''}${toHit.fumble ? ' fumble' : ''}`}>
-                    To hit: <strong>{toHit.total}</strong> <span className="roll-detail">(d20 {toHit.natural} {signed(toHit.bonus)})</span>
+                    To hit: <strong>{toHit.total}</strong> <span className="roll-detail">({toHit.advantage ? `2d20 [${toHit.naturals.join(', ')}], keep ${toHit.natural}` : `d20 ${toHit.natural}`} {signed(toHit.bonus)})</span>
                     {toHit.crit ? ' Critical hit!' : ''}{toHit.fumble ? ' Natural 1, miss.' : ''}
                 </div>
             ) : null}

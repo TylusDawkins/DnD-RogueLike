@@ -37,7 +37,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        toggle: { label: "Reckless Attack", modifiers: [], note: "Choose on your first attack: advantage on melee Physical weapon attacks this turn; attacks against you have advantage until your next turn." }
+        attackOption: { label: "Reckless Attack", requires: "melee", advantage: true, reminder: "Attacks against you have advantage until your next turn." }
     },
     {
         name: "Danger Sense",
@@ -148,25 +148,25 @@ const features: Feature[] = [
         name: "Action Surge",
         classes: [fighter],
         dependency: null,
-        description: "You can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action on top of your regular action and a possible bonus action. Once you use this feature, you must finish a short or long rest before you can use it again. Starting at 17th level, you can use it twice before a rest, but only once on the same turn.",
+        description: "On your turn, take one additional action on top of your regular action and possible bonus action. You have {level} uses, regained on a short or long rest, but can use this only once on the same turn.",
         conflicts: [null],
         tier: 2,
-        stackable: false,
-        maxStacks: 1,
+        stackable: true,
+        maxStacks: 999,
         pool: { resource: "Action Surge", perStack: 1, recharge: "short", unit: "uses" },
-        reminder: { trigger: "turn", text: "Spend a use on your turn for one additional action; two uses per rest at level 17, but only once on the same turn." }
+        reminder: { trigger: "turn", text: "Spend one of your {level} uses for one additional action on your turn; only once on the same turn." }
     },
     {
         name: "Indomitable",
         classes: [fighter],
         dependency: null,
-        description: "You can reroll a saving throw that you fail. If you do so, you must use the new roll, and you can't use this feature again until you finish a long rest. You can use this feature twice between long rests starting at 13th level and three times between long rests starting at 17th level.",
+        description: "Reroll a saving throw that you fail and use the new roll. You have {level} uses, regained on a long rest.",
         conflicts: [null],
         tier: 2,
-        stackable: false,
-        maxStacks: 1,
+        stackable: true,
+        maxStacks: 999,
         pool: { resource: "Indomitable", perStack: 1, recharge: "long", unit: "uses" },
-        reminder: { trigger: "save", text: "Spend a use to reroll a failed saving throw and use the new roll; two uses per long rest at level 13, three at level 17." }
+        reminder: { trigger: "save", text: "Spend one of your {level} uses to reroll a failed saving throw and use the new roll." }
     },
     {
         name: "Martial Arts",
@@ -231,7 +231,7 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "hit", text: "On a melee weapon hit, spend 1 ki: target makes a Fortitude save or is stunned until the end of your next turn." }
+        attackOption: { label: "Stunning Strike", requires: "melee", cost: { resource: "Ki", amount: 1 }, reminder: "Target makes a Fortitude save vs your ki DC (8 + proficiency + Mental) or is stunned until the end of your next turn." }
     },
     {
         name: "Ki-Empowered Strikes",
@@ -273,7 +273,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: true,
         maxStacks: 999,
-        rider: { dice: "stacks", die: 6, requires: "finesseOrRanged", oncePerTurn: true, condition: "Advantage, or an ally within 5 ft of the target who isn't incapacitated while you don't have disadvantage" }
+        rider: { dice: "stacks", die: 6, requires: "finesseOrRanged", oncePerTurn: true, satisfiedByAdvantage: true, condition: "Advantage, or an ally within 5 ft of the target who isn't incapacitated while you don't have disadvantage" }
     },
     {
         name: "Cunning Action",
@@ -376,7 +376,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:savage-attacker",
-        reminder: { trigger: "hit", text: "Once per turn, reroll melee weapon damage dice and use either total." }
+        attackOption: { label: "Savage Attacker", requires: "melee", rerollDamage: true, oncePerTurn: true }
     },
     {
         name: "Polearm Master",
@@ -416,8 +416,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:great-weapon-master",
-        toggle: { label: "Great Weapon Master", modifiers: [{ stat: "attack", amount: -5 }, { stat: "damage", amount: 10 }], note: "Enable before a proficient heavy melee weapon attack for -5 to hit and +10 damage." },
-        reminder: { trigger: "hit", text: "A melee weapon critical hit or kill allows one bonus-action melee attack." }
+        attackOption: { label: "Great Weapon Master", requires: "heavy", modifiers: [{ stat: "attack", amount: -5 }, { stat: "damage", amount: 10 }], reminder: "A melee weapon critical hit or kill allows one bonus-action melee attack." }
     },
     {
         name: "Dual Wielder",
@@ -507,7 +506,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Infectious Fury", perStack: "proficiency", recharge: "long", unit: "uses" },
+        attackOption: { label: "Infectious Fury", requires: "melee", cost: { resource: "Infectious Fury", amount: 1 }, oncePerTurn: true, reminder: "At level 10, on a natural weapon hit while raging: Mental save vs 8 + Physical + proficiency. On failure choose 2d12 psychic damage or force the target to react with a melee attack against another visible creature." }
     },
     {
         name: "Frenzy",
@@ -638,7 +639,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        attackOption: { label: "Raging Storm (Sea)", requires: "melee", oncePerTurn: true, reminder: "With the Sea Storm Aura active while raging, spend your reaction on a hit against a creature in your aura: Physical save vs 8 + proficiency + Fortitude or knocked prone." }
     },
     {
         name: "Totem Spirit",
@@ -668,7 +670,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 3,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        attackOption: { label: "Totemic Attunement (Wolf)", requires: "melee", oncePerTurn: true, reminder: "If you chose the Wolf totem and are raging, spend a bonus action on a melee hit to knock a Large or smaller creature prone." }
     },
     {
         name: "Wild Surge",
@@ -940,7 +943,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Arcane Jolt", perStack: "mental", recharge: "long", unit: "uses" },
-        reminder: { trigger: "hit", text: "At level 9, once per turn on your magic weapon hit or a Steel Defender hit, spend a use: deal 2d6 extra force to the target, or heal a visible creature or object within 30 feet of it for 2d6 HP." }
+        attackOption: { label: "Arcane Jolt", requires: "weapon", cost: { resource: "Arcane Jolt", amount: 1 }, oncePerTurn: true, reminder: "On a magic weapon hit at level 9: choose 2d6 extra force damage or heal a visible creature or object within 30 feet of the target for 2d6 HP (4d6 with Improved Defender at level 15)." }
     },
     {
         name: "Improved Defender",
@@ -960,7 +963,8 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Bardic Inspiration", perStack: "mental", recharge: "long", unit: "uses" }
     },
     {
         name: "Improved Bardic Inspiration",
@@ -1013,7 +1017,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         modifiers: [{ stat: "speed", amount: 10, condition: "after taking the Attack action, until the end of the turn" }],
-        reminder: { trigger: "hit", text: "On a weapon hit during the Attack action, spend Bardic Inspiration for one flourish per turn. Defensive: add the die to damage and your AC until your next turn starts. Slashing: add the die to damage against the target and one visible creature within 5 feet of it. Mobile: add the die to damage, push up to 5 + the die roll feet, then optionally react to move up to your speed within 5 feet of the target." }
+        attackOption: { label: "Blade Flourish", requires: "weapon", cost: { resource: "Bardic Inspiration", amount: 1 }, oncePerTurn: true, reminder: "On a weapon hit: roll your Bardic Inspiration die for extra damage. Choose Defensive (also add to AC until your next turn), Slashing (also damage one visible creature within 5 feet), or Mobile (push up to 5 + roll feet, optionally react to follow). With Master's Flourish at level 14, use a free d6 instead." }
     },
     {
         name: "Master's Flourish",
@@ -1267,7 +1271,14 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        rider: { dice: 2, die: 8, damageType: "radiant", requires: "melee", condition: "spend spell points as for a 1st-level spell (2); add 1d8 per spell level above 1st (3/5/6/7 points for 2nd-5th, maximum 5d8), plus 1d8 against undead or fiends" }
+        attackOption: {
+            label: "Divine Smite", requires: "melee", dice: { dice: 2, die: 8, damageType: "radiant" },
+            cost: { spellPoints: "byLevel", levels: [
+                { level: 1, points: 2, dice: 2 }, { level: 2, points: 3, dice: 3 },
+                { level: 3, points: 5, dice: 4 }, { level: 4, points: 6, dice: 5 }, { level: 5, points: 7, dice: 5 },
+            ] },
+            oncePerTurn: false, reminder: "Add 1d8 radiant against undead or fiends.",
+        }
     },
     {
         name: "Aura of Protection",
@@ -1387,7 +1398,9 @@ const features: Feature[] = [
         conflicts: [null],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        pool: { resource: "Superiority Dice", perStack: 1, recharge: "short", unit: "dice" },
+        attackOption: { label: "Martial Adept maneuver", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "Apply your maneuver's effect." }
     },
     {
         name: "Improved Superiority Dice",
@@ -1448,7 +1461,7 @@ const features: Feature[] = [
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:ember-of-the-fire-giant",
         pool: { resource: "Ember of the Fire Giant uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        reminder: { trigger: "attack", text: "Once per turn, spend a use to replace one attack with a 15-foot fire burst for 1d8 + proficiency and blindness on a failed Physical save, half on success." }
+        attackOption: { label: "Ember of the Fire Giant", replacesAttack: true, oncePerTurn: true, cost: { resource: "Ember of the Fire Giant uses", amount: 1 }, dice: { dice: 1, die: 8, damageType: "fire" }, modifiers: [{ stat: "damage", amount: "proficiency" }], reminder: "Replace one attack with a 15-foot-radius burst. Chosen creatures make a Physical save vs 8 + proficiency + the modifier of the ability this feat raised: fire damage and blindness until your next turn on failure; half damage and no blindness on success." }
     },
     {
         name: "Arcane Ward",
@@ -1675,7 +1688,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Violent Attraction", perStack: "mental", recharge: "long", unit: "uses" },
-        reminder: { trigger: "hit", text: "At total level 10, react and spend a use within 60 feet: when a visible creature hits with a weapon, add 1d10 of its damage type to the target; or when a creature takes fall damage, add 2d10 to that damage." }
+        attackOption: { label: "Violent Attraction", requires: "weapon", cost: { resource: "Violent Attraction", amount: 1 }, oncePerTurn: true, dice: { dice: 1, die: 10 }, reminder: "At level 10, spend your reaction on a visible weapon hit within 60 feet. Alternatively use the resource manually to add 2d10 to falling damage." }
     },
     {
         name: "Event Horizon",
@@ -1783,7 +1796,19 @@ const features: Feature[] = [
         conflicts: [],
         tier: 1,
         stackable: false,
-        maxStacks: 1
+        maxStacks: 1,
+        castOption: [
+            { label: "Careful Spell", effect: "careful", cost: 1, reminder: "Up to your Mental modifier creatures automatically succeed on the spell's save." },
+            { label: "Distant Spell", effect: "distant", cost: 1, reminder: "Double the spell's range, or increase touch range to 30 feet." },
+            { label: "Empowered Spell", effect: "empower", cost: 1, combinesWithOthers: true, reminder: "Reroll up to your Mental modifier lowest damage dice; use the new rolls." },
+            { label: "Extended Spell", effect: "extend", cost: 1, reminder: "Double a duration of at least 1 minute, to a maximum of 24 hours." },
+            { label: "Heightened Spell", effect: "heighten", cost: 3, reminder: "One target has disadvantage on its first save against the spell." },
+            { label: "Quickened Spell", effect: "quicken", cost: 2, reminder: "Cast a 1-action spell as a bonus action." },
+            { label: "Seeking Spell", effect: "seeking", cost: 2, combinesWithOthers: true, reminder: "Reroll a missed spell attack and use the new roll." },
+            { label: "Subtle Spell", effect: "subtle", cost: 1, reminder: "Cast without verbal or somatic components." },
+            { label: "Transmuted Spell", effect: "transmute", cost: 1, reminder: "Swap acid, cold, fire, lightning, poison or thunder damage for another type from that list." },
+            { label: "Twinned Spell", effect: "twin", cost: "spellLevel", reminder: "A spell that targets only one creature and has no range of self targets a second creature." },
+        ]
     },
     {
         name: "Sorcerous Restoration",

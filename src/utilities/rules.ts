@@ -1,4 +1,4 @@
-import { Character, EquipSlot, Equipped, Feature, FeaturePool, ItemEffect, Modifier, ModifierStat, Reward, Spell } from '../types'
+import { AttackOption, CastOption, Character, EquipSlot, Equipped, Feature, FeaturePool, ItemEffect, Modifier, ModifierStat, Reward, Spell } from '../types'
 import { getProficiencyBonus } from './proficiency'
 import allFeatures from './features'
 import effectsData from './itemEffects.json'
@@ -44,9 +44,7 @@ export function featurePools(character: Character): {
         seen.add(owned.name)
         const pool = allFeatures.find((f) => f.name === owned.name)?.pool
         if (!pool) continue
-        const perStack = owned.name === 'Action Surge' ? (character.level >= 17 ? 2 : 1)
-            : owned.name === 'Indomitable' ? (character.level >= 17 ? 3 : character.level >= 13 ? 2 : 1)
-            : typeof pool.perStack === 'number' ? pool.perStack
+        const perStack = typeof pool.perStack === 'number' ? pool.perStack
             : pool.perStack === 'proficiency' ? proficiencyBonus(character.level)
             : Math.max(1, abilityModifier(character.stats[pool.perStack]))
         const max = featureStacks(character, owned.name) * perStack * (pool.perLevel ? character.level : 1)
@@ -74,7 +72,6 @@ function resolve(mods: Modifier[] | undefined, source: string, tier: number, sta
     })
 }
 
-// The one modifier condition the app can check itself; others stay situational.
 const SHIELD_CONDITION = 'while wielding a shield'
 // Applied by rollSpell for spells above cantrip level.
 const PAID_SPELL_CONDITION = 'with spells that cost spell points'
@@ -105,8 +102,7 @@ export function collectModifiers(character: Character, equipped: Reward[] = [], 
             : m)
         result.push(...resolve(modifiers, owned.name, 0, stacks, character))
         if (character.activeToggles?.includes(owned.name)) {
-            if (owned.name === 'Rage' && (ranged || (main && main.type !== 'Weapon'))) continue
-            if (owned.name === 'Great Weapon Master' && (main?.type !== 'Weapon' || ranged || !hasProperty(main, 'Heavy'))) continue
+            if (owned.name === 'Rage' && (ranged || main?.type !== 'Weapon')) continue
             result.push(...resolve(def?.toggle?.modifiers, owned.name, 0, stacks, character))
         }
     }
@@ -314,7 +310,9 @@ export function derivedStats(character: Character, equipped: Equipped = characte
     const armor = findItem(character, equipped.armor)
     const offHand = findItem(character, equipped.offHand)
     const shield = offHand?.type === 'Shield' ? offHand : undefined
-    const met = (condition: string | undefined) => !!shield && condition === SHIELD_CONDITION
+    const met = (condition: string | undefined) => (!!shield && condition === SHIELD_CONDITION)
+        || (!armor && condition === 'while not wearing armor')
+        || (!armor && !shield && condition === 'not wearing armor or wielding a shield')
     const mods = collectModifiers(character, items, equipped.mainHand)
         .map((m) => met(m.condition) ? { ...m, condition: undefined } : m)
     const main = findItem(character, equipped.mainHand)
@@ -383,6 +381,8 @@ export interface DiceRoll {
     bonus: number;
     total: number;
     condition?: string;
+    rerolled?: { rolls: number[]; total: number };
+    originalRolls?: number[];
 }
 
 export type Random = () => number
@@ -413,6 +413,8 @@ export function rollDice(text: string, label: string, bonus = 0, crit = false, r
 
 export interface D20Roll {
     natural: number;
+    naturals: number[];
+    advantage: boolean;
     bonus: number;
     total: number;
     crit: boolean;
@@ -449,9 +451,10 @@ export function rollFeatureTable(feature: Feature, character: Character, random:
     return result
 }
 
-function rollD20(bonus: number, critRange: number, random: Random): D20Roll {
-    const natural = rollDie(20, random)
-    return { natural, bonus, total: natural + bonus, crit: natural >= 20 - critRange, fumble: natural === 1 }
+export function rollD20(bonus: number, critRange: number, random: Random = Math.random, advantage = false): D20Roll {
+    const naturals = Array.from({ length: advantage ? 2 : 1 }, () => rollDie(20, random))
+    const natural = Math.max(...naturals)
+    return { natural, naturals, advantage, bonus, total: natural + bonus, crit: natural >= 20 - critRange, fumble: natural === 1 }
 }
 
 function effectText(effect: ItemEffect, tier: number): string {
@@ -477,7 +480,81 @@ export function attackCount(character: Character): number {
     return 1 + modifierTotal(collectModifiers(character), 'attacks')
 }
 
-export function rollAttacks(character: Character, random: Random = Math.random): ActionResult[] {
+export interface AttackOptionSelection {
+    feature: string;
+    level?: number;
+}
+
+export interface AttackRollOptions {
+    advantage?: boolean;
+    options?: AttackOptionSelection[];
+}
+
+export function attackOptions(character: Character): { feature: string; option: AttackOption }[] {
+    const main = findItem(character, character.equipped?.mainHand)
+    const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
+    return allFeatures.filter((feature) => {
+        const option = feature.attackOption
+        if (!option || !featureStacks(character, feature.name)) return false
+        if (!option.requires) return true
+        if (main?.type !== 'Weapon') return false
+        if (option.requires === 'ranged') return ranged
+        if (option.requires === 'melee') return !ranged
+        if (option.requires === 'heavy') return !ranged && hasProperty(main, 'Heavy')
+        if (option.requires === 'finesseOrRanged') return ranged || hasProperty(main, 'Finesse')
+        return true
+    }).map((feature) => ({ feature: feature.name, option: feature.attackOption! }))
+}
+
+function selectedAttackOptions(character: Character, selections: AttackOptionSelection[]) {
+    return attackOptions(character).flatMap(({ feature, option }) => {
+        const selection = selections.find((chosen) => chosen.feature === feature)
+        if (!selection) return []
+        const cost = option.cost
+        const level = cost && 'spellPoints' in cost
+            ? cost.levels.find((entry) => entry.level === (selection.level ?? cost.levels[0].level))
+            : undefined
+        if (option.cost && 'spellPoints' in option.cost && !level) return []
+        return [{ feature, option, level }]
+    })
+}
+
+export function attackOptionCost(character: Character, selection: AttackOptionSelection): { resource: string; amount: number } | undefined {
+    const selected = selectedAttackOptions(character, [selection])[0]
+    if (!selected?.option.cost) return undefined
+    if (selected.feature === 'Blade Flourish' && character.level >= 14 && featureStacks(character, "Master's Flourish")) return undefined
+    return selected.level ? { resource: 'Spell Points', amount: selected.level.points }
+        : 'resource' in selected.option.cost ? { resource: selected.option.cost.resource, amount: selected.option.cost.amount }
+        : undefined
+}
+
+export function payAttackOptions(character: Character, selections: AttackOptionSelection[]): Character | null {
+    const selected = selectedAttackOptions(character, selections)
+    if (selected.length !== new Set(selections.map((selection) => selection.feature)).size) return null
+    if (selected.length > 1 && selected.some(({ option }) => option.replacesAttack)) return null
+    const poolsUsed = { ...character.poolsUsed }
+    let currentSpellPoints = character.currentSpellPoints ?? 0
+    const pools = featurePools(character)
+    for (const { feature } of selected) {
+        const cost = attackOptionCost(character, selections.find((selection) => selection.feature === feature)!)
+        if (!cost) continue
+        if (cost.resource === 'Spell Points') {
+            if (currentSpellPoints < cost.amount) return null
+            currentSpellPoints -= cost.amount
+        } else {
+            const pool = pools.find((pool) => pool.resource === cost.resource)
+            const used = poolsUsed[cost.resource] ?? pool?.used ?? 0
+            if (!pool || pool.max - used < cost.amount) return null
+            poolsUsed[cost.resource] = used + cost.amount
+        }
+    }
+    return { ...character, poolsUsed, currentSpellPoints }
+}
+
+export function rollAttacks(character: Character, optionsOrRandom: AttackRollOptions | Random = {}, random: Random = Math.random): ActionResult[] {
+    const options = typeof optionsOrRandom === 'function' ? {} : optionsOrRandom
+    if (typeof optionsOrRandom === 'function') random = optionsOrRandom
+    const chosen = selectedAttackOptions(character, options.options ?? [])
     const equipped = character.equipped ?? {}
     const main = findItem(character, equipped.mainHand)
     const stats = derivedStats(character)
@@ -490,14 +567,43 @@ export function rollAttacks(character: Character, random: Random = Math.random):
         if (rider.requires === 'finesseOrRanged') return hasProperty(main, 'Finesse') || ranged
         return rider.requires !== 'melee' || !ranged
     })
-    const results = Array.from({ length: count }, (_, i) => {
-        const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
+    const results = Array.from({ length: count }, (_, i): ActionResult => {
+        const active = chosen.filter(({ option }) => i === 0 || (!option.cost && !option.oncePerTurn))
+        const optionMods = active.flatMap(({ feature, option }) => resolve(option.modifiers, feature, 0, featureStacks(character, feature), character))
+        const replacement = active.find(({ option }) => option.replacesAttack)
+        if (replacement) {
+            const dice = replacement.option.dice!
+            return {
+                title: `${replacement.feature} (replaces attack ${i + 1} of ${count})`,
+                damage: [rollDice(`${dice.dice}d${dice.die} ${dice.damageType}`, replacement.feature, modifierTotal(optionMods, 'damage'), false, random)],
+                reminders: replacement.option.reminder ? [replacement.option.reminder] : [],
+            }
+        }
+        const advantage = !!options.advantage || active.some(({ option }) => option.advantage)
+        const toHit = rollD20(stats.attack + modifierTotal(optionMods, 'attack'), modifierTotal(mods, 'critRange'), random, advantage)
         const crit = toHit.crit
         const damage = toHit.fumble ? [] : [
-            rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage, crit && !!stats.weaponDice, random),
+            rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage + modifierTotal(optionMods, 'damage'), crit && !!stats.weaponDice, random),
             ...stats.extraDamageDice.map((d) => rollDice(d.dice, d.label, 0, crit, random)),
         ]
         if (!toHit.fumble) {
+            if (active.some(({ option }) => option.rerollDamage)) {
+                const first = damage[0]
+                const second = rollDice(stats.weaponDice ?? '1', first.label, stats.damage + modifierTotal(optionMods, 'damage'), crit && !!stats.weaponDice, random)
+                const kept = second.total > first.total ? second : first
+                const other = kept === first ? second : first
+                damage[0] = { ...kept, rerolled: { rolls: other.rolls, total: other.total } }
+            }
+            for (const { feature, option, level } of active) {
+                if (!option.dice) continue
+                const weapon = stats.weaponDice ? parseDice(stats.weaponDice) : null
+                const die = option.dice.die === 'superiority' ? featureDie(character, 'Martial Adept')
+                    : option.dice.die === 'weapon' ? weapon?.sides : option.dice.die
+                if (!die) continue
+                const dice = level?.dice ?? (option.dice.dice === 'stacks' ? featureStacks(character, feature) : option.dice.dice)
+                const damageType = option.dice.damageType ?? weapon?.damageType
+                damage.push(rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature, 0, crit, random))
+            }
             for (const feature of riders) {
                 const rider = feature.rider!
                 if ((rider.oncePerTurn && i !== 0) || (rider.onCrit && !crit)) continue
@@ -509,7 +615,7 @@ export function rollAttacks(character: Character, random: Random = Math.random):
                 const damageType = rider.damageType ?? weapon?.damageType
                 damage.push({
                     ...rollDice(`${dice}d${die}${damageType ? ` ${damageType}` : ''}`, feature.name, 0, crit && !rider.onCrit, random),
-                    condition: rider.condition,
+                    condition: rider.satisfiedByAdvantage && advantage ? undefined : rider.condition,
                 })
             }
         }
@@ -518,10 +624,13 @@ export function rollAttacks(character: Character, random: Random = Math.random):
             title: count > 1 ? `Attack ${i + 1} of ${count}${weapon}` : `Attack${weapon}`,
             toHit,
             damage,
-            reminders: i === 0 ? [...manualEffects(main), ...featureReminders(character, ['attack', 'hit'])] : [],
+            reminders: [
+                ...(i === 0 ? [...manualEffects(main), ...featureReminders(character, ['attack', 'hit'])] : []),
+                ...active.filter(({ option }) => option.reminder).map(({ feature, option }) => `${feature}: ${option.reminder}`),
+            ],
         }
     })
-    if (results.some((result) => result.toHit.crit)) results[0].reminders.push(...featureReminders(character, ['crit']))
+    if (results.some((result) => result.toHit?.crit)) results[0].reminders.push(...featureReminders(character, ['crit']))
     return results
 }
 
@@ -542,7 +651,26 @@ function scaleDice(dice: string, multiplier: number): string {
     return `${parsed.count * multiplier}d${parsed.sides}${parsed.flat ? (parsed.flat > 0 ? `+${parsed.flat}` : parsed.flat) : ''}`
 }
 
-export function rollSpell(character: Character, cast: Spell, random: Random = Math.random): ActionResult {
+export function castOptions(character: Character): CastOption[] {
+    return allFeatures.filter((feature) => featureStacks(character, feature.name)).flatMap((feature) => feature.castOption ?? [])
+}
+
+export function castOptionCost(option: CastOption, spell: Spell): number {
+    return option.cost === 'spellLevel' ? Math.max(1, spell.level) : option.cost
+}
+
+export function selectedCastOptions(character: Character, effects: CastOption['effect'][]): CastOption[] {
+    return castOptions(character).filter((option) => effects.includes(option.effect))
+}
+
+export function validCastOptions(options: CastOption[]): boolean {
+    return options.filter((option) => !option.combinesWithOthers).length <= 1
+}
+
+export function rollSpell(character: Character, cast: Spell, optionsOrRandom: CastOption['effect'][] | Random = [], random: Random = Math.random): ActionResult {
+    const effects = typeof optionsOrRandom === 'function' ? [] : optionsOrRandom
+    if (typeof optionsOrRandom === 'function') random = optionsOrRandom
+    const options = selectedCastOptions(character, effects)
     const spell = spellDefinition(cast)
     const stats = derivedStats(character)
     const result: ActionResult = { title: `Cast ${spell.name}`, damage: [], reminders: [] }
@@ -567,6 +695,21 @@ export function rollSpell(character: Character, cast: Spell, random: Random = Ma
         result.heal = rollDice(spell.heal, 'Healing', addsMental ? abilityModifier(character.stats.mental) : 0, false, random)
     }
     const items = equippedItems(character).filter((i) => i.type === 'Staff' || i.type === 'Wand')
-    result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast'])]
+    if (options.some((option) => option.effect === 'empower')) {
+        const lowest = result.damage.flatMap((damage, damageIndex) => damage.rolls.map((value, index) => ({ value, damageIndex, index })))
+            .sort((a, b) => a.value - b.value).slice(0, Math.max(0, abilityModifier(character.stats.mental)))
+        for (const { damageIndex, index } of lowest) {
+            const damage = result.damage[damageIndex]
+            const parsed = parseDice(damage.expression)
+            if (!parsed) continue
+            damage.originalRolls ??= [...damage.rolls]
+            damage.rolls[index] = rollDie(parsed.sides, random)
+        }
+        for (const damage of result.damage) {
+            damage.total = Math.max(0, damage.rolls.reduce((sum, value) => sum + value, 0) + damage.bonus)
+        }
+    }
+    result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast']),
+        ...options.map((option) => `${option.label}: ${option.reminder}`)]
     return result
 }

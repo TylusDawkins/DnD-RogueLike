@@ -1,12 +1,14 @@
 import './derivedstats.css'
 import { useState } from 'react'
 import type { Character } from '../../types'
-import { derivedStats, attackCount, rollAttacks, type ActionResult, type DerivedStatKey, type StatPart } from '../../utilities/rules'
+import { derivedStats, attackCount, attackOptions, attackOptionCost, payAttackOptions, rollAttacks, type AttackOptionSelection, type ActionResult, type DerivedStatKey, type StatPart } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 
 interface DerivedStatsProps {
     character: Character;
     canCast: boolean;
+    setCharacter: (char: Character) => void;
+    saveCharacter: (toSave?: Character) => void;
 }
 
 const signed = (value: number) => value >= 0 ? `+${value}` : String(value)
@@ -19,9 +21,25 @@ function Breakdown({ parts }: { parts: StatPart[] }) {
     )
 }
 
-function DerivedStats({ character, canCast }: DerivedStatsProps) {
+function DerivedStats({ character, canCast, setCharacter, saveCharacter }: DerivedStatsProps) {
     const stats = derivedStats(character)
     const [attacks, setAttacks] = useState<ActionResult[]>([])
+    const [selections, setSelections] = useState<AttackOptionSelection[]>([])
+    const [levels, setLevels] = useState<Record<string, number>>({})
+    const [advantage, setAdvantage] = useState(false)
+    const options = attackOptions(character)
+    const chosen = selections.filter((selection) => options.some(({ feature }) => selection.feature === feature))
+
+    const attack = () => {
+        const characterCopy = payAttackOptions(character, chosen)
+        if (!characterCopy) return
+        setAttacks(rollAttacks(character, { advantage, options: chosen }))
+        setCharacter(characterCopy)
+        saveCharacter(characterCopy)
+        setSelections([])
+        setLevels({})
+        setAdvantage(false)
+    }
 
     const row = (key: DerivedStatKey, label: string, value: string, extra?: JSX.Element) => (
         <details className="derived-stat" key={key}>
@@ -37,7 +55,40 @@ function DerivedStats({ character, canCast }: DerivedStatsProps) {
     return (
         <div className="derived-stats">
             <h2>Combat</h2>
-            <button type="button" className="attack-button" onClick={() => setAttacks(rollAttacks(character))}>
+            <div className="attack-options">
+                <label><input type="checkbox" checked={advantage} onChange={(e) => setAdvantage(e.target.checked)} /> Advantage</label>
+                {options.map(({ feature, option }) => {
+                    const selection = chosen.find((selection) => selection.feature === feature)
+                    const level = selection?.level ?? levels[feature] ?? (option.cost && 'spellPoints' in option.cost ? option.cost.levels[0].level : undefined)
+                    const next = { feature, level }
+                    const cost = attackOptionCost(character, next)
+                    const affordable = !!payAttackOptions(character, [...chosen.filter((selection) => selection.feature !== feature), next])
+                    return (
+                        <div key={feature}>
+                            <label title={option.reminder}>
+                                <input type="checkbox" checked={!!selection} disabled={!selection && !affordable}
+                                    onChange={(e) => setSelections(e.target.checked ? [...chosen, next] : chosen.filter((selection) => selection.feature !== feature))} />
+                                {option.label}{cost ? ` (${cost.amount} ${cost.resource})` : ''}{option.cost || option.oncePerTurn ? ' — first attack only' : ''}
+                            </label>
+                            {option.cost && 'spellPoints' in option.cost ? (
+                                <select aria-label={`${option.label} level`} value={level}
+                                    onChange={(e) => {
+                                        const level = Number(e.target.value)
+                                        setLevels({ ...levels, [feature]: level })
+                                        if (selection) setSelections([...chosen.filter((selection) => selection.feature !== feature), { feature, level }])
+                                    }}>
+                                    {option.cost.levels.map((entry) => (
+                                        <option key={entry.level} value={entry.level} disabled={!payAttackOptions(character, [...chosen.filter((selection) => selection.feature !== feature), { feature, level: entry.level }])}>
+                                            Level {entry.level} ({entry.points} points, {entry.dice}d{option.dice?.die})
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : null}
+                        </div>
+                    )
+                })}
+            </div>
+            <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={attack}>
                 Attack{attackCount(character) > 1 ? ` (×${attackCount(character)})` : ''}
             </button>
             {attacks.map((result, i) => (

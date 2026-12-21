@@ -140,7 +140,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.type = type!
         if (charClass.canCast && charClass.spellPoints) {
             characterCopy.maxSpellPoints = charClass.spellPoints[character.level]
-            characterCopy.currentSpellPoints = character.currentSpellPoints || charClass.spellPoints[character.level]
+            characterCopy.currentSpellPoints = character.currentSpellPoints ?? charClass.spellPoints[character.level]
         }
         characterCopy.type = character.type || type!
         characterCopy.inventory = characterCopy.inventory || []
@@ -404,7 +404,7 @@ export default function Character({ character, setCharacter, characters, getChar
                         <button className="addStatButton" onClick={removeStatPoint}> Remove Stat </button>
                     </div>
                 </div>
-                <DerivedStats character={character} canCast={charClass.canCast} />
+                <DerivedStats character={character} canCast={charClass.canCast} setCharacter={setCharacter} saveCharacter={saveCharacter} />
                 <Resources character={character} setCharacter={setCharacter} saveCharacter={saveCharacter} />
                 <button className="levelButton" onClick={levelUp}>Level up!</button>
                 <div className="features">

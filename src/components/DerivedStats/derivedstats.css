@@ -19,6 +19,26 @@
     cursor: pointer;
 }
 
+.attack-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    margin-bottom: 0.75em;
+    text-align: left;
+}
+
+.attack-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 44px;
+}
+
+.attack-options select {
+    max-width: 100%;
+    min-height: 44px;
+}
+
 .derived-stat summary {
     display: flex;
     justify-content: space-between;

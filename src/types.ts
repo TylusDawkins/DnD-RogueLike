@@ -52,6 +52,27 @@ export interface FeatureTable {
   rows: { roll: number; name: string; effect: string; dice?: string }[];
 }
 
+export interface AttackOption {
+  label: string;
+  requires?: 'melee' | 'ranged' | 'heavy' | 'finesseOrRanged' | 'weapon';
+  modifiers?: Modifier[];
+  advantage?: boolean;
+  dice?: { dice: number | 'stacks'; die: number | 'weapon' | 'superiority'; damageType?: string };
+  cost?: { resource: string; amount: number } | { spellPoints: 'byLevel'; levels: { level: number; points: number; dice: number }[] };
+  oncePerTurn?: boolean;
+  reminder?: string;
+  rerollDamage?: boolean;
+  replacesAttack?: boolean;
+}
+
+export interface CastOption {
+  label: string;
+  effect: 'quicken' | 'twin' | 'extend' | 'distant' | 'subtle' | 'careful' | 'heighten' | 'transmute' | 'empower' | 'seeking';
+  cost: number | 'spellLevel';
+  reminder: string;
+  combinesWithOthers?: boolean;
+}
+
 export interface Feature {
   name: string;
   classes: string[];
@@ -71,6 +92,8 @@ export interface Feature {
     condition: 'unarmored';
   };
   toggle?: { label: string; modifiers: Modifier[]; note?: string };
+  attackOption?: AttackOption;
+  castOption?: CastOption[];
   reminder?: {
     trigger: 'attack' | 'hit' | 'crit' | 'cast' | 'hurt' | 'save' | 'turn' | 'rest' | 'check' | 'initiative';
     text: string;
@@ -83,6 +106,7 @@ export interface Feature {
     requires: 'weapon' | 'finesseOrRanged' | 'melee';
     oncePerTurn?: boolean;
     onCrit?: boolean;
+    satisfiedByAdvantage?: boolean;
   };
   cb?:(char: Character, setChar: (c: Character) => void) => void;
 }
@@ -153,7 +177,7 @@ export type ModifierStat =
   | 'maxHp';
 
 // 'tier' scales with the item's tier, 'stacks' with how many times a feature was taken.
-// A modifier with a condition is situational and never added to totals.
+// Conditions the rules cannot verify stay situational and are excluded from totals.
 export interface Modifier {
   stat: ModifierStat;
   amount: number | 'tier' | 'stacks' | 'mental' | 'physical' | 'fortitude' | 'proficiency';
