@@ -45,6 +45,7 @@ export function featurePools(character: Character): {
         seen.add(owned.name)
         const definition = allFeatures.find((f) => f.name === owned.name)?.pool
         for (const pool of definition ? Array.isArray(definition) ? definition : [definition] : []) {
+            if (pool.requiresFeature && !featureStacks(character, pool.requiresFeature)) continue
             const perStack = typeof pool.perStack === 'number' ? pool.perStack
                 : pool.perStack === 'proficiency' ? proficiencyBonus(character.level)
                 : Math.max(1, abilityModifier(character.stats[pool.perStack]))
@@ -94,7 +95,7 @@ const WEAPON_STATS: ModifierStat[] = ['attack', 'damage', 'damageDice', 'critRan
 export function collectModifiers(character: Character, equipped: Reward[] = [], mainHandId?: string): ResolvedModifier[] {
     const result: ResolvedModifier[] = []
     const seen = new Set<string>()
-    const main = findItem(character, mainHandId ?? character.equipped?.mainHand)
+    const main = mainHandWeapon(character, { ...character.equipped, mainHand: mainHandId ?? character.equipped?.mainHand })
     const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
     for (const owned of character.features) {
         if (seen.has(owned.name)) continue
@@ -106,7 +107,7 @@ export function collectModifiers(character: Character, equipped: Reward[] = [], 
             : m)
         result.push(...resolve(modifiers, owned.name, 0, stacks, character))
         if (character.activeToggles?.includes(owned.name)) {
-            if (owned.name === 'Rage' && (ranged || main?.type !== 'Weapon')) continue
+            if (owned.name === 'Rage' && (ranged || main?.type !== 'Weapon' || main.attackAbility === 'mental')) continue
             result.push(...resolve(def?.toggle?.modifiers, owned.name, 0, stacks, character))
         }
     }
@@ -129,6 +130,7 @@ export function collectModifiers(character: Character, equipped: Reward[] = [], 
         if (m.requires === 'ranged') return ranged
         if (m.requires === 'dueling') return !ranged && !isTwoHanded(main)
             && (!hasProperty(main, 'Versatile') || !!offHand) && offHand?.type !== 'Weapon'
+        if (m.requires === 'weapon') return true
         return !ranged
     })
 }
@@ -138,11 +140,11 @@ export function modifierTotal(mods: ResolvedModifier[], stat: ModifierStat): num
 }
 
 export function attackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
-    return proficiencyBonus(character.level) + abilityModifier(character.stats.physical) + modifierTotal(mods, 'attack')
+    return proficiencyBonus(character.level) + abilityModifier(character.stats[mainHandWeapon(character)?.attackAbility ?? 'physical']) + modifierTotal(mods, 'attack')
 }
 
 export function damageModifier(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
-    return abilityModifier(character.stats.physical) + modifierTotal(mods, 'damage')
+    return abilityModifier(character.stats[mainHandWeapon(character)?.attackAbility ?? 'physical']) + modifierTotal(mods, 'damage')
 }
 
 export function spellAttackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
@@ -230,6 +232,16 @@ export function isImplement(item: Reward): boolean {
 
 export function findItem(character: Character, id: string | undefined): Reward | undefined {
     return id ? character.inventory.find((i) => i.id === id) : undefined
+}
+
+function mainHandWeapon(character: Character, equipped: Equipped = character.equipped ?? {}): Reward | undefined {
+    const main = findItem(character, equipped.mainHand)
+    if (main) return main
+    const guardian = featureStacks(character, 'Guardian Model')
+    if (!guardian && !featureStacks(character, 'Infiltrator Model')) return undefined
+    return { id: guardian ? 'guardian-model' : 'infiltrator-model', name: guardian ? 'Thunder Gauntlets' : 'Lightning Launcher',
+        type: 'Weapon', damage: guardian ? '1d8 thunder' : '1d6 lightning', properties: guardian ? 'Simple, Melee' : 'Simple, Ranged (90/300)',
+        attackAbility: 'mental', effects: [], tier: 0, classes: [] }
 }
 
 export function equippedItems(character: Character, equipped: Equipped = character.equipped ?? {}): Reward[] {
@@ -329,14 +341,19 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         || (!armor && !shield && condition === 'not wearing armor or wielding a shield')
     const mods = collectModifiers({ ...character, equipped }, items, equipped.mainHand)
         .map((m) => met(m.condition) ? { ...m, condition: undefined } : m)
-    const main = findItem(character, equipped.mainHand)
+    const context = { ...character, equipped }
+    const main = mainHandWeapon(context)
     const prof = proficiencyBonus(character.level)
     const physical = abilityModifier(character.stats.physical)
     const mental = abilityModifier(character.stats.mental)
+    const attackAbility = main?.attackAbility === 'mental' ? mental : physical
+    const attackAbilityLabel = main?.attackAbility === 'mental' ? `Mental modifier (${main.name})` : 'Physical modifier'
     const fromMods = (stat: ModifierStat): StatPart[] =>
         mods.filter((m) => m.stat === stat && !m.condition && !m.spell).map((m) => ({ label: m.source, value: m.value }))
     const parts = (...list: (StatPart | false | undefined)[]): StatPart[] =>
         list.filter((p): p is StatPart => !!p && p.value !== 0)
+    const attackAbilityParts = main?.attackAbility === 'mental' ? [{ label: attackAbilityLabel, value: attackAbility }]
+        : parts({ label: attackAbilityLabel, value: attackAbility })
 
     const breakdown: Record<DerivedStatKey, StatPart[]> = {
         ac: [{ label: 'Base', value: 10 }, ...parts(
@@ -344,8 +361,8 @@ export function derivedStats(character: Character, equipped: Equipped = characte
             armor && { label: armor.name, value: itemAC(armor) },
             shield && { label: shield.name, value: itemAC(shield) },
         ), ...fromMods('ac')],
-        attack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Physical modifier', value: physical }), ...fromMods('attack')],
-        damage: [...parts({ label: 'Physical modifier', value: physical }), ...fromMods('damage')],
+        attack: [...parts({ label: 'Proficiency', value: prof }), ...attackAbilityParts, ...fromMods('attack')],
+        damage: [...attackAbilityParts, ...fromMods('damage')],
         spellAttack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellAttack')],
         spellSaveDC: [{ label: 'Base', value: 8 }, ...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellSaveDC')],
         spellDamage: fromMods('spellDamage'),
@@ -370,8 +387,8 @@ export function derivedStats(character: Character, equipped: Equipped = characte
 
     return {
         ac: armorClass(character, armor, shield, mods),
-        attack: attackBonus(character, mods),
-        damage: damageModifier(character, mods),
+        attack: attackBonus(context, mods),
+        damage: damageModifier(context, mods),
         weaponDice: addDice(weaponDice(main, !offHand) ?? (!main && featureStacks(character, 'Martial Arts')
             ? `1d${featureDie(character, 'Martial Arts')} Bludgeoning` : undefined), modifierTotal(mods, 'weaponDice')),
         extraDamageDice: mods.filter((m) => m.stat === 'damageDice' && !m.condition && m.die)
@@ -490,10 +507,15 @@ function manualEffects(item: Reward | undefined): string[] {
 }
 
 export function featureReminders(character: Character, triggers: NonNullable<Feature['reminder']>['trigger'][]): string[] {
-    return allFeatures.filter((feature) => feature.reminder && triggers.includes(feature.reminder.trigger)
-        && featureStacks(character, feature.name)).map((feature) => {
-        const text = feature.reminder!.text.replaceAll('{level}', String(featureStacks(character, feature.name)))
-        return `${feature.name}: ${feature.name === 'Portent' && featureStacks(character, 'Greater Portent') ? text.replace('two d20s', 'three d20s') : text}`
+    const main = mainHandWeapon(character)
+    return allFeatures.filter((feature) => featureStacks(character, feature.name)).flatMap((feature) => {
+        const reminders = [...feature.reminder ? [feature.reminder] : [], ...feature.reminders ?? []]
+        return reminders.filter((reminder) => triggers.includes(reminder.trigger)
+            && (!reminder.requiresFeature || featureStacks(character, reminder.requiresFeature))
+            && (!reminder.weapon || reminder.weapon === main?.name)).map((reminder) => {
+            const text = reminder.text.replaceAll('{level}', String(featureStacks(character, feature.name)))
+            return `${feature.name}: ${feature.name === 'Portent' && featureStacks(character, 'Greater Portent') ? text.replace('two d20s', 'three d20s') : text}`
+        })
     })
 }
 
@@ -513,11 +535,13 @@ export interface AttackRollOptions {
 }
 
 export function attackOptions(character: Character): { feature: string; option: AttackOption }[] {
-    const main = findItem(character, character.equipped?.mainHand)
+    const main = mainHandWeapon(character)
     const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
     return allFeatures.filter((feature) => {
         const option = feature.attackOption
         if (!option || !featureStacks(character, feature.name)) return false
+        if (option.weapon && option.weapon !== main?.name) return false
+        if (feature.name === 'Reckless Attack' && main?.attackAbility === 'mental') return false
         if (!option.requires) return true
         if (main?.type !== 'Weapon') return false
         if (option.requires === 'ranged') return ranged
@@ -578,7 +602,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     if (typeof optionsOrRandom === 'function') random = optionsOrRandom
     const chosen = selectedAttackOptions(character, options.options ?? []).filter(({ option }) => option.timing === 'before')
     const equipped = character.equipped ?? {}
-    const main = findItem(character, equipped.mainHand)
+    const main = mainHandWeapon(character)
     const stats = derivedStats(character)
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
     const count = options.single ? 1 : attackCount(character)

@@ -704,7 +704,7 @@ test('approved rules: every attack option has an explicit timing classification'
         'Raging Storm': 'onHit', 'Totemic Attunement': 'onHit', 'Arcane Jolt': 'onHit', 'Blade Flourish': 'onHit',
         'Divine Smite': 'onHit', 'Eldritch Smite': 'onHit', 'Martial Adept': 'onHit',
         'Fire Strike': 'onHit', 'Frost Strike': 'onHit', 'Hill Strike': 'onHit', 'Stone Strike': 'onHit',
-        'Storm Strike': 'onHit', 'Cloud Strike': 'onHit', 'Ember of the Fire Giant': 'before', 'Violent Attraction': 'onHit',
+        'Storm Strike': 'onHit', 'Cloud Strike': 'onHit', 'Ember of the Fire Giant': 'before', 'Violent Attraction': 'onHit', 'Infiltrator Model': 'onHit',
     })
 })
 
@@ -967,4 +967,189 @@ test('approved rules: Pact of the Chain offers repeated free ritual casts and no
     act(() => renderer.root.findAllByType('button').find((button) => textContent(button).startsWith('Cast (')).props.onClick())
     expect(saved[2].currentSpellPoints).toBe(28)
     act(() => renderer.unmount())
+})
+
+test('armor and infusion catalog: roots keep saved names and all supplied choices are unique dependents', () => {
+    const root = features.find((feature) => feature.name === 'Infusion')
+    expect(root.description).toBe('Learn to infuse items; each infusion is its own feature you can take afterwards.')
+    const tiers = {
+        'Arcane Propulsion Armor': 3, 'Armor of Magical Strength': 1, 'Boots of the Winding Path': 2,
+        'Enhanced Arcane Focus': 1, 'Enhanced Defense': 1, 'Enhanced Weapon': 1, 'Helm of Awareness': 2,
+        'Homunculus Servant': 1, 'Mind Sharpener': 1, 'Radiant Weapon': 2, 'Repeating Shot': 1,
+        'Replicate Magic Item': 1, 'Repulsion Shield': 2, 'Resistant Armor': 2, 'Returning Weapon': 1,
+        'Spell-Refueling Ring': 2,
+    }
+    expect(features.filter((feature) => feature.dependency === root.name)).toHaveLength(16)
+    for (const [name, tier] of Object.entries(tiers)) {
+        const matches = features.filter((feature) => feature.name === name)
+        expect(matches).toHaveLength(1)
+        expect(matches[0]).toMatchObject({ dependency: root.name, classes: root.classes, tier })
+        expect(matches[0].description).not.toMatch(/Prerequisite:|\+2 at|Physical or Dexterity/)
+    }
+    const armor = features.find((feature) => feature.name === 'Arcane Armor/Armor Model')
+    expect(armor.description).toContain('Choose a model; each is its own feature you can take afterwards.')
+    expect(armor.description).not.toMatch(/Thunder Gauntlets|Lightning Launcher/)
+    for (const [name, other] of [['Guardian Model', 'Infiltrator Model'], ['Infiltrator Model', 'Guardian Model']]) {
+        expect(features.filter((feature) => feature.name === name)).toHaveLength(1)
+        expect(features.find((feature) => feature.name === name)).toMatchObject({
+            classes: armor.classes, dependency: armor.name, conflicts: [other], tier: 1, stackable: false, maxStacks: 1,
+        })
+    }
+    expect(features.find((feature) => feature.name === 'Perfected Armor')).toMatchObject({ dependency: armor.name, tier: 3 })
+    expect(features.find((feature) => feature.name === 'Armor Modifications').dependency).toBe(armor.name)
+})
+
+test('armor and infusion mechanics: Guardian uses Mental gauntlets and a proficiency Defensive Field pool', () => {
+    const guardian = character(['Guardian Model', 'Martial Arts', 'Improved Martial Arts'])
+    guardian.equipped = {}
+    guardian.stats.physical = 8
+    guardian.stats.mental = 18
+    guardian.poolsUsed = { 'Defensive Field': 1 }
+    expect(rules.derivedStats(guardian)).toMatchObject({ attack: 7, damage: 4, weaponDice: '1d8 thunder' })
+    expect(rules.attackBonus(guardian)).toBe(7)
+    expect(rules.damageModifier(guardian)).toBe(4)
+    expect(rules.derivedStats(guardian).breakdown.damage).toContainEqual({ label: 'Mental modifier (Thunder Gauntlets)', value: 4 })
+    const result = rules.rollAttacks(guardian, () => 0.5)[0]
+    expect(result.damage[0]).toMatchObject({ label: 'Thunder Gauntlets', expression: '1d8+4 thunder', total: 9 })
+    expect(result.attackWeapon).toMatchObject({ name: 'Thunder Gauntlets', type: 'Weapon', attackAbility: 'mental' })
+    expect(result.reminders.join(' ')).toContain('disadvantage on attacks against targets other than you until the start of your next turn')
+    expect(rules.featureReminders(guardian, ['turn']).join(' ')).toContain('bonus action: gain temporary HP equal to your total level')
+    expect(rules.featurePools(guardian)).toEqual([expect.objectContaining({ resource: 'Defensive Field', max: 3, used: 1, remaining: 2, recharge: 'long' })])
+    guardian.stats.mental = 10
+    expect(rules.derivedStats(guardian).breakdown.damage).toContainEqual({ label: 'Mental modifier (Thunder Gauntlets)', value: 0 })
+})
+
+test('armor and infusion mechanics: Infiltrator launcher is ranged with Mental attacks speed and Stealth benefits', () => {
+    const infiltrator = character(['Infiltrator Model', 'Archery', 'Martial Arts', 'Improved Martial Arts'])
+    infiltrator.equipped = {}
+    infiltrator.stats.physical = 8
+    infiltrator.stats.mental = 18
+    expect(rules.derivedStats(infiltrator)).toMatchObject({ attack: 9, damage: 4, weaponDice: '1d6 lightning', speed: 35 })
+    expect(rules.derivedStats(infiltrator).breakdown.damage).toContainEqual({ label: 'Mental modifier (Lightning Launcher)', value: 4 })
+    const result = rules.rollAttacks(infiltrator, () => 0.5)[0]
+    expect(result.damage[0]).toMatchObject({ label: 'Lightning Launcher', expression: '1d6+4 lightning', total: 8 })
+    expect(result.attackWeapon.properties).toContain('Ranged (90/300)')
+    expect(rules.featureReminders(infiltrator, ['check']).join(' ')).toContain('advantage on Stealth checks')
+    expect(rules.attackOptions(infiltrator)).toContainEqual(expect.objectContaining({ feature: 'Infiltrator Model',
+        option: expect.objectContaining({ timing: 'onHit', oncePerTurn: true }) }))
+})
+
+test('armor and infusion mechanics: launcher extra lightning is free once per turn and doubles on critical hits', () => {
+    const infiltrator = character(['Infiltrator Model', 'Extra Attack'])
+    infiltrator.equipped = {}
+    const results = rules.rollAttacks(infiltrator, () => 0.99)
+    const applied = rules.applyOnHitOption(infiltrator, results, 1, { feature: 'Infiltrator Model' }, () => 0.5)
+    expect(applied.results[1].damage[1]).toMatchObject({ expression: '2d6 lightning', total: 8 })
+    expect(applied.results[0].damage).toHaveLength(1)
+    expect(applied.character.currentSpellPoints).toBe(infiltrator.currentSpellPoints)
+    expect(applied.character.poolsUsed).toEqual({})
+    expect(rules.onHitOptions(applied.character, applied.results, 0)).toEqual([])
+    expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Infiltrator Model' })).toBeNull()
+    const nextTurn = rules.rollAttacks(applied.character, () => 0.5)
+    expect(rules.onHitOptions(applied.character, nextTurn, 0)).toHaveLength(1)
+    expect(rules.applyOnHitOption(applied.character, nextTurn, 0, { feature: 'Infiltrator Model' }, () => 0.5).results[0].damage[1].expression).toBe('1d6 lightning')
+    infiltrator.equipped.mainHand = 'weapon'
+    expect(rules.attackOptions(infiltrator)).toEqual([])
+    expect(rules.onHitOptions(infiltrator, results, 0)).toHaveLength(1)
+    infiltrator.inventory[0].properties = 'Ammunition'
+    expect(rules.attackOptions(infiltrator)).toEqual([])
+})
+
+test('armor and infusion mechanics: equipped items override models while alternate equipment contexts resolve correctly', () => {
+    for (const name of ['Guardian Model', 'Infiltrator Model']) {
+        const armored = character([name])
+        armored.stats.physical = 8
+        armored.stats.mental = 18
+        expect(rules.derivedStats(armored)).toMatchObject({ attack: 2, damage: -1, weaponDice: '1d8 Slashing' })
+        expect(rules.rollAttacks(armored, () => 0.5)[0].damage[0].label).toBe('Test weapon')
+        expect(rules.featureReminders(armored, ['hit'])).toEqual([])
+        const empty = rules.derivedStats(armored, {})
+        expect(empty.attack).toBe(7)
+        expect(empty.damage).toBe(4)
+        armored.inventory[0].type = 'Wand'
+        armored.inventory[0].damage = undefined
+        expect(rules.derivedStats(armored)).toMatchObject({ attack: 2, damage: -1, weaponDice: undefined })
+    }
+    const rootOnly = character(['Arcane Armor/Armor Model'])
+    rootOnly.equipped = {}
+    expect(rules.derivedStats(rootOnly).weaponDice).toBeUndefined()
+    expect(rules.featurePools(rootOnly)).toEqual([])
+    const guardian = character(['Guardian Model', 'Rage', 'Reckless Attack', 'Divine Smite'])
+    guardian.equipped = {}
+    guardian.activeToggles = ['Rage']
+    expect(rules.derivedStats(guardian).damage).toBe(2)
+    expect(rules.attackOptions(guardian).map((entry) => entry.feature)).toEqual(['Divine Smite'])
+})
+
+test('armor and infusion mechanics: Perfected Armor exposes only the owned models benefits', () => {
+    const guardian = character(['Perfected Armor', 'Guardian Model'])
+    guardian.equipped = {}
+    guardian.poolsUsed = { 'Perfected Armor (Guardian pull)': 2 }
+    expect(rules.featurePools(guardian)).toContainEqual(expect.objectContaining({ resource: 'Perfected Armor (Guardian pull)', max: 3, remaining: 1 }))
+    const guardianReminders = rules.featureReminders(guardian, ['turn', 'hit']).join(' ')
+    expect(guardianReminders).toContain('Physical save vs your spell save DC')
+    expect(guardianReminders).not.toContain('glimmer')
+    const infiltrator = character(['Perfected Armor', 'Infiltrator Model'])
+    infiltrator.equipped = {}
+    expect(rules.featurePools(infiltrator)).toEqual([])
+    expect(rules.rollAttacks(infiltrator, () => 0.5)[0].reminders.join(' ')).toContain('glimmer')
+    expect(rules.featureReminders(infiltrator, ['turn', 'hit']).join(' ')).not.toContain('pull')
+    infiltrator.equipped.mainHand = 'weapon'
+    expect(rules.featureReminders(infiltrator, ['hit'])).toEqual([])
+    const rootOnly = character(['Perfected Armor'])
+    expect(rules.featurePools(rootOnly)).toEqual([])
+    expect(rules.featureReminders(rootOnly, ['turn', 'hit'])).toEqual([])
+})
+
+test('armor and infusion mechanics: enhanced bonuses scale per stack and weapon bonuses exclude unarmed attacks', () => {
+    const infused = character(['Enhanced Weapon', 'Enhanced Weapon', 'Enhanced Defense', 'Enhanced Defense', 'Enhanced Arcane Focus', 'Enhanced Arcane Focus'])
+    expect(rules.derivedStats(infused)).toMatchObject({ attack: 7, damage: 4, ac: 14, spellAttack: 7 })
+    for (const name of ['Enhanced Weapon', 'Enhanced Defense', 'Enhanced Arcane Focus']) {
+        expect(features.find((feature) => feature.name === name)).toMatchObject({ stackable: true })
+        expect(features.find((feature) => feature.name === name).description).toContain('{level}')
+    }
+    infused.level = 20
+    expect(rules.derivedStats(infused)).toMatchObject({ attack: 10, damage: 4, ac: 14, spellAttack: 10 })
+    infused.equipped = {}
+    expect(rules.derivedStats(infused)).toMatchObject({ attack: 8, damage: 2, ac: 14, spellAttack: 10 })
+    infused.features.push({ name: 'Guardian Model' })
+    expect(rules.derivedStats(infused)).toMatchObject({ attack: 10, damage: 4, weaponDice: '1d8 thunder' })
+})
+
+test('armor and infusion mechanics: Repeating Shot is ranged only and returning radiant and shield bonuses apply', () => {
+    const repeating = character(['Repeating Shot'])
+    expect(rules.derivedStats(repeating)).toMatchObject({ attack: 5, damage: 2 })
+    repeating.inventory[0].properties = 'Ammunition, Loading'
+    expect(rules.derivedStats(repeating)).toMatchObject({ attack: 6, damage: 3 })
+    expect(rules.featureReminders(repeating, ['attack']).join(' ')).toContain('ignores loading')
+    const infused = character(['Returning Weapon', 'Radiant Weapon', 'Repulsion Shield'])
+    expect(rules.derivedStats(infused)).toMatchObject({ attack: 7, damage: 4, ac: 13 })
+    expect(rules.featureReminders(infused, ['attack', 'hurt']).join(' ')).toMatch(/returns to your hand/)
+    expect(rules.featureReminders(infused, ['hurt']).join(' ')).toContain('Fortitude save against your spell save DC')
+    expect(rules.featureReminders(infused, ['hurt']).join(' ')).toContain('push the attacker up to 15 feet')
+    infused.equipped = {}
+    expect(rules.derivedStats(infused)).toMatchObject({ attack: 5, damage: 2 })
+})
+
+test('armor and infusion mechanics: charge pools and spell refueling retain use counts and recovery reminders', () => {
+    const names = ['Armor of Magical Strength', 'Mind Sharpener', 'Radiant Weapon', 'Repulsion Shield', 'Spell-Refueling Ring']
+    const infused = character(names)
+    infused.poolsUsed = { 'Spell-Refueling Ring': 1, 'Mind Sharpener': 2 }
+    expect(rules.featurePools(infused).map(({ resource, max, remaining, recharge }) => ({ resource, max, remaining, recharge }))).toEqual([
+        { resource: names[0], max: 6, remaining: 6, recharge: 'long' },
+        { resource: names[1], max: 4, remaining: 2, recharge: 'long' },
+        { resource: names[2], max: 4, remaining: 4, recharge: 'long' },
+        { resource: names[3], max: 4, remaining: 4, recharge: 'long' },
+        { resource: names[4], max: 1, remaining: 0, recharge: 'long' },
+    ])
+    expect(rules.featureReminders(infused, ['turn']).join(' ')).toContain('recover 5 spell points')
+    expect(features.find((feature) => feature.name === 'Spell-Refueling Ring').description).toContain('3rd-level spell')
+    expect(rules.featureReminders(infused, ['save']).join(' ')).toContain('Fortitude concentration save')
+    expect(rules.featureReminders(infused, ['check']).join(' ')).toContain('Mental to a Physical check or save')
+    const descriptive = character(['Boots of the Winding Path', 'Homunculus Servant', 'Resistant Armor', 'Helm of Awareness', 'Arcane Propulsion Armor'])
+    expect(rules.featureReminders(descriptive, ['turn', 'hurt', 'initiative']).join(' ')).toMatch(/teleport up to 15 feet/)
+    expect(rules.featureReminders(descriptive, ['hurt']).join(' ')).toContain('resist its chosen damage type')
+    expect(rules.featureReminders(descriptive, ['initiative']).join(' ')).toContain('Advantage on initiative')
+    expect(rules.featureReminders(descriptive, ['turn']).join(' ')).toContain('homunculus acts just after you')
+    expect(rules.derivedStats(descriptive).speed).toBe(35)
 })

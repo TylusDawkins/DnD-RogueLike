@@ -42,6 +42,7 @@ export type Equipped = Partial<Record<EquipSlot, string>>;
 
 export interface FeaturePool {
   resource: string;
+  requiresFeature?: string;
   perStack: number | 'proficiency' | 'physical' | 'fortitude' | 'mental';
   perLevel?: boolean;
   recharge: 'short' | 'long';
@@ -57,6 +58,7 @@ export interface FeatureTable {
 export interface AttackOption {
   timing: 'before' | 'onHit';
   label: string;
+  weapon?: string;
   requires?: 'melee' | 'ranged' | 'heavy' | 'finesseOrRanged' | 'weapon';
   modifiers?: Modifier[];
   advantage?: boolean;
@@ -76,6 +78,13 @@ export interface CastOption {
   combinesWithOthers?: boolean;
   spell?: string;
   resource?: string;
+}
+
+export interface FeatureReminder {
+  trigger: 'attack' | 'hit' | 'crit' | 'cast' | 'hurt' | 'save' | 'turn' | 'rest' | 'check' | 'initiative';
+  text: string;
+  requiresFeature?: string;
+  weapon?: string;
 }
 
 export interface Feature {
@@ -106,10 +115,8 @@ export interface Feature {
   abilityIncrease?: { stat: 'mental' | 'physical' | 'fortitude'; amount: 1; max: 20 };
   followUpAttack?: { after: 'cantrip' | 'spell'; label: string };
   bonusAttack?: { label: string; weapon: 'mainHand' | 'offHand' | 'psychic'; damage?: string; weapons?: string[]; reminder?: string };
-  reminder?: {
-    trigger: 'attack' | 'hit' | 'crit' | 'cast' | 'hurt' | 'save' | 'turn' | 'rest' | 'check' | 'initiative';
-    text: string;
-  };
+  reminder?: FeatureReminder;
+  reminders?: FeatureReminder[];
   rider?: {
     dice: number | 'stacks';
     die: number | 'weapon';
@@ -201,7 +208,7 @@ export interface Modifier {
   damageType?: string;
   condition?: string;
   spell?: string;
-  requires?: 'melee' | 'ranged' | 'dueling';
+  requires?: 'melee' | 'ranged' | 'dueling' | 'weapon';
 }
 
 export interface ItemEffect {
@@ -219,6 +226,7 @@ export interface Reward {
   name: string;
   type: string;
   damage?: string;
+  attackAbility?: 'physical' | 'mental';
   AC?: number | string;
   properties: string;
   effects: ItemEffect[];
