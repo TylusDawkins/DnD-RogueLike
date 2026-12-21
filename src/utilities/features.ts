@@ -144,6 +144,7 @@ const features: Feature[] = [
     },
     {
         name: "Fighting Style",
+        choiceOfDependents: true,
         classes: [fighter, hybrid],
         dependency: null,
         description: "Choose a fighting style; each style is its own feature you can take afterwards.",
@@ -907,6 +908,7 @@ const features: Feature[] = [
     },
     {
         name: "Infusion",
+        choiceOfDependents: true,
         classes: [hybrid],
         dependency: null,
         description: "Learn to infuse items; each infusion is its own feature you can take afterwards.",
@@ -1196,6 +1198,7 @@ const features: Feature[] = [
     },
     {
         name: "Arcane Armor/Armor Model",
+        choiceOfDependents: true,
         classes: [hybrid],
         dependency: null,
         description: "As an action while holding smith's tools, turn armor you are wearing into Arcane Armor; its Physical requirement is ignored and it can serve as your spellcasting focus. It cannot be removed against your will and covers your whole body; the helmet retracts or deploys as a bonus action and replaces missing limbs. Donning or doffing takes an action; it stays Arcane Armor until you wear other armor or die. Choose a model; each is its own feature you can take afterwards. You can change models on a short or long rest while holding smith's tools.",
@@ -2532,6 +2535,7 @@ const features: Feature[] = [
     },
     {
         name: "Strike of the Giants",
+        choiceOfDependents: true,
         classes: [hybrid],
         dependency: null,
         description: "Choose a giant's strike; each strike is its own feature you can take afterwards.",

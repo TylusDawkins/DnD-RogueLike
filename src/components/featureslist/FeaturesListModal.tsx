@@ -11,6 +11,7 @@ interface FeaturesListModalProps {
 }
 
 function FeaturesListModal({ isOpen, onClose, character, levelUp }: FeaturesListModalProps) {
+    let level = 0
     return (
         <Modal title="Features" open={isOpen} onClose={onClose} size="narrow" className="features-modal">
             <button type="button" className="level-button" onClick={levelUp}>Level up!</button>
@@ -18,10 +19,11 @@ function FeaturesListModal({ isOpen, onClose, character, levelUp }: FeaturesList
                 <ol className="feature-list">
                     {character.features.map((feature, i) => {
                         const featureLevel = character.features.filter((f) => f.name === feature.name).length
+                        const label = feature.fromFeature ? `(from ${feature.fromFeature})` : `Level ${++level}`
                         return (
                             <li key={i}>
                                 <details>
-                                    <summary><span className="feature-level">Level {i + 1}</span><span className="feature-name">{feature.name}</span></summary>
+                                    <summary><span className={feature.fromFeature ? "feature-level feature-source" : "feature-level"}>{label}</span><span className="feature-name">{feature.name}</span></summary>
                                     <p>{formatDescription(feature.description, featureLevel)}</p>
                                 </details>
                             </li>

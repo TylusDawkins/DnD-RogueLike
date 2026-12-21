@@ -110,6 +110,8 @@ export interface Feature {
   castOption?: CastOption[];
   grantsSpells?: string[];
   grantsSpellChoice?: { level: number; schools: string[]; count: 1 };
+  choiceOfDependents?: true;
+  fromFeature?: string;
   freeCasts?: string[] | 'granted';
   freeCastLimit?: 'mental' | 'unlimited';
   abilityIncrease?: { stat: 'mental' | 'physical' | 'fortitude'; amount: 1; max: 20 };

@@ -1153,3 +1153,191 @@ test('armor and infusion mechanics: charge pools and spell refueling retain use 
     expect(rules.featureReminders(descriptive, ['turn']).join(' ')).toContain('homunculus acts just after you')
     expect(rules.derivedStats(descriptive).speed).toBe(35)
 })
+
+function withDependentChoiceCharacter(initial, run, loaded = {}) {
+    const { MemoryRouter, Routes, Route } = require('react-router-dom')
+    const CharacterPage = load(path.resolve(__dirname, '../../pages/Character/Character.tsx')).default
+    const FeatureModal = load(path.resolve(__dirname, '../featuremodal/FeatureModal.tsx')).default
+    const previousStorage = global.localStorage
+    const stored = new Map()
+    global.localStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) }
+    let replaceCharacter
+    function Harness() {
+        const [current, setCurrent] = React.useState(initial)
+        replaceCharacter = setCurrent
+        return React.createElement(MemoryRouter, { initialEntries: ['/Hybrid/test'], future: { v7_startTransition: true, v7_relativeSplatPath: true } },
+            React.createElement(Routes, null, React.createElement(Route, { path: '/:type/:id', element:
+                React.createElement(CharacterPage, { character: current, setCharacter: setCurrent, characters: loaded, getCharacters: () => {} }) })))
+    }
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(Harness)) })
+        run({ renderer, picker: () => renderer.root.findByType(FeatureModal),
+            saved: () => JSON.parse(stored.get('characters')).test,
+            replace: (next) => { act(() => replaceCharacter(next)) } })
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+        if (previousStorage === undefined) delete global.localStorage
+        else global.localStorage = previousStorage
+    }
+}
+
+function pickDependent(picker, name) {
+    const choice = picker().findAllByProps({ className: 'choice-modal-content' })
+        .find((node) => textContent(node.findByProps({ className: 'choice-name' })) === name)
+    act(() => choice.findByType('button').props.onClick())
+}
+
+test('dependent choices: the four roots opt into an immediate dependent choice', () => {
+    expect(features.filter((feature) => feature.choiceOfDependents).map((feature) => feature.name)).toEqual([
+        'Fighting Style', 'Infusion', 'Arcane Armor/Armor Model', 'Strike of the Giants',
+    ])
+})
+
+test('dependent choices: acquiring Fighting Style offers every style and Archery is a free labelled pick', () => {
+    withDependentChoiceCharacter(character(), ({ renderer, picker, saved }) => {
+        act(() => picker().props.addFeature(features.find((feature) => feature.name === 'Fighting Style')))
+        expect(picker().props.isOpen).toBe(true)
+        expect(picker().findByProps({ role: 'dialog' }).props['aria-label']).toBe('Choose your Fighting Style')
+        expect(picker().findAllByProps({ className: 'choice-name' }).map(textContent)).toEqual([
+            'Archery', 'Defense', 'Dueling', 'Great Weapon Fighting', 'Protection', 'Two-Weapon Fighting',
+            'Blind Fighting', 'Interception', 'Superior Technique', 'Thrown Weapon Fighting', 'Unarmed Fighting',
+        ])
+        expect(picker().findAllByProps({ 'aria-label': 'Close Choose your Fighting Style' })).toHaveLength(0)
+        act(() => picker().props.setIsOpen(false))
+        act(() => picker().findByProps({ role: 'dialog' }).props.onKeyDown({ key: 'Escape', stopPropagation: () => {} }))
+        const backdrop = picker().findByProps({ className: 'modal-backdrop' })
+        act(() => backdrop.props.onMouseDown({ target: backdrop, currentTarget: backdrop }))
+        expect(picker().props.isOpen).toBe(true)
+        const before = saved()
+        pickDependent(picker, 'Archery')
+        expect(saved().features.map((feature) => feature.name)).toEqual(['Fighting Style', 'Archery'])
+        expect(saved().features[1].fromFeature).toBe('Fighting Style')
+        expect(saved().level).toBe(before.level)
+        expect(saved().pointsLeft).toBe(before.pointsLeft)
+        expect(saved().totalPoints).toBe(before.totalPoints)
+        expect(saved().stats).toEqual(before.stats)
+        expect(picker().props.isOpen).toBe(false)
+        act(() => picker().props.addFeature(features.find((feature) => feature.name === 'Defense')))
+        act(() => renderer.root.findByProps({ 'aria-label': 'Features' }).props.onClick())
+        const FeaturesListModal = load(path.resolve(__dirname, '../featureslist/FeaturesListModal.tsx')).default
+        expect(renderer.root.findByType(FeaturesListModal).findAllByType('summary').map(textContent)).toEqual([
+            'Level 1Fighting Style', '(from Fighting Style)Archery', 'Level 2Defense',
+        ])
+    })
+})
+
+test('dependent choices: armor models exclude each other and invalid picks cannot be acquired', () => {
+    const root = features.find((feature) => feature.name === 'Arcane Armor/Armor Model')
+    for (const [selected, excluded] of [['Guardian Model', 'Infiltrator Model'], ['Infiltrator Model', 'Guardian Model']]) {
+        const armored = rules.gainFeature(character(), root)
+        expect(rules.dependentFeatureChoices(armored, root.name).map((feature) => feature.name)).toEqual(['Guardian Model', 'Infiltrator Model'])
+        const updated = rules.chooseDependentFeature(armored, root.name, { name: selected })
+        expect(updated.features.at(-1)).toMatchObject({ name: selected, fromFeature: root.name })
+        expect(rules.dependentFeatureChoices(updated, root.name)).toEqual([])
+        expect(rules.chooseDependentFeature(updated, root.name, { name: excluded })).toBeNull()
+        expect(rules.pendingDependentFeatures(updated)).toEqual([])
+    }
+})
+
+test('dependent choices: infusion eligibility follows tier boundaries ownership and stack caps', () => {
+    const infused = character(['Infusion', 'Armor of Magical Strength', 'Enhanced Weapon'])
+    const names = (level) => rules.dependentFeatureChoices({ ...infused, level }, 'Infusion').map((feature) => feature.name)
+    expect(names(5)).toContain('Enhanced Weapon')
+    expect(names(5)).not.toContain('Armor of Magical Strength')
+    expect(names(5)).not.toContain('Boots of the Winding Path')
+    expect(names(6)).toContain('Boots of the Winding Path')
+    expect(names(11)).not.toContain('Arcane Propulsion Armor')
+    expect(names(12)).toContain('Arcane Propulsion Armor')
+    for (const level of [5, 6, 12]) {
+        expect(rules.dependentFeatureChoices({ ...infused, level }, 'Infusion').map((feature) => feature.name)).toEqual(features
+            .filter((feature) => feature.dependency === 'Infusion' && feature.tier <= (level >= 12 ? 3 : level >= 6 ? 2 : 1)
+                && feature.name !== 'Armor of Magical Strength').map((feature) => feature.name))
+    }
+    const weapon = features.find((feature) => feature.name === 'Enhanced Weapon')
+    const capped = { ...infused, features: [...infused.features.filter((feature) => feature.name !== weapon.name),
+        ...Array.from({ length: weapon.maxStacks }, () => ({ name: weapon.name }))] }
+    expect(rules.dependentFeatureChoices(capped, 'Infusion').map((feature) => feature.name)).not.toContain(weapon.name)
+    expect(rules.chooseDependentFeature(capped, 'Infusion', weapon)).toBeNull()
+    expect(rules.dependentFeatureChoices(character(), 'Infusion')).toEqual([])
+    expect(rules.chooseDependentFeature(infused, 'Infusion', { name: 'Archery' })).toBeNull()
+})
+
+test('dependent choices: loading old roots queues one choice at a time once per load', () => {
+    withDependentChoiceCharacter(character(), ({ picker, saved, replace }) => {
+        expect(picker().props.choiceRoot.name).toBe('Fighting Style')
+        pickDependent(picker, 'Archery')
+        expect(picker().props.choiceRoot.name).toBe('Infusion')
+        pickDependent(picker, 'Enhanced Defense')
+        expect(saved().features.map((feature) => feature.name)).toEqual(['Fighting Style', 'Infusion', 'Archery', 'Enhanced Defense'])
+        expect(picker().props.isOpen).toBe(false)
+        replace({ ...saved(), features: saved().features.filter((feature) => feature.name !== 'Archery') })
+        expect(picker().props.isOpen).toBe(false)
+    }, { test: character(['Fighting Style', 'Infusion']) })
+})
+
+test('dependent choices: an existing dependent suppresses migration and free source labels survive loading', () => {
+    const initial = character(['Fighting Style', 'Archery', 'Defense'])
+    initial.features[1].fromFeature = 'Fighting Style'
+    expect(rules.pendingDependentFeatures(initial)).toEqual([])
+    withDependentChoiceCharacter(initial, ({ renderer, picker }) => {
+        expect(picker().props.isOpen).toBe(false)
+        expect(picker().props.character.features[1].fromFeature).toBe('Fighting Style')
+        act(() => renderer.root.findByProps({ 'aria-label': 'Features' }).props.onClick())
+        const FeaturesListModal = load(path.resolve(__dirname, '../featureslist/FeaturesListModal.tsx')).default
+        expect(renderer.root.findByType(FeaturesListModal).findAllByType('summary').map(textContent)).toEqual([
+            'Level 1Fighting Style', '(from Fighting Style)Archery', 'Level 2Defense',
+        ])
+    })
+})
+
+test('dependent choices: loading a saved dependent clears an earlier migration prompt', () => {
+    withDependentChoiceCharacter(character(['Fighting Style']), ({ picker }) => {
+        expect(picker().props.character.features.map((feature) => feature.name)).toEqual(['Fighting Style', 'Archery'])
+        expect(picker().props.isOpen).toBe(false)
+    }, { test: character(['Fighting Style', 'Archery']) })
+})
+
+test('dependent choices: a free choice root chains another feature picker and then a spell picker', () => {
+    const nested = { ...features.find((feature) => feature.name === 'Archery'), name: 'Nested style', choiceOfDependents: true }
+    const touched = { ...features.find((feature) => feature.name === 'Fey Touched'), name: 'Touched style', dependency: nested.name }
+    const originalLength = features.length
+    features.push(nested, touched)
+    try {
+        withDependentChoiceCharacter(character(), ({ renderer, picker, saved }) => {
+            act(() => picker().props.addFeature(features.find((feature) => feature.name === 'Fighting Style')))
+            pickDependent(picker, nested.name)
+            expect(picker().props.choiceRoot.name).toBe(nested.name)
+            pickDependent(picker, touched.name)
+            const SpellModal = load(path.resolve(__dirname, '../spellmodal/SpellModal.tsx')).default
+            const spellPicker = renderer.root.findAllByType(SpellModal).find((node) => node.props.isOpen)
+            expect(spellPicker.props.candidates.every((entry) => entry.level === 1 && ['Divination', 'Enchantment'].includes(entry.school))).toBe(true)
+            const spellName = textContent(spellPicker.findAllByProps({ className: 'spell-choice-name' })[0])
+            act(() => spellPicker.findAllByType('button')[0].props.onClick())
+            expect(saved().level).toBe(5)
+            expect(saved().features.slice(1).map(({ name, fromFeature }) => ({ name, fromFeature }))).toEqual([
+                { name: nested.name, fromFeature: 'Fighting Style' }, { name: touched.name, fromFeature: nested.name },
+            ])
+            expect(saved().featureSpellChoices[touched.name]).toEqual([spellName])
+            expect(saved().spells.map((spell) => spell.name)).toEqual(['Misty Step', spellName])
+            expect(picker().props.isOpen).toBe(false)
+            expect(renderer.root.findAllByType(SpellModal).every((node) => !node.props.isOpen)).toBe(true)
+        })
+    } finally {
+        features.splice(originalLength)
+    }
+})
+
+test('dependent choices: roots with no eligible options do not block acquisition or loading', () => {
+    const blocker = { name: 'Blocked styles', conflicts: features.filter((feature) => feature.dependency === 'Fighting Style').map((feature) => feature.name) }
+    const initial = character()
+    initial.features = [blocker]
+    withDependentChoiceCharacter(initial, ({ picker, saved }) => {
+        act(() => picker().props.addFeature(features.find((feature) => feature.name === 'Fighting Style')))
+        expect(saved().features.at(-1).name).toBe('Fighting Style')
+        expect(picker().props.isOpen).toBe(false)
+    })
+    withDependentChoiceCharacter({ ...initial, features: [...initial.features, { name: 'Fighting Style' }] }, ({ picker }) => {
+        expect(picker().props.isOpen).toBe(false)
+    })
+})

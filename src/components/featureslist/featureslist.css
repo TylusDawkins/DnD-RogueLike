@@ -53,6 +53,11 @@
     font-size: 1.3rem;
 }
 
+.feature-level.feature-source {
+    width: auto;
+    max-width: 50%;
+}
+
 .feature-list p {
     margin: 0 0 0.9rem 5.4rem;
     max-width: 60ch;

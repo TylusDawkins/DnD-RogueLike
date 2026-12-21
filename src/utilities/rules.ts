@@ -811,9 +811,36 @@ export function grantFeatureSpells(character: Character): Character {
     return { ...character, spells }
 }
 
-export function gainFeature(character: Character, feature: Feature): Character {
+export function dependentFeatureChoices(character: Character, featureName: string): Feature[] {
+    const root = allFeatures.find((feature) => feature.name === featureName)
+    if (!root?.choiceOfDependents || !featureStacks(character, featureName)) return []
+    const tier = character.level >= 12 ? 3 : character.level >= 6 ? 2 : 1
+    return allFeatures.filter((feature) => {
+        if (feature.dependency !== featureName || feature.tier > tier) return false
+        const owned = featureStacks(character, feature.name)
+        if (!feature.stackable && owned > 0) return false
+        if (feature.stackable && typeof feature.maxStacks === 'number' && owned >= feature.maxStacks) return false
+        return !character.features.some((entry) => {
+            const definition = allFeatures.find((feature) => feature.name === entry.name) ?? entry
+            return feature.conflicts.includes(entry.name) || definition.conflicts?.includes(feature.name)
+        })
+    })
+}
+
+export function pendingDependentFeatures(character: Character): Feature[] {
+    return allFeatures.filter((root) => root.choiceOfDependents && featureStacks(character, root.name)
+        && !character.features.some((owned) => (allFeatures.find((feature) => feature.name === owned.name) ?? owned).dependency === root.name))
+}
+
+export function chooseDependentFeature(character: Character, featureName: string, feature: Feature): Character | null {
+    const choice = dependentFeatureChoices(character, featureName).find((entry) => entry.name === feature.name)
+    return choice ? gainFeature(character, choice, featureName) : null
+}
+
+export function gainFeature(character: Character, feature: Feature, fromFeature?: string): Character {
     const definition = allFeatures.find((entry) => entry.name === feature.name) ?? feature
-    let updated = { ...character, stats: { ...character.stats }, features: [...character.features, definition] }
+    const acquired = fromFeature ? { ...definition, fromFeature } : definition
+    let updated = { ...character, stats: { ...character.stats }, features: [...character.features, acquired] }
     definition.cb?.(updated, (next) => { updated = next })
     if (definition.abilityIncrease) {
         const { stat, amount, max } = definition.abilityIncrease

@@ -3,6 +3,7 @@ import "./featuremodal.css"
 import type { Feature, Character } from "../../types"
 import { formatDescription } from "@utils/formatDescription"
 import Modal from "../Modal/Modal"
+import { dependentFeatureChoices } from "../../utilities/rules"
 
 interface FeatureModalProps {
     isOpen: boolean;
@@ -15,20 +16,26 @@ interface FeatureModalProps {
     classFeatures: Feature[];
     playerLevel: number;
     character: Character;
+    choiceRoot?: Feature;
 }
 
-function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpellModal, spellModalOpen, setSpellModalOpen, addFeature, classFeatures, playerLevel, character }: FeatureModalProps) {
+function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpellModal, spellModalOpen, setSpellModalOpen, addFeature, classFeatures, playerLevel, character, choiceRoot }: FeatureModalProps) {
 
     const tier1Features = classFeatures.filter(x => x.tier <= 1)
     const tier2Features = classFeatures.filter(x => x.tier <= 2)
     const tier3Features = classFeatures.filter(x => x.tier <= 3)
     const [featureChoices, setFeatureChoices] = useState<Feature[]>([])
+    const choices = choiceRoot ? dependentFeatureChoices(character, choiceRoot.name) : featureChoices
 
     useEffect(() => {
-        getRandomChoices()
-    }, [isOpen])
+        if (!choiceRoot) getRandomChoices()
+    }, [isOpen, choiceRoot])
 
     const closeModal = () => {
+        if (choiceRoot) {
+            if (!choices.length) setIsOpen(false)
+            return
+        }
         setIsOpen(!isOpen)
         if (shouldOpenSpellModal && setSpellModalOpen) {
             setSpellModalOpen(!spellModalOpen)
@@ -128,13 +135,14 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
 
     const handleClick = (feature: Feature) => {
         addFeature(feature)
-        closeModal()
+        if (!choiceRoot) closeModal()
     }
 
     return isOpen ? (
-        <Modal title="Choose a feature" onClose={() => setIsOpen(false)} className="choice-modal">
+        <Modal title={choiceRoot ? `Choose your ${choiceRoot.name}` : "Choose a feature"}
+            onClose={choiceRoot ? closeModal : () => setIsOpen(false)} className="choice-modal" dismissible={!choiceRoot || !choices.length}>
             <div className="choice-grid">
-                {featureChoices.map((feature, i) => {
+                {choices.map((feature, i) => {
                     const previewLevel = character.features.filter((f) => f.name === feature.name).length + 1;
                     return (
                         <div className="choice-modal-content" key={i}>

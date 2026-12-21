@@ -5,7 +5,7 @@ import deathIcon from '@assets/death_icon.png'
 import inventoryIcon from '@assets/inventory_icon.png'
 import "./Character.css"
 import "/src/globals.css"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import FeatureModal from "@components/featuremodal/FeatureModal"
 import SpellModal from "@components/spellmodal/SpellModal"
 import SpellBook from "@components/spellbook/SpellBook"
@@ -19,7 +19,7 @@ import ScrollButton from '../../components/ScrollButton/ScrollButton'
 import FeaturesListModal from '../../components/featureslist/FeaturesListModal'
 import Modal from '../../components/Modal/Modal'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
-import { chooseFeatureSpell, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells } from '../../utilities/rules'
+import { chooseDependentFeature, chooseFeatureSpell, dependentFeatureChoices, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells, pendingDependentFeatures } from '../../utilities/rules'
 import allFeatures from '../../utilities/features'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
 
@@ -28,6 +28,19 @@ interface CharacterPageProps {
     setCharacter: (char: CharacterType) => void;
     characters: CharactersMap;
     getCharacters: () => void;
+}
+
+interface FeatureChoicePrompt {
+    featureName: string;
+    kind: 'dependent' | 'spell';
+    migration?: true;
+}
+
+function featurePrompts(character: CharacterType, feature: Feature): FeatureChoicePrompt[] {
+    const prompts: FeatureChoicePrompt[] = []
+    if (dependentFeatureChoices(character, feature.name).length) prompts.push({ featureName: feature.name, kind: 'dependent' })
+    if (featureSpellChoicePool(character, feature.name).length) prompts.push({ featureName: feature.name, kind: 'spell' })
+    return prompts
 }
 
 // Features renamed since characters were saved; keys are old names.
@@ -42,7 +55,8 @@ function restoreFeatures(character: CharacterType): CharacterType {
         ...character,
         features: (character.features ?? []).map((feature) => {
             const name = RENAMED_FEATURES[feature.name] ?? feature.name
-            return allFeatures.find((definition) => definition.name === name) ?? feature
+            const definition = allFeatures.find((definition) => definition.name === name) ?? feature
+            return feature.fromFeature ? { ...definition, fromFeature: feature.fromFeature } : definition
         }),
     })
 }
@@ -57,7 +71,12 @@ export default function Character({ character, setCharacter, characters, getChar
     const [isCombatOpen, setIsCombatOpen] = useState(false)
     const [isFeaturesListOpen, setIsFeaturesListOpen] = useState(false)
     const [pointsLeft, setPointsLeft] = useState(0)
-    const [pendingSpellFeature, setPendingSpellFeature] = useState<string | null>(null)
+    const [pendingFeatureChoices, setPendingFeatureChoices] = useState<FeatureChoicePrompt[]>([])
+    const checkedChoiceRoots = useRef(new Set<string>())
+    const pendingChoice = pendingFeatureChoices[0]
+    const pendingFeatureRoot = pendingChoice?.kind === 'dependent'
+        ? allFeatures.find((feature) => feature.name === pendingChoice.featureName) : undefined
+    const pendingSpellFeature = pendingChoice?.kind === 'spell' ? pendingChoice.featureName : null
 
     const { type, id } = useParams<{ type: string; id: string }>()
 
@@ -87,7 +106,16 @@ export default function Character({ character, setCharacter, characters, getChar
         const updated = gainFeature(character, feature)
         setCharacter(updated)
         saveCharacter(updated)
-        if (allFeatures.find((definition) => definition.name === feature.name)?.grantsSpellChoice) setPendingSpellFeature(feature.name)
+        setPendingFeatureChoices((pending) => [...featurePrompts(updated, feature), ...pending])
+    }
+
+    const addDependentFeature = (feature: Feature) => {
+        if (!pendingFeatureRoot) return
+        const updated = chooseDependentFeature(character, pendingFeatureRoot.name, feature)
+        if (!updated) return
+        setCharacter(updated)
+        saveCharacter(updated)
+        setPendingFeatureChoices((pending) => [...featurePrompts(updated, feature), ...pending.slice(1)])
     }
 
     const addGrantedSpell = (spell: Spell) => {
@@ -96,7 +124,7 @@ export default function Character({ character, setCharacter, characters, getChar
         if (!updated) return
         setCharacter(updated)
         saveCharacter(updated)
-        setPendingSpellFeature(null)
+        setPendingFeatureChoices((pending) => pending.slice(1))
     }
 
     const rest = () => {
@@ -295,6 +323,25 @@ export default function Character({ character, setCharacter, characters, getChar
         }
     }, [characters])
 
+    useEffect(() => {
+        const roots = pendingDependentFeatures(character).filter((root) => {
+            const key = `${character.id}:${root.name}`
+            if (checkedChoiceRoots.current.has(key)) return false
+            checkedChoiceRoots.current.add(key)
+            return dependentFeatureChoices(character, root.name).length > 0
+        })
+        if (roots.length) setPendingFeatureChoices((pending) => [...pending, ...roots
+            .filter((root) => !pending.some((prompt) => prompt.kind === 'dependent' && prompt.featureName === root.name))
+            .map((root): FeatureChoicePrompt => ({ featureName: root.name, kind: 'dependent', migration: true }))])
+    }, [character])
+
+    useEffect(() => {
+        if (pendingChoice?.kind === 'dependent' && (!dependentFeatureChoices(character, pendingChoice.featureName).length
+            || (pendingChoice.migration && !pendingDependentFeatures(character).some((root) => root.name === pendingChoice.featureName)))) {
+            setPendingFeatureChoices((pending) => pending[0] === pendingChoice ? pending.slice(1) : pending)
+        }
+    }, [character, pendingChoice])
+
     const statNames = { physical: 'Physical', fortitude: 'Fortitude', mental: 'Mental' } as const
     const meterPercent = (current: number | undefined, max: number | undefined) =>
         max ? Math.max(0, Math.min(100, ((current ?? 0) / max) * 100)) : 0
@@ -429,7 +476,7 @@ export default function Character({ character, setCharacter, characters, getChar
             <SpellModal
                 playerLevel={character.level}
                 type={type === "Hybrid" ? "halfcaster" : "mage"}
-                isOpen={isSpellModalOpen && !pendingSpellFeature}
+                isOpen={isSpellModalOpen && !pendingChoice}
                 setIsOpen={setIsSpellModalOpen}
                 playerSpells={character.spells}
                 addSpell={addSpell}
@@ -439,7 +486,9 @@ export default function Character({ character, setCharacter, characters, getChar
                 playerLevel={character.level}
                 type={type === "Hybrid" ? "halfcaster" : "mage"}
                 isOpen={!!pendingSpellFeature}
-                setIsOpen={(open) => { if (!open) setPendingSpellFeature(null) }}
+                setIsOpen={(open) => {
+                    if (!open) setPendingFeatureChoices((pending) => pending[0] === pendingChoice ? pending.slice(1) : pending)
+                }}
                 playerSpells={character.spells}
                 addSpell={addGrantedSpell}
                 candidates={pendingSpellFeature ? featureSpellChoicePool(character, pendingSpellFeature) : []}
@@ -447,9 +496,14 @@ export default function Character({ character, setCharacter, characters, getChar
 
             <FeatureModal
                 classFeatures={charClass.features}
-                isOpen={isFeatureModalOpen}
-                setIsOpen={setIsFeatureModalOpen}
-                addFeature={addFeature}
+                isOpen={!!pendingFeatureRoot || (isFeatureModalOpen && !pendingChoice)}
+                setIsOpen={pendingFeatureRoot ? (open) => {
+                    if (!open && !dependentFeatureChoices(character, pendingFeatureRoot.name).length) {
+                        setPendingFeatureChoices((pending) => pending.slice(1))
+                    }
+                } : setIsFeatureModalOpen}
+                addFeature={pendingFeatureRoot ? addDependentFeature : addFeature}
+                choiceRoot={pendingFeatureRoot}
                 spellModalOpen={isSpellModalOpen}
                 setSpellModalOpen={setIsSpellModalOpen}
                 shouldOpenSpellModal={type === "Mage" ? true : charClass.canCast ? shouldOpenSpellModal : false}
