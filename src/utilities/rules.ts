@@ -47,7 +47,10 @@ const PROPERTY_MODIFIERS: Record<string, Modifier[]> = {
 
 // Modifiers are looked up by name in the source data, because characters saved in
 // localStorage hold copies of features and effects from before modifiers existed.
-export function collectModifiers(character: Character, equipped: Reward[] = []): ResolvedModifier[] {
+const WEAPON_STATS: ModifierStat[] = ['attack', 'damage', 'damageDice', 'critRange']
+
+// A weapon's attack-side modifiers only count for the weapon making the attack (main hand).
+export function collectModifiers(character: Character, equipped: Reward[] = [], mainHandId?: string): ResolvedModifier[] {
     const result: ResolvedModifier[] = []
     const seen = new Set<string>()
     for (const owned of character.features) {
@@ -62,7 +65,10 @@ export function collectModifiers(character: Character, equipped: Reward[] = []):
         }
         for (const effect of item.effects ?? []) {
             const def = allEffects.find((e) => e.name === effect.name)
-            result.push(...resolve(def?.modifiers, `${item.name} (${effect.name})`, item.tier, 1))
+            const mods = item.type === 'Weapon' && item.id !== mainHandId
+                ? def?.modifiers?.filter((m) => !WEAPON_STATS.includes(m.stat))
+                : def?.modifiers
+            result.push(...resolve(mods, `${item.name} (${effect.name})`, item.tier, 1))
         }
     }
     return result
@@ -242,7 +248,7 @@ export function derivedStats(character: Character, equipped: Equipped = characte
     const offHand = findItem(character, equipped.offHand)
     const shield = offHand?.type === 'Shield' ? offHand : undefined
     const met = (condition: string | undefined) => !!shield && condition === SHIELD_CONDITION
-    const mods = collectModifiers(character, items)
+    const mods = collectModifiers(character, items, equipped.mainHand)
         .map((m) => met(m.condition) ? { ...m, condition: undefined } : m)
     const main = findItem(character, equipped.mainHand)
     const prof = proficiencyBonus(character.level)
@@ -355,7 +361,7 @@ export function rollAttack(character: Character, random: Random = Math.random): 
     const equipped = character.equipped ?? {}
     const main = findItem(character, equipped.mainHand)
     const stats = derivedStats(character)
-    const mods = collectModifiers(character, equippedItems(character))
+    const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
     const toHit = rollD20(stats.attack, modifierTotal(mods, 'critRange'), random)
     const crit = toHit.crit
     const damage = toHit.fumble ? [] : [

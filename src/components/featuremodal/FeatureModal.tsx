@@ -99,6 +99,8 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
                 const parentName = getParentName(feat);
                 const hasDependencyMet = !parentName || character.features.some((f) => f.name === parentName);
                 if (!hasDependencyMet) return false;
+                const conflicts = feat.conflicts.filter((c): c is string => !!c);
+                if ([...character.features, ...choices].some((f) => conflicts.includes(f.name))) return false;
                 return true;
             });
 
