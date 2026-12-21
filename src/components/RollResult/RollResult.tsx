@@ -1,9 +1,11 @@
 import './rollresult.css'
 import type { ActionResult, DiceRoll } from '../../utilities/rules'
+import type { ReactNode } from 'react'
 
 interface RollResultProps {
     result: ActionResult;
     onClose: () => void;
+    children?: ReactNode;
 }
 
 const signed = (value: number) => value >= 0 ? `+${value}` : String(value)
@@ -20,7 +22,7 @@ function DiceLine({ roll }: { roll: DiceRoll }) {
     )
 }
 
-function RollResult({ result, onClose }: RollResultProps) {
+function RollResult({ result, onClose, children }: RollResultProps) {
     const { toHit } = result
     const damageTotal = result.damage.filter((d) => !d.condition).reduce((sum, d) => sum + d.total, 0)
     return (
@@ -46,6 +48,7 @@ function RollResult({ result, onClose }: RollResultProps) {
                 </>
             ) : null}
             {result.heal ? <ul className="roll-dice"><DiceLine roll={result.heal} /></ul> : null}
+            {children}
             {result.reminders.length ? (
                 <div className="roll-reminders">
                     <div>Also check:</div>

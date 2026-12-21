@@ -19,6 +19,26 @@
     cursor: pointer;
 }
 
+.attack-actions {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.5em;
+}
+
+.attack-actions > .attack-button,
+.attack-actions > .single-weapon-attack {
+    flex: 1 1 10em;
+}
+
+.single-weapon-attack label {
+    display: block;
+}
+
+.single-weapon-attack button {
+    min-height: 44px;
+}
+
 .attack-options {
     display: flex;
     flex-direction: column;

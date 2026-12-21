@@ -13,15 +13,20 @@ interface SpellModalProps {
     addSpell: (spell: Spell) => void;
     playerLevel: number;
     type: string;
+    candidates?: Spell[];
 }
 
-function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, type }: SpellModalProps) {
+function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, type, candidates }: SpellModalProps) {
 
     const [spellChoices, setSpellChoices] = useState<Spell[]>([])
 
     let availableSpells: Spell[]
 
     const getAvailableSpells = () => {
+        if (candidates) {
+            availableSpells = candidates
+            return
+        }
         if (type === "halfcaster") {
             if (playerLevel < 5) {
                 availableSpells = typedSpells.filter(x => x.level === 1)
@@ -70,6 +75,7 @@ function SpellModal({ isOpen, setIsOpen, playerSpells, addSpell, playerLevel, ty
 
     return isOpen ? (
         <div id="spell-choice-modal">
+            {!spellChoices.length ? <div>No eligible spells remain. <button type="button" onClick={closeModal}>Close</button></div> : null}
             {spellChoices.map((spell, i) => {
                 return (
                     <div className="spell-choice-modal-content" key={i}>

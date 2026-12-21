@@ -59,6 +59,19 @@ function textContent(node) {
     return (Array.isArray(node) ? node : node.children ?? []).map(textContent).join('')
 }
 
+
+function mountControlled(Component, initial, extras = {}) {
+    const saved = []
+    function Harness() {
+        const [current, setCurrent] = React.useState(initial)
+        return React.createElement(Component, { character: current, spells: current.spells, isOpen: true,
+            setIsOpen: () => {}, setCharacter: setCurrent, saveCharacter: (next) => saved.push(next), ...extras })
+    }
+    let renderer
+    act(() => { renderer = create(React.createElement(Harness)) })
+    return { renderer, saved }
+}
+
 const spell = { name: 'Test spell', level: 0, description: [], higherLevel: [], damage: [{ dice: '3d6', type: 'fire' }] }
 
 test('advantage keeps the higher natural and resolves criticals and misses from that die', () => {
@@ -96,35 +109,38 @@ test('selected Reckless Attack and Great Weapon Master affect only the chosen pr
     expect(rules.rollAttacks(fighter, () => 0.5)[0].toHit).toMatchObject({ advantage: false, bonus: 5 })
 })
 
-test('fifth-level Smite caps at 5d8 and critical hits double option dice', () => {
-    const paladin = character(['Divine Smite'])
-    const result = rules.rollAttacks(paladin, { options: [{ feature: 'Divine Smite', level: 5 }] }, () => 0.99)[0]
-    expect(result.damage[1]).toMatchObject({ expression: '10d8 radiant', total: 80 })
-    expect(result.reminders.join(' ')).toMatch(/undead or fiends/)
-    expect(rules.payAttackOptions(paladin, [{ feature: 'Divine Smite', level: 5 }]).currentSpellPoints).toBe(23)
+test('approved rules: Smite is paid on the chosen critical hit and caps at 5d8', () => {
+    const paladin = character(['Divine Smite', 'Extra Attack'])
+    const rolled = rules.rollAttacks(paladin, { options: [{ feature: 'Divine Smite', level: 5 }] }, () => 0.99)
+    expect(rolled.every((result) => result.damage.length === 1)).toBe(true)
+    const applied = rules.applyOnHitOption(paladin, rolled, 1, { feature: 'Divine Smite', level: 5 }, () => 0.99)
+    expect(applied.results[1].damage[1]).toMatchObject({ expression: '10d8 radiant', total: 80 })
+    expect(applied.results[1].reminders.join(' ')).toMatch(/undead or fiends/)
+    expect(applied.character.currentSpellPoints).toBe(23)
+    expect(applied.results[0]).toEqual(rolled[0])
+    expect(paladin.currentSpellPoints).toBe(30)
 })
 
-test('Savage Attacker keeps the better weapon roll on the first attack only', () => {
+test('approved rules: Savage Attacker rerolls a chosen attack and is then hidden across the press', () => {
     const fighter = character(['Savage Attacker', 'Extra Attack'])
-    const results = rules.rollAttacks(fighter, { options: [{ feature: 'Savage Attacker' }] }, sequence([0.5, 0, 0.99, 0.5, 0.25]))
-    expect(results[0].damage[0]).toMatchObject({ rolls: [8], total: 10, rerolled: { rolls: [1], total: 3 } })
-    expect(results[1].damage[0]).toMatchObject({ rolls: [3], total: 5 })
-    expect(results[1].damage[0].rerolled).toBeUndefined()
+    const rolled = rules.rollAttacks(fighter, {}, sequence([0.5, 0, 0.5, 0.25]))
+    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Savage Attacker' }, () => 0.99)
+    expect(applied.results[1].damage[0]).toMatchObject({ rolls: [8], total: 10, rerolled: { rolls: [3], total: 5 } })
+    expect(applied.results[0].damage[0]).toMatchObject({ rolls: [1], total: 3 })
+    expect(rules.onHitOptions(applied.character, applied.results, 0)).toEqual([])
+    expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Savage Attacker' })).toBeNull()
 })
 
-test('Martial Adept with Extra Attack rolls one scaling die and pays once from a one-die pool', () => {
+test('approved rules: Martial Adept pays and adds its scaling die to any selected hit', () => {
     const fighter = character(['Martial Adept', 'Improved Superiority Dice', 'Extra Attack'])
-    const selection = [{ feature: 'Martial Adept' }]
-    const results = rules.rollAttacks(fighter, { options: selection }, () => 0.5)
-    expect(results[0].damage[1].expression).toBe('1d8 Slashing')
-    expect(results[0].reminders.join(' ')).toContain("Apply your maneuver's effect.")
-    expect(results[1].damage).toHaveLength(1)
-    expect(results[1].reminders).toEqual([])
-    expect(rules.attackOptionCost(fighter, selection[0])).toEqual({ resource: 'Superiority Dice', amount: 1 })
-    expect(rules.payAttackOptions(fighter, selection).poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    const rolled = rules.rollAttacks(fighter, () => 0.5)
+    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Martial Adept' }, () => 0.5)
+    expect(applied.results[1].damage[1].expression).toBe('1d8 Slashing')
+    expect(applied.results[1].reminders.join(' ')).toContain("Apply your maneuver's effect.")
+    expect(applied.results[0].damage).toHaveLength(1)
+    expect(applied.character.poolsUsed).toEqual({ 'Superiority Dice': 1 })
     expect(fighter.poolsUsed).toBeUndefined()
-    fighter.poolsUsed = { 'Superiority Dice': 1 }
-    expect(rules.payAttackOptions(fighter, selection)).toBeNull()
+    expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Martial Adept' })).toBeNull()
 })
 
 test('combined spell and pool costs cannot overspend; zero-point legacy characters cannot Smite', () => {
@@ -140,25 +156,23 @@ test('combined spell and pool costs cannot overspend; zero-point legacy characte
     expect(rules.payAttackOptions(monk, [{ feature: 'Divine Smite' }])).toBeNull()
 })
 
-test('Smite and Stunning Strike apply to the first attack while free options apply to every attack', () => {
+test('approved rules: on-hit costs affect a chosen later hit while pre-roll options affect every attack', () => {
     const fighter = character(['Ki', 'Stunning Strike', 'Divine Smite', 'Reckless Attack', 'Great Weapon Master', 'Extra Attack', 'Extra Attack'], 'Heavy')
     fighter.currentSpellPoints = 2
     fighter.poolsUsed = { Ki: 4 }
-    const selections = [{ feature: 'Divine Smite', level: 1 }, { feature: 'Stunning Strike' }, { feature: 'Reckless Attack' }, { feature: 'Great Weapon Master' }]
-    const results = rules.rollAttacks(fighter, { options: selections }, () => 0.5)
-    expect(results).toHaveLength(3)
-    expect(results[0].damage[1]).toMatchObject({ label: 'Divine Smite', expression: '2d8 radiant' })
-    expect(results[0].reminders.join(' ')).toContain('Stunning Strike:')
-    for (const result of results.slice(1)) {
-        expect(result.damage).toHaveLength(1)
-        expect(result.reminders.join(' ')).not.toMatch(/Divine Smite|Stunning Strike/)
-    }
-    for (const result of results) {
+    const rolled = rules.rollAttacks(fighter, { options: [{ feature: 'Reckless Attack' }, { feature: 'Great Weapon Master' }] }, () => 0.5)
+    expect(rolled).toHaveLength(3)
+    for (const result of rolled) {
         expect(result.toHit).toMatchObject({ advantage: true, bonus: 0 })
+        expect(result.damage).toHaveLength(1)
         expect(result.damage[0].total).toBe(17)
-        expect(result.reminders.join(' ')).toContain('Reckless Attack:')
     }
-    expect(rules.payAttackOptions(fighter, selections)).toMatchObject({ currentSpellPoints: 0, poolsUsed: { Ki: 5 } })
+    const smite = rules.applyOnHitOption(fighter, rolled, 2, { feature: 'Divine Smite', level: 1 }, () => 0.5)
+    const stun = rules.applyOnHitOption(smite.character, smite.results, 2, { feature: 'Stunning Strike' })
+    expect(stun.results[2].damage[1].expression).toBe('2d8 radiant')
+    expect(stun.results[2].reminders.join(' ')).toContain('Stunning Strike:')
+    expect(stun.results[0].damage).toHaveLength(1)
+    expect(stun.character).toMatchObject({ currentSpellPoints: 0, poolsUsed: { Ki: 5 } })
 })
 
 test('Action Surge and Indomitable use stack counts at high levels', () => {
@@ -232,18 +246,17 @@ test('giant strikes form a unique root and dependent chain ending in Ember', () 
     expect(ember.description).not.toContain('Prerequisites:')
 })
 
-test('Fire Strike adds 1d10 fire once per turn and spends one proficiency-based use', () => {
+test('approved rules: Fire Strike adds damage to a chosen hit once per press and pays one use', () => {
     const fighter = character(['Fire Strike', 'Extra Attack'])
-    const selected = [{ feature: 'Fire Strike' }]
-    const results = rules.rollAttacks(fighter, { options: selected }, () => 0.5)
-    expect(results[0].damage[1]).toMatchObject({ label: 'Fire Strike', expression: '1d10 fire', total: 6 })
-    expect(results[0].reminders.join(' ')).toContain('Only on a melee or thrown weapon hit, once per turn.')
-    expect(results[1].damage).toHaveLength(1)
-    expect(rules.featurePools(fighter)[0]).toMatchObject({ resource: 'Fire Strike uses', max: 3, recharge: 'long' })
-    expect(rules.payAttackOptions(fighter, selected).poolsUsed).toEqual({ 'Fire Strike uses': 1 })
-    expect(fighter.poolsUsed).toBeUndefined()
-    fighter.poolsUsed = { 'Fire Strike uses': 3 }
-    expect(rules.payAttackOptions(fighter, selected)).toBeNull()
+    const rolled = rules.rollAttacks(fighter, () => 0.5)
+    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Fire Strike' }, () => 0.5)
+    expect(applied.results[1].damage[1]).toMatchObject({ label: 'Fire Strike', expression: '1d10 fire', total: 6 })
+    expect(applied.results[1].reminders.join(' ')).toContain('Only on a melee or thrown weapon hit, once per turn.')
+    expect(applied.results[0].damage).toHaveLength(1)
+    expect(applied.character.poolsUsed).toEqual({ 'Fire Strike uses': 1 })
+    expect(rules.featurePools(applied.character)[0]).toMatchObject({ max: 3, remaining: 2 })
+    expect(rules.onHitOptions(applied.character, applied.results, 0)).toEqual([])
+    expect(rules.onHitOptions(applied.character, rules.rollAttacks(applied.character, () => 0.5), 0)).toHaveLength(1)
 })
 
 test('Ember replaces the first attack and Eldritch Strike remains a hit reminder', () => {
@@ -257,40 +270,37 @@ test('Ember replaces the first attack and Eldritch Strike remains a hit reminder
     expect(features.find((feature) => feature.name === 'Eldritch Strike').reminder.trigger).toBe('hit')
 })
 
-test('attack UI saves payment and clears selections; changing an unchecked Smite level does not opt in', () => {
+test('approved rules: attack UI offers Smite levels on results and saves only when the hit is declared', () => {
     const paladin = character(['Divine Smite', 'Extra Attack'])
     paladin.currentSpellPoints = 5
-    const saved = []
-    let renderer
-    act(() => { renderer = create(React.createElement(DerivedStats, { character: paladin, canCast: true, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
-    act(() => renderer.root.findByType('select').props.onChange({ target: { value: '3' } }))
-    expect(renderer.root.findAllByType('input')[1].props.checked).toBe(false)
-    expect(renderer.root.findAllByType('input')[1].props.disabled).toBe(false)
-    expect(textContent(renderer.toJSON())).toContain('Divine Smite (5 Spell Points) — first attack only')
-    act(() => renderer.root.findAllByType('input')[1].props.onChange({ target: { checked: true } }))
+    const { renderer, saved } = mountControlled(DerivedStats, paladin, { canCast: true })
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
     act(() => renderer.root.findByProps({ className: 'attack-button' }).props.onClick())
-    expect(saved[0].currentSpellPoints).toBe(0)
-    expect(renderer.root.findAllByType('input').map((input) => input.props.checked)).toEqual([false, false])
+    random.mockRestore()
+    expect(saved[0].currentSpellPoints).toBe(5)
+    expect(renderer.root.findAllByType('select')).toHaveLength(2)
+    act(() => renderer.root.findAllByType('select')[1].props.onChange({ target: { value: '3' } }))
+    expect(saved).toHaveLength(1)
+    const smite = renderer.root.findAllByType('button').find((button) => textContent(button).includes('Divine Smite (5 Spell Points)'))
+    act(() => smite.props.onClick())
+    expect(saved[1].currentSpellPoints).toBe(0)
+    expect(renderer.root.findAllByType('select')).toHaveLength(0)
+    expect(renderer.root.findAllByType(RollResult)[1].props.result.damage[1].label).toBe('Divine Smite')
     act(() => renderer.unmount())
 })
 
-test('attack UI makes Martial Adept selectable with Extra Attack and saves one die payment', () => {
-    const fighter = character(['Martial Adept', 'Extra Attack'])
-    const saved = []
-    let renderer
-    act(() => { renderer = create(React.createElement(DerivedStats, { character: fighter, canCast: false, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
-    const maneuver = renderer.root.findAllByType('input')[1]
-    expect(maneuver.props.disabled).toBe(false)
-    expect(textContent(renderer.toJSON())).toContain('Martial Adept maneuver (1 Superiority Dice) — first attack only')
-    act(() => maneuver.props.onChange({ target: { checked: true } }))
-    expect(renderer.root.findByProps({ className: 'attack-button' }).props.disabled).toBe(false)
+test('approved rules: result buttons spend a maneuver die and vanish when unaffordable', () => {
+    const { renderer, saved } = mountControlled(DerivedStats, character(['Martial Adept', 'Extra Attack']), { canCast: false })
+    expect(renderer.root.findAllByType('input')).toHaveLength(1)
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
     act(() => renderer.root.findByProps({ className: 'attack-button' }).props.onClick())
-    expect(saved).toHaveLength(1)
-    expect(saved[0].poolsUsed).toEqual({ 'Superiority Dice': 1 })
-    const results = renderer.root.findAllByType(RollResult)
-    expect(results).toHaveLength(2)
-    expect(results[1].props.result.damage.map((roll) => roll.label)).not.toContain('Martial Adept')
-    expect(renderer.root.findAllByType('input')[1].props.checked).toBe(false)
+    const maneuvers = renderer.root.findAllByType('button').filter((button) => textContent(button).includes('Martial Adept maneuver'))
+    expect(maneuvers).toHaveLength(2)
+    act(() => maneuvers[1].props.onClick())
+    random.mockRestore()
+    expect(saved[1].poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    expect(renderer.root.findAllByType('button').filter((button) => textContent(button).includes('Martial Adept maneuver'))).toHaveLength(0)
+    expect(renderer.root.findAllByType(RollResult)[1].props.result.damage[1].label).toBe('Martial Adept')
     act(() => renderer.unmount())
 })
 
@@ -309,14 +319,14 @@ test('casting UI pays base and Metamagic costs together and clears options', () 
     act(() => renderer.unmount())
 })
 
-test('roll results display both advantage naturals and both Savage Attacker damage rolls', () => {
+test('approved rules: roll results display advantage and the declared Savage Attacker reroll', () => {
     const fighter = character(['Savage Attacker'])
-    const result = rules.rollAttacks(fighter, { advantage: true, options: [{ feature: 'Savage Attacker' }] }, sequence([0.1, 0.5, 0, 0.99]))[0]
+    const rolled = rules.rollAttacks(fighter, { advantage: true }, sequence([0.1, 0.5, 0]))
+    const applied = rules.applyOnHitOption(fighter, rolled, 0, { feature: 'Savage Attacker' }, () => 0.99)
     let renderer
-    act(() => { renderer = create(React.createElement(RollResult, { result, onClose: () => {} })) })
-    const rendered = textContent(renderer.toJSON())
-    expect(rendered).toContain('2d20 [3, 11], keep 11')
-    expect(rendered).toContain('Kept higher: [8] = 10; other roll [1] = 3')
+    act(() => { renderer = create(React.createElement(RollResult, { result: applied.results[0], onClose: () => {} })) })
+    expect(textContent(renderer.toJSON())).toContain('2d20 [3, 11], keep 11')
+    expect(textContent(renderer.toJSON())).toContain('Kept higher: [8] = 10; other roll [1] = 3')
     act(() => renderer.unmount())
 })
 
@@ -356,24 +366,21 @@ test('tier-3 Overchannel maximizes eligible spells and tracks escalating self-da
     expect(rules.featurePools(mage)[0]).toMatchObject({ counter: true, used: 3, recharge: 'long' })
 })
 
-test('tier-3 Chemical Mastery grants separate free casts without preparation and preserves spell points', () => {
+test('approved rules: Chemical Mastery grants separate free casts with paid casting still available', () => {
     const mage = character(['Chemical Mastery'])
     mage.currentSpellPoints = 0
-    const grants = rules.featureSpells(mage)
-    expect(grants.map((spell) => spell.name)).toEqual(['Greater Restoration', 'Heal'])
-    const saved = []
-    let renderer
-    act(() => { renderer = create(React.createElement(SpellBook, { character: mage, spells: [], isOpen: true, setIsOpen: () => {}, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
-    const restoration = renderer.root.findAllByProps({ className: 'spell' })[0]
-    expect(restoration.findByType('button').props.disabled).toBe(true)
-    act(() => restoration.findByType('input').props.onChange({ target: { checked: true } }))
-    expect(restoration.findByType('button').props.disabled).toBe(false)
-    act(() => restoration.findByType('button').props.onClick())
+    expect(rules.featureSpells(mage).map((spell) => spell.name)).toEqual(['Greater Restoration', 'Heal'])
+    const { renderer, saved } = mountControlled(SpellBook, mage)
+    let restoration = renderer.root.findAllByProps({ className: 'spell' })[0]
+    expect(restoration.findAllByType('button')[0].props.disabled).toBe(true)
+    expect(restoration.findAllByType('button')[1].props.disabled).toBe(false)
+    act(() => restoration.findAllByType('button')[1].props.onClick())
     expect(saved[0]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Chemical Mastery: Greater Restoration': 1 }, spellSlotsUsed: {} })
-    expect(rules.payCastOptions(saved[0], rules.castOptions(saved[0], grants[0]))).toBeNull()
-    expect(rules.payCastOptions(saved[0], rules.castOptions(saved[0], grants[1])).poolsUsed).toEqual({
-        'Chemical Mastery: Greater Restoration': 1, 'Chemical Mastery: Heal': 1,
-    })
+    restoration = renderer.root.findAllByProps({ className: 'spell' })[0]
+    expect(textContent(restoration)).toContain('Cast free (0 left)')
+    expect(restoration.findAllByType('button')[1].props.disabled).toBe(true)
+    const heal = renderer.root.findAllByProps({ className: 'spell' })[1]
+    expect(heal.findAllByType('button')[1].props.disabled).toBe(false)
     act(() => renderer.unmount())
 })
 
@@ -510,17 +517,17 @@ test('eldritch slice: Agonizing Blast never adds damage to other spells or weapo
     expect(rules.featureReminders(character(['Repelling Blast', 'Grasp of Hadar', 'Lance of Lethargy']), ['cast'])).toHaveLength(3)
 })
 
-test('eldritch slice: Eldritch Smite pays spell points once and rolls uncapped force dice on the first attack', () => {
+test('approved rules: Eldritch Smite applies uncapped critical dice to the selected hit once per press', () => {
     const fighter = character(['Eldritch Smite', 'Extra Attack'])
-    const selection = [{ feature: 'Eldritch Smite', level: 5 }]
-    const results = rules.rollAttacks(fighter, { options: selection }, () => 0.99)
-    expect(results[0].damage[1]).toMatchObject({ expression: '12d8 force', total: 96 })
-    expect(results[1].damage).toHaveLength(1)
-    expect(results[0].reminders.join(' ')).toMatch(/pact weapon.*once per turn.*prone/)
-    expect(rules.payAttackOptions(fighter, selection).currentSpellPoints).toBe(23)
-    expect(rules.rollAttacks(fighter, { options: [{ feature: 'Eldritch Smite', level: 1 }] }, () => 0.5)[0].damage[1].expression).toBe('2d8 force')
+    const rolled = rules.rollAttacks(fighter, () => 0.99)
+    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Eldritch Smite', level: 5 }, () => 0.99)
+    expect(applied.results[1].damage[1]).toMatchObject({ expression: '12d8 force', total: 96 })
+    expect(applied.results[0].damage).toHaveLength(1)
+    expect(applied.results[1].reminders.join(' ')).toMatch(/pact weapon.*once per turn.*prone/)
+    expect(applied.character.currentSpellPoints).toBe(23)
+    expect(rules.onHitOptions(applied.character, applied.results, 0)).toEqual([])
     fighter.currentSpellPoints = 6
-    expect(rules.payAttackOptions(fighter, selection)).toBeNull()
+    expect(rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Eldritch Smite', level: 5 })).toBeNull()
 })
 
 test('eldritch slice: Lifedrinker is a conditional melee pact-weapon rider with a minimum flat bonus', () => {
@@ -534,28 +541,28 @@ test('eldritch slice: Lifedrinker is a conditional melee pact-weapon rider with 
     expect(rules.rollAttacks(fighter, () => 0.5)[0].damage).toHaveLength(1)
 })
 
-test('eldritch slice: all free-cast invocations get a long-rest counter and available spells can be cast free', () => {
-    const free = ['Armor of Shadows', 'Ascendant Step', 'Beast Speech', 'Bewitching Whispers', 'Chains of Carceri',
-        'Dreadful Word', 'Eldritch Sight', 'Far Scribe', 'Fiendish Vigor', 'Gift of the Depths', 'Mask of Many Faces',
-        'Master of Myriad Forms', 'Minions of Chaos', 'Mire the Mind', 'Misty Visions', 'Otherworldly Leap',
-        'Sculptor of Flesh', 'Shroud of Shadow', 'Sign of Ill Omen', 'Thief of Five Fates', "Trickster's Escape",
-        'Undying Servitude', 'Visions of Distant Realms', 'Whispers of the Grave']
-    for (const name of free) {
+test('approved rules: catalog-backed invocations grant free spells and missing spells retain counters', () => {
+    const converted = ['Armor of Shadows', 'Ascendant Step', 'Beast Speech', 'Bewitching Whispers', 'Chains of Carceri',
+        'Dreadful Word', 'Far Scribe', 'Fiendish Vigor', 'Gift of the Depths', 'Master of Myriad Forms',
+        'Minions of Chaos', 'Mire the Mind', 'Misty Visions', 'Otherworldly Leap', 'Sculptor of Flesh',
+        'Shroud of Shadow', 'Sign of Ill Omen', 'Thief of Five Fates', "Trickster's Escape", 'Undying Servitude',
+        'Visions of Distant Realms', 'Whispers of the Grave']
+    for (const name of converted) {
+        const mage = character([name])
+        const granted = rules.featureSpells(mage)
+        expect(granted).toHaveLength(1)
+        expect(rules.featurePools(mage)).toEqual([])
+        expect(rules.freeSpellCasts(mage, granted[0])[0].remaining).toBe(1)
+        expect(rules.freeSpellCasts(rules.payFreeSpellCast(mage, granted[0]), granted[0])[0].remaining).toBe(0)
+    }
+    for (const name of ['Eldritch Sight', 'Mask of Many Faces']) {
         expect(rules.featurePools(character([name]))[0]).toMatchObject({ resource: name, max: 1, recharge: 'long' })
-        expect(features.find((feature) => feature.name === name).reminder).toMatchObject({ trigger: 'cast' })
     }
     const mage = character(['Armor of Shadows'])
     mage.currentSpellPoints = 0
-    const saved = []
-    let renderer
-    act(() => { renderer = create(React.createElement(SpellBook, { character: mage, spells: [], isOpen: true,
-        setIsOpen: () => {}, setCharacter: () => {}, saveCharacter: (next) => saved.push(next) })) })
-    const armor = renderer.root.findByProps({ className: 'spell' })
-    act(() => armor.findByType('input').props.onChange({ target: { checked: true } }))
-    expect(armor.findByType('button').props.disabled).toBe(false)
-    act(() => armor.findByType('button').props.onClick())
-    expect(saved[0]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Armor of Shadows': 1 }, spellSlotsUsed: {} })
-    expect(rules.payCastOptions(saved[0], rules.castOptions(saved[0], rules.featureSpells(saved[0])[0]))).toBeNull()
+    const { renderer, saved } = mountControlled(SpellBook, mage)
+    act(() => renderer.root.findAllByType('button').find((button) => textContent(button).startsWith('Cast free')).props.onClick())
+    expect(saved[0]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Armor of Shadows: Mage Armor': 1 }, spellSlotsUsed: {} })
     act(() => renderer.unmount())
 })
 
@@ -603,12 +610,12 @@ test('eldritch slice: Dueling checks handedness, weapon range and off-hand equip
     expect(rules.derivedStats(fighter).damage).toBe(2)
 })
 
-test('eldritch slice: Superior Technique adds a short-rest superiority die and a paid maneuver', () => {
+test('approved rules: Superior Technique adds a short-rest die and a declared-hit maneuver', () => {
     const fighter = character(['Superior Technique'])
-    const selections = [{ feature: 'Superior Technique' }]
     expect(rules.featurePools(fighter)[0]).toMatchObject({ resource: 'Superiority Dice', max: 1, recharge: 'short' })
-    expect(rules.rollAttacks(fighter, { options: selections }, () => 0.5)[0].damage[1].expression).toBe('1d6 Slashing')
-    expect(rules.payAttackOptions(fighter, selections).poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    const applied = rules.applyOnHitOption(fighter, rules.rollAttacks(fighter, () => 0.5), 0, { feature: 'Superior Technique' }, () => 0.5)
+    expect(applied.results[0].damage[1].expression).toBe('1d6 Slashing')
+    expect(applied.character.poolsUsed).toEqual({ 'Superiority Dice': 1 })
     expect(rules.featureReminders(character(['Great Weapon Fighting', 'Two-Weapon Fighting', 'Thrown Weapon Fighting', 'Unarmed Fighting']), ['attack'])).toHaveLength(4)
 })
 
@@ -687,4 +694,277 @@ test('eldritch slice: character loads migrate invocations and adding the root gr
         if (renderer) act(() => renderer.unmount())
         global.localStorage = previousStorage
     }
+})
+
+test('approved rules: every attack option has an explicit timing classification', () => {
+    const timing = Object.fromEntries(features.filter((feature) => feature.attackOption).map((feature) => [feature.name, feature.attackOption.timing]))
+    expect(timing).toEqual({
+        'Reckless Attack': 'before', 'Superior Technique': 'onHit', 'Stunning Strike': 'onHit',
+        'Savage Attacker': 'onHit', 'Great Weapon Master': 'before', 'Infectious Fury': 'onHit',
+        'Raging Storm': 'onHit', 'Totemic Attunement': 'onHit', 'Arcane Jolt': 'onHit', 'Blade Flourish': 'onHit',
+        'Divine Smite': 'onHit', 'Eldritch Smite': 'onHit', 'Martial Adept': 'onHit',
+        'Fire Strike': 'onHit', 'Frost Strike': 'onHit', 'Hill Strike': 'onHit', 'Stone Strike': 'onHit',
+        'Storm Strike': 'onHit', 'Cloud Strike': 'onHit', 'Ember of the Fire Giant': 'before', 'Violent Attraction': 'onHit',
+    })
+})
+
+test('approved rules: natural ones and spell results never offer weapon on-hit options', () => {
+    const fighter = character(['Divine Smite', 'Extra Attack'])
+    const rolled = rules.rollAttacks(fighter, sequence([0, 0.5, 0.5]))
+    expect(rules.onHitOptions(fighter, rolled, 0)).toEqual([])
+    expect(rules.applyOnHitOption(fighter, rolled, 0, { feature: 'Divine Smite' })).toBeNull()
+    expect(rules.onHitOptions(fighter, rolled, 1).map((entry) => entry.feature)).toEqual(['Divine Smite'])
+    expect(rules.onHitOptions(fighter, [rules.rollSpell(fighter, { ...spell, attack: 'melee' }, () => 0.5)], 0)).toEqual([])
+    const { renderer } = mountControlled(DerivedStats, fighter, { canCast: true })
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0)
+    act(() => renderer.root.findByProps({ className: 'attack-button' }).props.onClick())
+    random.mockRestore()
+    expect(renderer.root.findAllByType('select')).toHaveLength(0)
+    act(() => renderer.unmount())
+})
+
+test('approved rules: dismissing a spent once-per-turn result does not restore the option on other attacks', () => {
+    const { renderer } = mountControlled(DerivedStats, character(['Savage Attacker', 'Extra Attack']), { canCast: false })
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
+    act(() => renderer.root.findByProps({ className: 'attack-button' }).props.onClick())
+    act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Savage Attacker').props.onClick())
+    act(() => renderer.root.findAllByProps({ 'aria-label': 'Dismiss roll' })[0].props.onClick())
+    random.mockRestore()
+    expect(renderer.root.findAllByType(RollResult)).toHaveLength(1)
+    expect(renderer.root.findAllByType('button').some((button) => textContent(button) === 'Savage Attacker')).toBe(false)
+    act(() => renderer.unmount())
+})
+
+test('approved rules: Ember stays pre-roll and replaces exactly one attack', () => {
+    const fighter = character(['Ember of the Fire Giant', 'Extra Attack'])
+    const results = rules.rollAttacks(fighter, { options: [{ feature: 'Ember of the Fire Giant' }] }, () => 0.5)
+    expect(results[0].toHit).toBeUndefined()
+    expect(results[0].damage[0]).toMatchObject({ total: 8, expression: '1d8+3 fire' })
+    expect(results[1].toHit.total).toBe(16)
+    expect(rules.payAttackOptions(fighter, [{ feature: 'Ember of the Fire Giant' }]).poolsUsed).toEqual({ 'Ember of the Fire Giant uses': 1 })
+    expect(rules.onHitOptions(fighter, results, 0)).toEqual([])
+})
+
+test('approved rules: a single weapon attack retains advantage riders and critical damage with Extra Attack', () => {
+    const fighter = character(['Extra Attack', 'Extra Attack', 'Sneak Attack', 'Divine Smite'])
+    const result = rules.rollSingleAttack(fighter, { advantage: true }, () => 0.99)
+    expect(result.toHit).toMatchObject({ natural: 20, naturals: [20, 20], bonus: 5, crit: true })
+    expect(result.damage[0]).toMatchObject({ expression: '2d8+2 Slashing', total: 18 })
+    expect(result.damage[1]).toMatchObject({ label: 'Sneak Attack', condition: undefined, expression: '2d6 Slashing' })
+    expect(result.title).not.toMatch(/of 3/)
+    expect(rules.onHitOptions(fighter, [result], 0).map((entry) => entry.feature)).toEqual(['Divine Smite'])
+})
+
+test('approved rules: follow-up features distinguish cantrips from spells and upgrades have no level gates', () => {
+    const leveled = { ...spell, level: 1 }
+    const war = character(['War Magic'])
+    expect(rules.followUpAttack(war, spell)).toMatchObject({ after: 'cantrip', label: 'Bonus weapon attack' })
+    expect(rules.followUpAttack(war, leveled)).toBeUndefined()
+    war.level = 1
+    war.features.push({ name: 'Improved War Magic' })
+    expect(rules.followUpAttack(war, leveled)).toMatchObject({ after: 'spell' })
+    expect(rules.followUpAttack(character(['Battle Magic']), leveled)).toMatchObject({ after: 'spell' })
+    expect(rules.followUpAttack(character(), spell)).toBeUndefined()
+    for (const name of ['War Magic', 'Improved War Magic', 'Battle Magic']) {
+        expect(features.find((feature) => feature.name === name).description).not.toMatch(/level 7|level 18/)
+    }
+})
+
+test('approved rules: a spell cast exposes one bonus attack with advantage and declared-hit costs', () => {
+    const mage = character(['War Magic', 'Extra Attack', 'Divine Smite'])
+    mage.spells = [spell]
+    const { renderer, saved } = mountControlled(SpellBook, mage)
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
+    act(() => renderer.root.findAllByType('button').find((button) => textContent(button).startsWith('Cast (')).props.onClick())
+    const bonus = renderer.root.findAllByType('button').find((button) => textContent(button) === 'Bonus weapon attack')
+    expect(bonus.props.disabled).toBe(false)
+    act(() => renderer.root.findByType('input').props.onChange({ target: { checked: true } }))
+    act(() => bonus.props.onClick())
+    expect(renderer.root.findAllByType(RollResult)).toHaveLength(2)
+    expect(renderer.root.findAllByType(RollResult)[1].props.result.toHit.advantage).toBe(true)
+    expect(renderer.root.findAllByType('button').find((button) => textContent(button) === 'Bonus weapon attack').props.disabled).toBe(true)
+    act(() => renderer.root.findAllByType('button').find((button) => textContent(button).includes('Divine Smite')).props.onClick())
+    random.mockRestore()
+    expect(saved[1].currentSpellPoints).toBe(28)
+    act(() => renderer.unmount())
+})
+
+test('approved rules: Polearm Master off-hand and psychic bonus attacks use their own weapon dice', () => {
+    const polearm = character(['Polearm Master', 'Extra Attack'])
+    polearm.inventory[0].name = 'Quarterstaff'
+    polearm.inventory[0].properties = 'Versatile (1d10)'
+    const butt = rules.bonusAttacks(polearm)[0]
+    expect(butt.attack.label).toBe('Polearm butt-end attack')
+    expect(rules.rollSingleAttack(butt.character, {}, () => 0.5).damage[0]).toMatchObject({ expression: '1d4+2 Bludgeoning', total: 5 })
+    expect(polearm.inventory[0].damage).toBe('1d8 Slashing')
+    polearm.inventory[0].name = 'Dagger'
+    expect(rules.bonusAttacks(polearm)).toEqual([])
+    const dual = character(['Two-Weapon Fighting', 'Divine Smite'], 'Light, Finesse')
+    dual.inventory.push({ ...dual.inventory[0], id: 'off', name: 'Off-hand dagger', damage: '1d4 Piercing' })
+    dual.equipped.offHand = 'off'
+    const off = rules.bonusAttacks(dual)[0]
+    const rolled = rules.rollSingleAttack(off.character, {}, () => 0.5)
+    expect(rolled.damage[0]).toMatchObject({ label: 'Off-hand dagger', expression: '1d4+2 Piercing' })
+    expect(rules.applyOnHitOption(dual, [rolled], 0, { feature: 'Divine Smite' }, () => 0.5).results[0].damage[1].expression).toBe('2d8 radiant')
+    const psychic = rules.bonusAttacks(character(['Psychic Blades']))[0]
+    expect(rules.rollSingleAttack(psychic.character, {}, () => 0.5).damage[0].expression).toBe('1d4+2 Psychic')
+    dual.features = [{ name: 'Psychic Blades' }]
+    expect(rules.bonusAttacks(dual)).toEqual([])
+})
+
+test('approved rules: every catalog spell has its supplied school and legacy copies resolve school by name', () => {
+    const catalog = load(path.resolve(__dirname, '../../utilities/spells_updated.json'))
+    expect(catalog).toHaveLength(294)
+    const schools = ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation', 'Illusion', 'Necromancy', 'Transmutation']
+    for (const entry of catalog) expect(schools).toContain(entry.school)
+    expect(catalog.find((entry) => entry.name === 'Invisibility').school).toBe('Illusion')
+    expect(rules.spellDefinition({ name: 'Misty Step' }).school).toBe('Conjuration')
+})
+
+test('approved rules: Fey and Shadow Touched raise Mental only on addition and record eligible spell choices', () => {
+    for (const [name, granted, schools] of [
+        ['Fey Touched', 'Misty Step', ['Divination', 'Enchantment']],
+        ['Shadow Touched', 'Invisibility', ['Illusion', 'Necromancy']],
+    ]) {
+        const initial = character()
+        initial.stats.mental = 19
+        const picked = rules.gainFeature(initial, { name })
+        expect(picked.stats.mental).toBe(20)
+        expect(initial.stats.mental).toBe(19)
+        expect(picked.spells.map((entry) => entry.name)).toEqual([granted])
+        const restored = rules.grantFeatureSpells(JSON.parse(JSON.stringify(picked)))
+        expect(restored.stats.mental).toBe(20)
+        const pool = rules.featureSpellChoicePool(restored, name)
+        expect(pool.length).toBeGreaterThan(0)
+        expect(pool.every((entry) => entry.level === 1 && schools.includes(entry.school))).toBe(true)
+        const chosen = rules.chooseFeatureSpell(restored, name, pool[0])
+        expect(chosen.featureSpellChoices[name]).toEqual([pool[0].name])
+        expect(chosen.spells.map((entry) => entry.name)).toEqual([granted, pool[0].name])
+        expect(rules.freeSpellCasts(chosen, pool[0])[0].remaining).toBe(1)
+        expect(rules.chooseFeatureSpell(chosen, name, pool[1] || pool[0])).toBeNull()
+        expect(rules.chooseFeatureSpell(restored, name, spell)).toBeNull()
+    }
+    const aboveCap = character()
+    aboveCap.stats.mental = 22
+    expect(rules.gainFeature(aboveCap, { name: 'Fey Touched' }).stats.mental).toBe(22)
+})
+
+test('approved rules: the existing spell picker offers six eligible unknown spells or the smaller pool', () => {
+    const SpellModal = load(path.resolve(__dirname, '../spellmodal/SpellModal.tsx')).default
+    const mage = rules.gainFeature(character(), { name: 'Fey Touched' })
+    const pool = rules.featureSpellChoicePool(mage, 'Fey Touched')
+    expect(pool.length).toBeGreaterThanOrEqual(6)
+    const picked = []
+    let renderer
+    act(() => { renderer = create(React.createElement(SpellModal, { isOpen: true, setIsOpen: () => {}, addSpell: (entry) => picked.push(entry),
+        playerSpells: mage.spells, playerLevel: 1, type: 'halfcaster', candidates: pool })) })
+    const offered = renderer.root.findAllByProps({ className: 'spell-choice-name' }).map((node) => textContent(node))
+    expect(offered).toHaveLength(6)
+    expect(new Set(offered).size).toBe(6)
+    expect(offered.every((name) => pool.some((entry) => entry.name === name))).toBe(true)
+    act(() => renderer.root.findAllByType('button')[0].props.onClick())
+    expect(picked[0].name).toBe(offered[0])
+    act(() => renderer.unmount())
+    act(() => { renderer = create(React.createElement(SpellModal, { isOpen: true, setIsOpen: () => {}, addSpell: () => {},
+        playerSpells: [pool[0]], playerLevel: 1, type: 'mage', candidates: pool.slice(0, 3) })) })
+    expect(renderer.root.findAllByProps({ className: 'spell-choice-name' })).toHaveLength(2)
+    act(() => renderer.unmount())
+})
+
+test('approved rules: granted spells have independent free casts paid casting and long-rest refresh', () => {
+    let mage = rules.gainFeature(character(), { name: 'Fey Touched' })
+    const choice = rules.featureSpellChoicePool(mage, 'Fey Touched')[0]
+    mage = rules.chooseFeatureSpell(mage, 'Fey Touched', choice)
+    const { renderer, saved } = mountControlled(SpellBook, mage)
+    const misty = () => renderer.root.findAllByProps({ className: 'spell' }).find((node) => textContent(node).includes('Misty Step'))
+    act(() => misty().findAllByType('button')[1].props.onClick())
+    expect(saved[0].currentSpellPoints).toBe(30)
+    expect(textContent(misty())).toContain('Cast free (0 left)')
+    expect(misty().findAllByType('button')[1].props.disabled).toBe(true)
+    expect(misty().findAllByType('button')[0].props.disabled).toBe(false)
+    expect(rules.freeSpellCasts(saved[0], choice)[0].remaining).toBe(1)
+    act(() => misty().findAllByType('button')[0].props.onClick())
+    expect(saved[1].currentSpellPoints).toBe(27)
+    expect(rules.freeSpellCasts({ ...saved[1], poolsUsed: {} }, mage.spells[0])[0].remaining).toBe(1)
+    act(() => renderer.unmount())
+})
+
+test('approved rules: free-cast migration preserves old expenditure and differing feature limits', () => {
+    const mage = character(['Armor of Shadows'])
+    mage.poolsUsed = { 'Armor of Shadows': 1 }
+    expect(rules.freeSpellCasts(mage, { name: 'Mage Armor' })[0].remaining).toBe(0)
+    expect(rules.payFreeSpellCast(mage, { name: 'Mage Armor' })).toBeNull()
+    const alchemist = character(['Restorative Reagents'])
+    alchemist.poolsUsed = { 'Restorative Reagents': 1 }
+    expect(rules.freeSpellCasts(alchemist, { name: 'Lesser Restoration' })[0].remaining).toBe(1)
+    expect(rules.payFreeSpellCast(alchemist, { name: 'Lesser Restoration' }).poolsUsed['Restorative Reagents: Lesser Restoration']).toBe(2)
+    const necromancer = character(['Undead Thralls'])
+    const first = rules.payFreeSpellCast(necromancer, { name: 'Animate Dead' })
+    expect(rules.freeSpellCasts(first, { name: 'Animate Dead' })[0].remaining).toBe(Infinity)
+    expect(rules.payFreeSpellCast(first, { name: 'Animate Dead' }).poolsUsed['Undead Thralls: Animate Dead']).toBe(2)
+})
+
+test('approved rules: Blade Flourish adds the inspiration die and Masters Flourish uses a free d6', () => {
+    const bard = character(['Bardic Inspiration', 'Improved Bardic Inspiration', 'Blade Flourish'])
+    const rolled = rules.rollAttacks(bard, () => 0.99)
+    const flourish = rules.applyOnHitOption(bard, rolled, 0, { feature: 'Blade Flourish' }, () => 0.5)
+    expect(flourish.results[0].damage[1].expression).toBe('2d8 Slashing')
+    expect(flourish.character.poolsUsed).toEqual({ 'Bardic Inspiration': 1 })
+    bard.level = 14
+    bard.features.push({ name: "Master's Flourish" })
+    const free = rules.applyOnHitOption(bard, rolled, 0, { feature: 'Blade Flourish' }, () => 0.5)
+    expect(free.results[0].damage[1].expression).toBe('2d6 Slashing')
+    expect(free.character.poolsUsed).toEqual({})
+})
+
+test('approved rules: adding a Touched feature opens the shared picker and saves its selected grant', () => {
+    const { MemoryRouter, Routes, Route } = require('react-router-dom')
+    const CharacterPage = load(path.resolve(__dirname, '../../pages/Character/Character.tsx')).default
+    const FeatureModal = load(path.resolve(__dirname, '../featuremodal/FeatureModal.tsx')).default
+    const SpellModal = load(path.resolve(__dirname, '../spellmodal/SpellModal.tsx')).default
+    const previousStorage = global.localStorage
+    const stored = new Map()
+    global.localStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) }
+    const initial = character()
+    function Harness() {
+        const [current, setCurrent] = React.useState(initial)
+        return React.createElement(MemoryRouter, { initialEntries: ['/Hybrid/test'], future: { v7_startTransition: true, v7_relativeSplatPath: true } },
+            React.createElement(Routes, null, React.createElement(Route, { path: '/:type/:id', element:
+                React.createElement(CharacterPage, { character: current, setCharacter: setCurrent, characters: {}, getCharacters: () => {} }) })))
+    }
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(Harness)) })
+        act(() => renderer.root.findByType(FeatureModal).props.addFeature(features.find((feature) => feature.name === 'Fey Touched')))
+        const picker = renderer.root.findAllByType(SpellModal).find((node) => node.props.isOpen)
+        expect(picker.props.candidates.every((entry) => entry.level === 1 && ['Divination', 'Enchantment'].includes(entry.school))).toBe(true)
+        expect(picker.findAllByProps({ className: 'spell-choice-name' })).toHaveLength(6)
+        const name = textContent(picker.findAllByProps({ className: 'spell-choice-name' })[0])
+        act(() => picker.findAllByType('button')[0].props.onClick())
+        const saved = JSON.parse(stored.get('characters')).test
+        expect(saved.stats.mental).toBe(15)
+        expect(saved.featureSpellChoices['Fey Touched']).toEqual([name])
+        expect(saved.spells.map((entry) => entry.name)).toEqual(['Misty Step', name])
+        expect(renderer.root.findAllByType(SpellModal).every((node) => !node.props.isOpen)).toBe(true)
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+        if (previousStorage === undefined) delete global.localStorage
+        else global.localStorage = previousStorage
+    }
+})
+
+test('approved rules: Pact of the Chain offers repeated free ritual casts and normal paid casting', () => {
+    const mage = rules.grantFeatureSpells(character(['Pact of the Chain']))
+    const { renderer, saved } = mountControlled(SpellBook, mage)
+    const freeCast = () => renderer.root.findAllByType('button').find((button) => textContent(button).startsWith('Cast free'))
+    act(() => freeCast().props.onClick())
+    expect(saved[0].currentSpellPoints).toBe(30)
+    expect(saved[0].poolsUsed['Pact of the Chain: Find Familiar']).toBe(1)
+    expect(freeCast().props.disabled).toBe(false)
+    expect(renderer.root.findByType(RollResult).props.result.reminders.join(' ')).toContain('cast it as a ritual')
+    act(() => freeCast().props.onClick())
+    expect(saved[1].poolsUsed['Pact of the Chain: Find Familiar']).toBe(2)
+    act(() => renderer.root.findAllByType('button').find((button) => textContent(button).startsWith('Cast (')).props.onClick())
+    expect(saved[2].currentSpellPoints).toBe(28)
+    act(() => renderer.unmount())
 })

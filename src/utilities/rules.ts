@@ -444,6 +444,10 @@ export interface ActionResult {
     heal?: DiceRoll;
     reminders: string[];
     beams?: ActionResult[];
+    weaponAttack?: boolean;
+    attackWeapon?: Reward;
+    usedOptions?: string[];
+    hidden?: boolean;
 }
 
 export function rollFeatureTable(feature: Feature, character: Character, random: Random = Math.random): ActionResult {
@@ -505,6 +509,7 @@ export interface AttackOptionSelection {
 export interface AttackRollOptions {
     advantage?: boolean;
     options?: AttackOptionSelection[];
+    single?: boolean;
 }
 
 export function attackOptions(character: Character): { feature: string; option: AttackOption }[] {
@@ -571,12 +576,12 @@ export function payAttackOptions(character: Character, selections: AttackOptionS
 export function rollAttacks(character: Character, optionsOrRandom: AttackRollOptions | Random = {}, random: Random = Math.random): ActionResult[] {
     const options = typeof optionsOrRandom === 'function' ? {} : optionsOrRandom
     if (typeof optionsOrRandom === 'function') random = optionsOrRandom
-    const chosen = selectedAttackOptions(character, options.options ?? [])
+    const chosen = selectedAttackOptions(character, options.options ?? []).filter(({ option }) => option.timing === 'before')
     const equipped = character.equipped ?? {}
     const main = findItem(character, equipped.mainHand)
     const stats = derivedStats(character)
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
-    const count = attackCount(character)
+    const count = options.single ? 1 : attackCount(character)
     const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
     const riders = allFeatures.filter((feature) => {
         const rider = feature.rider
@@ -615,6 +620,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
                 if (!option.dice) continue
                 const weapon = stats.weaponDice ? parseDice(stats.weaponDice) : null
                 const die = option.dice.die === 'superiority' ? featureDie(character, 'Martial Adept')
+                    : option.dice.die === 'bardic' ? featureDie(character, 'Bardic Inspiration')
                     : option.dice.die === 'weapon' ? weapon?.sides : option.dice.die
                 if (!die) continue
                 const dice = level?.dice ?? (option.dice.dice === 'stacks' ? featureStacks(character, feature) : option.dice.dice)
@@ -642,6 +648,8 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
         const weapon = main ? ` with ${main.name}` : ''
         return {
             title: count > 1 ? `Attack ${i + 1} of ${count}${weapon}` : `Attack${weapon}`,
+            weaponAttack: true,
+            attackWeapon: main,
             toHit,
             damage,
             reminders: [
@@ -652,6 +660,88 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     })
     if (results.some((result) => result.toHit?.crit)) results[0].reminders.push(...featureReminders(character, ['crit']))
     return results
+}
+
+export function attackCharacter(character: Character, weapon: Reward | undefined): Character {
+    return { ...character, inventory: weapon ? [...character.inventory.filter((item) => item.id !== weapon.id), weapon] : character.inventory,
+        equipped: { ...character.equipped, mainHand: weapon?.id } }
+}
+
+export function onHitOptions(character: Character, results: ActionResult[], index: number) {
+    const result = results[index]
+    if (!result?.weaponAttack || result.hidden || !result.toHit || result.toHit.fumble) return []
+    return attackOptions(attackCharacter(character, result.attackWeapon)).filter(({ feature, option }) => option.timing === 'onHit'
+        && !result.usedOptions?.includes(feature)
+        && (!option.oncePerTurn || !results.some((attack) => attack.usedOptions?.includes(feature))))
+}
+
+export function applyOnHitOption(character: Character, results: ActionResult[], index: number, selection: AttackOptionSelection,
+    random: Random = Math.random): { character: Character; results: ActionResult[] } | null {
+    const available = onHitOptions(character, results, index).find(({ feature }) => feature === selection.feature)
+    if (!available) return null
+    const result = results[index]
+    const context = attackCharacter(character, result.attackWeapon)
+    const paid = payAttackOptions(context, [selection])
+    if (!paid) return null
+    const { feature, option, level } = selectedAttackOptions(context, [selection])[0]
+    const damage = [...result.damage]
+    if (option.rerollDamage && damage[0]) {
+        const first = damage[0]
+        const second = rollDice(first.expression, first.label, 0, false, random)
+        const [kept, other] = second.total > first.total ? [second, first] : [first, second]
+        damage[0] = { ...kept, rerolled: { rolls: other.rolls, total: other.total } }
+    }
+    if (option.dice) {
+        const weapon = damage[0] ? parseDice(damage[0].expression) : null
+        const die = option.dice.die === 'superiority' ? featureDie(character, 'Martial Adept')
+            : option.dice.die === 'bardic' ? (feature === 'Blade Flourish' && !attackOptionCost(context, selection) ? 6 : featureDie(character, 'Bardic Inspiration'))
+            : option.dice.die === 'weapon' ? weapon?.sides : option.dice.die
+        if (die) {
+            const dice = level?.dice ?? (option.dice.dice === 'stacks' ? featureStacks(character, feature) : option.dice.dice)
+            const type = option.dice.damageType ?? weapon?.damageType
+            damage.push(rollDice(`${dice}d${die}${type ? ` ${type}` : ''}`, feature, 0, !!result.toHit?.crit, random))
+        }
+    }
+    const updated = { ...result, damage, usedOptions: [...result.usedOptions ?? [], feature],
+        reminders: [...result.reminders, ...option.reminder ? [`${feature}: ${option.reminder}`] : []] }
+    return { character: { ...character, poolsUsed: paid.poolsUsed, currentSpellPoints: paid.currentSpellPoints },
+        results: results.map((attack, i) => i === index ? updated : attack) }
+}
+
+export function rollSingleAttack(character: Character, options: AttackRollOptions = {}, random: Random = Math.random): ActionResult {
+    return rollAttacks(character, { ...options, single: true }, random)[0]
+}
+
+export function followUpAttack(character: Character, spell: Spell): Feature['followUpAttack'] {
+    const features = allFeatures.filter((feature) => featureStacks(character, feature.name) && feature.followUpAttack)
+    return (features.find((feature) => feature.followUpAttack!.after === 'spell')
+        ?? features.find((feature) => spell.level === 0 && feature.followUpAttack!.after === 'cantrip'))?.followUpAttack
+}
+
+export function bonusAttacks(character: Character): { feature: string; attack: NonNullable<Feature['bonusAttack']>; character: Character }[] {
+    return allFeatures.flatMap((feature) => {
+        const attack = feature.bonusAttack
+        if (!attack || !featureStacks(character, feature.name)) return []
+        const main = findItem(character, character.equipped?.mainHand)
+        const off = findItem(character, character.equipped?.offHand)
+        let weapon = attack.weapon === 'offHand' ? off : main
+        if (attack.weapon === 'psychic') {
+            if (main && off) return []
+            weapon = { id: 'psychic-blade', name: 'Psychic blade', type: 'Weapon', properties: 'Finesse, Thrown (60)',
+                damage: attack.damage, effects: [], tier: 0, classes: [] }
+        } else {
+            if (weapon?.type !== 'Weapon') return []
+            if (attack.weapons && !attack.weapons.some((name) => weapon!.name.toLowerCase().includes(name))) return []
+            if (attack.weapon === 'offHand' && (!main || !hasProperty(main, 'Light') || !hasProperty(weapon, 'Light')
+                || hasProperty(main, 'Ammunition') || hasProperty(weapon, 'Ammunition'))) return []
+            if (attack.damage) weapon = { ...weapon, damage: attack.damage,
+                properties: weapon.properties.split(',').filter((property) => !/^\s*versatile\b/i.test(property)).join(',') }
+        }
+        const context = attackCharacter(character, weapon)
+        // The other hand is occupied during an off-hand strike, so versatile dice and Dueling do not apply.
+        if (attack.weapon === 'offHand') context.equipped = { ...context.equipped, offHand: main?.id }
+        return [{ feature: feature.name, attack, character: context }]
+    })
 }
 
 export function spellDefinition(spell: Spell): Spell {
@@ -678,22 +768,67 @@ export function castOptions(character: Character, spell?: Spell): CastOption[] {
 }
 
 export function featureSpells(character: Character): Spell[] {
-    return castOptions(character).flatMap((option) => {
+    const granted = grantFeatureSpells(character).spells.filter((spell) => !character.spells?.some((known) => known.name === spell.name))
+    return [...granted, ...castOptions(character).flatMap((option) => {
         const spell = option.spell ? allSpells.find((spell) => spell.name === option.spell) : undefined
         return spell ? [spell] : []
-    })
+    })].filter((spell, index, spells) => spells.findIndex((known) => known.name === spell.name) === index)
 }
 
 export function grantFeatureSpells(character: Character): Character {
     const spells = [...(character.spells ?? [])]
     for (const owned of character.features) {
         const feature = allFeatures.find((feature) => feature.name === owned.name)
-        for (const name of feature?.grantsSpells ?? []) {
+        for (const name of [...feature?.grantsSpells ?? [], ...character.featureSpellChoices?.[owned.name] ?? []]) {
             const spell = allSpells.find((spell) => spell.name === name)
             if (spell && !spells.some((known) => known.name === name)) spells.push(spell)
         }
     }
     return { ...character, spells }
+}
+
+export function gainFeature(character: Character, feature: Feature): Character {
+    const definition = allFeatures.find((entry) => entry.name === feature.name) ?? feature
+    let updated = { ...character, stats: { ...character.stats }, features: [...character.features, definition] }
+    definition.cb?.(updated, (next) => { updated = next })
+    if (definition.abilityIncrease) {
+        const { stat, amount, max } = definition.abilityIncrease
+        updated.stats[stat] = Math.max(updated.stats[stat], Math.min(max, updated.stats[stat] + amount))
+    }
+    return grantFeatureSpells(updated)
+}
+
+export function featureSpellChoicePool(character: Character, featureName: string): Spell[] {
+    const choice = allFeatures.find((feature) => feature.name === featureName)?.grantsSpellChoice
+    if (!choice || (character.featureSpellChoices?.[featureName]?.length ?? 0) >= choice.count) return []
+    return allSpells.filter((spell) => spell.level === choice.level && !!spell.school && choice.schools.includes(spell.school)
+        && !character.spells?.some((known) => known.name === spell.name))
+}
+
+export function chooseFeatureSpell(character: Character, featureName: string, spell: Spell): Character | null {
+    if (!featureStacks(character, featureName) || !featureSpellChoicePool(character, featureName).some((entry) => entry.name === spell.name)) return null
+    return grantFeatureSpells({ ...character, featureSpellChoices: { ...character.featureSpellChoices, [featureName]: [spell.name] } })
+}
+
+export function freeSpellCasts(character: Character, spell: Spell): { resource: string; used: number; remaining: number }[] {
+    return allFeatures.flatMap((feature) => {
+        if (!feature.freeCasts || !featureStacks(character, feature.name)) return []
+        const names = feature.freeCasts === 'granted'
+            ? [...feature.grantsSpells ?? [], ...character.featureSpellChoices?.[feature.name] ?? []] : feature.freeCasts
+        if (!names.includes(spell.name)) return []
+        const resource = `${feature.name}: ${spell.name}`
+        // Older invocation saves tracked the one free spell under the feature's name.
+        const used = character.poolsUsed?.[resource] ?? (names.length === 1 ? character.poolsUsed?.[feature.name] : 0) ?? 0
+        const limit = feature.freeCastLimit === 'unlimited' ? Infinity
+            : feature.freeCastLimit === 'mental' ? Math.max(1, abilityModifier(character.stats.mental)) : 1
+        return [{ resource, used, remaining: Math.max(0, limit - used) }]
+    })
+}
+
+export function payFreeSpellCast(character: Character, spell: Spell): Character | null {
+    const available = freeSpellCasts(character, spell).find((entry) => entry.remaining > 0)
+    if (!available) return null
+    return { ...character, poolsUsed: { ...character.poolsUsed, [available.resource]: available.used + 1 } }
 }
 
 export function castOptionCost(option: CastOption, spell: Spell): number {

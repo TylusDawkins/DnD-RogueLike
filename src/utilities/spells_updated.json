@@ -1,6 +1,7 @@
 [
     {
         "name": "Acid Arrow",
+        "school": "Evocation",
         "description": [
             "A shimmering green arrow streaks toward a target within range and bursts in a spray of acid. Make a ranged spell attack against the target. On a hit, the target takes 4d4 acid damage immediately and 2d4 acid damage at the end of its next turn. On a miss, the arrow splashes the target with acid for half as much of the initial damage and no damage at the end of its next turn."
         ],
@@ -23,6 +24,7 @@
     },
     {
         "name": "Acid Splash",
+        "school": "Conjuration",
         "description": [
             "You hurl a bubble of acid. Choose one creature within range, or choose two creatures within range that are within 5 feet of each other. A target must succeed on a Physical saving throw or take 1d6 acid damage.",
             "This spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6)."
@@ -39,6 +41,7 @@
     },
     {
         "name": "Aid",
+        "school": "Abjuration",
         "description": [
             "Your spell bolsters your allies with toughness and resolve. Choose up to three creatures within range. Each target's hit point maximum and current hit points increase by 5 for the duration."
         ],
@@ -49,6 +52,7 @@
     },
     {
         "name": "Alter Self",
+        "school": "Transmutation",
         "description": [
             "You assume a different form. When you cast the spell, choose one of the following options, the effects of which last for the duration of the spell. While the spell lasts, you can end one option as an action to gain the benefits of a different one.",
             "<strong>Aquatic Adaptation.</strong> You adapt your body to an aquatic environment, sprouting gills and growing webbing between your fingers. You can breathe underwater and gain a swimming speed equal to your walking speed.",
@@ -60,6 +64,7 @@
     },
     {
         "name": "Animal Shapes",
+        "school": "Transmutation",
         "description": [
             "Your magic turns others into beasts. Choose any number of willing creatures that you can see within range. You transform each target into the form of a Large or smaller beast with a challenge rating of 4 or lower. On subsequent turns, you can use your action to transform affected creatures into new forms.",
             "The transformation lasts for the duration for each target, or until the target drops to 0 hit points or dies. You can choose a different form for each target. A target's game statistics are replaced by the statistics of the chosen beast, though the target retains its alignment and Mental, Mental, and Mental scores. The target assumes the hit points of its new form, and when it reverts to its normal form, it returns to the number of hit points it had before it transformed. If it reverts as a result of dropping to 0 hit points, any excess damage carries over to its normal form. As long as the excess damage doesn't reduce the creature's normal form to 0 hit points, it isn't knocked unconscious. The creature is limited in the actions it can perform by the nature of its new form, and it can't speak or cast spells.",
@@ -70,6 +75,7 @@
     },
     {
         "name": "Animate Dead",
+        "school": "Necromancy",
         "description": [
             "This spell creates an undead servant. Choose a pile of bones or a corpse of a Medium or Small humanoid within range. Your spell imbues the target with a foul mimicry of life, raising it as an undead creature. The target becomes a skeleton if you chose bones or a zombie if you chose a corpse (the GM has the creature's game statistics).",
             "On each of your turns, you can use a bonus action to mentally command any creature you made with this spell if the creature is within 60 feet of you (if you control multiple creatures, you can command any or all of them at the same time, issuing the same command to each one). You decide what action the creature will take and where it will move during its next turn, or you can issue a general command, such as to guard a particular chamber or corridor. If you issue no commands, the creature only defends itself against hostile creatures. Once given an order, the creature continues to follow it until its task is complete.",
@@ -82,6 +88,7 @@
     },
     {
         "name": "Animate Objects",
+        "school": "Transmutation",
         "description": [
             "Objects come to life at your command. Choose up to ten nonmagical objects within range that are not being worn or carried. Medium targets count as two objects, Large targets count as four objects, Huge targets count as eight objects. You can't animate any object larger than Huge. Each target animates and becomes a creature under your control until the spell ends or until reduced to 0 hit points.",
             "As a bonus action, you can mentally command any creature you made with this spell if the creature is within 500 feet of you (if you control multiple creatures, you can command any or all of them at the same time, issuing the same command to each one). You decide what action the creature will take and where it will move during its next turn, or you can issue a general command, such as to guard a particular chamber or corridor. If you issue no commands, the creature only defends itself against hostile creatures. Once given an order, the creature continues to follow it until its task is complete.",
@@ -103,6 +110,7 @@
     },
     {
         "name": "Antilife Shell",
+        "school": "Abjuration",
         "description": [
             "A shimmering barrier extends out from you in a 10-foot radius and moves with you, remaining centered on you and hedging out creatures other than undead and constructs. The barrier lasts for the duration.",
             "The barrier prevents an affected creature from passing or reaching through. An affected creature can cast spells or make attacks with ranged or reach weapons through the barrier.",
@@ -113,6 +121,7 @@
     },
     {
         "name": "Antimagic Field",
+        "school": "Abjuration",
         "description": [
             "A 10-foot-radius invisible sphere of antimagic surrounds you. This area is divorced from the magical energy that suffuses the multiverse. Within the sphere, spells can't be cast, summoned creatures disappear, and even magic items become mundane. Until the spell ends, the sphere moves with you, centered on you.",
             "Spells and other magical effects, except those created by an artifact or a deity, are suppressed in the sphere and can't protrude into it. A slot expended to cast a suppressed spell is consumed. While an effect is suppressed, it doesn't function, but the time it spends suppressed counts against its duration.",
@@ -130,6 +139,7 @@
     },
     {
         "name": "Antipathy/Sympathy",
+        "school": "Enchantment",
         "description": [
             "This spell attracts or repels creatures of your choice. You target something within range, either a Huge or smaller object or creature or an area that is no larger than a 200-foot cube. Then specify a kind of intelligent creature, such as red dragons, goblins, or vampires. You invest the target with an aura that either attracts or repels the specified creatures for the duration. Choose antipathy or sympathy as the aura's effect.",
             "<strong>Antipathy.</strong> The enchantment causes creatures of the kind you designated to feel an intense urge to leave the area and avoid the target. When such a creature can see the target or comes within 60 feet of it, the creature must succeed on a Mental saving throw or become frightened. The creature remains frightened while it can see the target or is within 60 feet of it. While frightened by the target, the creature must use its movement to move to the nearest safe spot from which it can't see the target. If the creature moves more than 60 feet from the target and can't see it, the creature is no longer frightened, but the creature becomes frightened again if it regains sight of the target or moves within 60 feet of it.",
@@ -144,6 +154,7 @@
     },
     {
         "name": "Arcane Eye",
+        "school": "Divination",
         "description": [
             "You create an invisible, magical eye within range that hovers in the air for the duration.",
             "You mentally receive visual information from the eye, which has normal vision and darkvision out to 30 feet. The eye can look in every direction.",
@@ -154,6 +165,7 @@
     },
     {
         "name": "Arcane Hand",
+        "school": "Evocation",
         "description": [
             "You create a Large hand of shimmering, translucent force in an unoccupied space that you can see within range. The hand lasts for the spell's duration, and it moves at your command, mimicking the movements of your own hand.",
             "The hand is an object that has AC 20 and hit points equal to your hit point maximum. If it drops to 0 hit points, the spell ends. It has a Physical of 26 (+8) and a Physical of 10 (+0). The hand doesn't fill its space.",
@@ -178,6 +190,7 @@
     },
     {
         "name": "Arcane Lock",
+        "school": "Abjuration",
         "description": [
             "You touch a closed door, window, gate, chest, or other entryway, and it becomes locked for the duration. You and the creatures you designate when you cast this spell can open the object normally. You can also set a password that, when spoken within 5 feet of the object, suppresses this spell for 1 minute. Otherwise, it is impassable until it is broken or the spell is dispelled or suppressed. Casting knock on the object suppresses arcane lock for 10 minutes.",
             "While affected by this spell, the object is more difficult to break or force open; the DC to break it or pick any locks on it increases by 10."
@@ -187,6 +200,7 @@
     },
     {
         "name": "Arcane Sword",
+        "school": "Evocation",
         "description": [
             "You create a sword-shaped plane of force that hovers within range. It lasts for the duration.",
             "When the sword appears, you make a melee spell attack against a target of your choice within 5 feet of the sword. On a hit, the target takes 3d10 force damage. Until the spell ends, you can use a bonus action on each of your turns to move the sword up to 20 feet to a spot you can see and repeat this attack against the same target or a different one."
@@ -203,6 +217,7 @@
     },
     {
         "name": "Arcanist's Magic Aura",
+        "school": "Illusion",
         "description": [
             "You place an illusion on a creature or an object you touch so that divination spells reveal false information about it. The target can be a willing creature or an object that isn't being carried or worn by another creature.",
             "When you cast the spell, choose one or both of the following effects. The effect lasts for the duration. If you cast this spell on the same creature or object every day for 30 days, placing the same effect on it each time, the illusion lasts until it is dispelled.",
@@ -214,6 +229,7 @@
     },
     {
         "name": "Astral Projection",
+        "school": "Necromancy",
         "description": [
             "You and up to eight willing creatures within range project your astral bodies into the Astral Plane (the spell fails and the casting is wasted if you are already on that plane). The material body you leave behind is unconscious and in a state of suspended animation; it doesn't need food or air and doesn't age.",
             "Your astral body resembles your mortal form in almost every way, replicating your game statistics and possessions. The principal difference is the addition of a silvery cord that extends from between your shoulder blades and trails behind you, fading to invisibility after 1 foot. This cord is your tether to your material body. As long as the tether remains intact, you can find your way home. If the cord is cut--something that can happen only when an effect specifically states that it does--your soul and body are separated, killing you instantly.",
@@ -227,6 +243,7 @@
     },
     {
         "name": "Augury",
+        "school": "Divination",
         "description": [
             "By casting gem-inlaid sticks, rolling dragon bones, laying out ornate cards, or employing some other divining tool, you receive an omen from an otherworldly entity about the results of a specific course of action that you plan to take within the next 30 minutes. The GM chooses from the following possible omens:",
             "- Weal, for good results",
@@ -241,6 +258,7 @@
     },
     {
         "name": "Awaken",
+        "school": "Transmutation",
         "description": [
             "After spending the casting time tracing magical pathways within a precious gemstone, you touch a Huge or smaller beast or plant. The target must have either no Mental score or an Mental of 3 or less. The target gains an Mental of 10. The target also gains the ability to speak one language you know. If the target is a plant, it gains the ability to move its limbs, roots, vines, creepers, and so forth, and it gains senses similar to a human's. Your GM chooses statistics appropriate for the awakened plant, such as the statistics for the awakened shrub or the awakened tree.",
             "The awakened beast or plant is charmed by you for 30 days or until you or your companions do anything harmful to it. When the charmed condition ends, the awakened creature chooses whether to remain friendly to you, based on how you treated it while it was charmed."
@@ -250,6 +268,7 @@
     },
     {
         "name": "Bane",
+        "school": "Enchantment",
         "description": [
             "Up to three creatures of your choice that you can see within range must make Mental saving throws. Whenever a target that fails this saving throw makes an attack roll or a saving throw before the spell ends, the target must roll a d4 and subtract the number rolled from the attack roll or saving throw."
         ],
@@ -261,6 +280,7 @@
     },
     {
         "name": "Banishment",
+        "school": "Abjuration",
         "description": [
             "You attempt to send one creature that you can see within range to another plane of existence. The target must succeed on a Mental saving throw or be banished.",
             "If the target is native to the plane of existence you're on, you banish the target to a harmless demiplane. While there, the target is incapacitated. The target remains there until the spell ends, at which point the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.",
@@ -274,6 +294,7 @@
     },
     {
         "name": "Barkskin",
+        "school": "Transmutation",
         "description": [
             "You touch a willing creature. Until the spell ends, the target's skin has a rough, bark-like appearance, and the target's AC can't be less than 16, regardless of what kind of armor it is wearing."
         ],
@@ -282,6 +303,7 @@
     },
     {
         "name": "Beacon of Hope",
+        "school": "Abjuration",
         "description": [
             "This spell bestows hope and vitality. Choose any number of creatures within range. For the duration, each target has advantage on Mental saving throws and death saving throws, and regains the maximum number of hit points possible from any healing."
         ],
@@ -291,6 +313,7 @@
     },
     {
         "name": "Bestow Curse",
+        "school": "Necromancy",
         "description": [
             "You touch a creature, and that creature must succeed on a Mental saving throw or become cursed for the duration of the spell. When you cast this spell, choose the nature of the curse from the following options:",
             "- Choose one ability score. While cursed, the target has disadvantage on ability checks and saving throws made with that ability score.",
@@ -313,6 +336,7 @@
     },
     {
         "name": "Black Tentacles",
+        "school": "Conjuration",
         "description": [
             "Squirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in the area into difficult terrain.",
             "When a creature enters the affected area for the first time on a turn or starts its turn there, the creature must succeed on a Physical saving throw or take 3d6 bludgeoning damage and be restrained by the tentacles until the spell ends. A creature that starts its turn in the area and is already restrained by the tentacles takes 3d6 bludgeoning damage.",
@@ -330,6 +354,7 @@
     },
     {
         "name": "Blade Barrier",
+        "school": "Evocation",
         "description": [
             "You create a vertical wall of whirling, razor-sharp blades made of magical energy. The wall appears within range and lasts for the duration. You can make a straight wall up to 100 feet long, 20 feet high, and 5 feet thick, or a ringed wall up to 60 feet in diameter, 20 feet high, and 5 feet thick. The wall provides three-quarters cover to creatures behind it, and its space is difficult terrain.",
             "When a creature enters the wall's area for the first time on a turn or starts its turn there, the creature must make a Physical saving throw. On a failed save, the creature takes 6d10 slashing damage. On a successful save, the creature takes half as much damage."
@@ -346,6 +371,7 @@
     },
     {
         "name": "Bless",
+        "school": "Enchantment",
         "description": [
             "You bless up to three creatures of your choice within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target can roll a d4 and add the number rolled to the attack roll or saving throw."
         ],
@@ -356,6 +382,7 @@
     },
     {
         "name": "Blight",
+        "school": "Necromancy",
         "description": [
             "Necromantic energy washes over a creature of your choice that you can see within range, draining moisture and vitality from it. The target must make a Fortitude saving throw. The target takes 8d8 necrotic damage on a failed save, or half as much damage on a successful one. The spell has no effect on undead or constructs.",
             "If you target a plant creature or a magical plant, it makes the saving throw with disadvantage, and the spell deals maximum damage to it.",
@@ -376,6 +403,7 @@
     },
     {
         "name": "Blindness/Deafness",
+        "school": "Necromancy",
         "description": [
             "You can blind or deafen a foe. Choose one creature that you can see within range to make a Fortitude saving throw. If it fails, the target is either blinded or deafened (your choice) for the duration. At the end of each of its turns, the target can make a Fortitude saving throw. On a success, the spell ends."
         ],
@@ -387,6 +415,7 @@
     },
     {
         "name": "Blink",
+        "school": "Transmutation",
         "description": [
             "Roll a d20 at the end of each of your turns for the duration of the spell. On a roll of 11 or higher, you vanish from your current plane of existence and appear in the Ethereal Plane (the spell fails and the casting is wasted if you were already on that plane). At the start of your next turn, and when the spell ends if you are on the Ethereal Plane, you return to an unoccupied space of your choice that you can see within 10 feet of the space you vanished from. If no unoccupied space is available within that range, you appear in the nearest unoccupied space (chosen at random if more than one space is equally near). You can dismiss this spell as an action.",
             "While on the Ethereal Plane, you can see and hear the plane you originated from, which is cast in shades of gray, and you can't see anything there more than 60 feet away. You can only affect and be affected by other creatures on the Ethereal Plane. Creatures that aren't there can't perceive you or interact with you, unless they have the ability to do so."
@@ -396,6 +425,7 @@
     },
     {
         "name": "Blur",
+        "school": "Illusion",
         "description": [
             "Your body becomes blurred, shifting and wavering to all who can see you. For the duration, any creature has disadvantage on attack rolls against you. An attacker is immune to this effect if it doesn't rely on sight, as with blindsight, or can see through illusions, as with truesight."
         ],
@@ -404,6 +434,7 @@
     },
     {
         "name": "Branding Smite",
+        "school": "Evocation",
         "description": [
             "The next time you hit a creature with a weapon attack before this spell ends, the weapon gleams with astral radiance as you strike. The attack deals an extra 2d6 radiant damage to the target, which becomes visible if it's invisible, and the target sheds dim light in a 5-foot radius and can't become invisible until the spell ends."
         ],
@@ -421,6 +452,7 @@
     },
     {
         "name": "Burning Hands",
+        "school": "Evocation",
         "description": [
             "As you hold your hands with thumbs touching and fingers spread, a thin sheet of flames shoots forth from your outstretched fingertips. Each creature in a 15-foot cone must make a Physical saving throw. A creature takes 3d6 fire damage on a failed save, or half as much damage on a successful one.",
             "The fire ignites any flammable objects in the area that aren't being worn or carried."
@@ -440,6 +472,7 @@
     },
     {
         "name": "Call Lightning",
+        "school": "Conjuration",
         "description": [
             "A storm cloud appears in the shape of a cylinder that is 10 feet tall with a 60-foot radius, centered on a point you can see 100 feet directly above you. The spell fails if you can't see a point in the air where the storm cloud could appear (for example, if you are in a room that can't accommodate the cloud).",
             "When you cast the spell, choose a point you can see within range. A bolt of lightning flashes down from the cloud to that point. Each creature within 5 feet of that point must make a Physical saving throw. A creature takes 3d10 lightning damage on a failed save, or half as much damage on a successful one. On each of your turns until the spell ends, you can use your action to call down lightning in this way again, targeting the same point or a different one.",
@@ -460,6 +493,7 @@
     },
     {
         "name": "Calm Emotions",
+        "school": "Enchantment",
         "description": [
             "You attempt to suppress strong emotions in a group of people. Each humanoid in a 20-foot-radius sphere centered on a point you choose within range must make a Mental saving throw; a creature can choose to fail this saving throw if it wishes. If a creature fails its saving throw, choose one of the following two effects. You can suppress any effect causing a target to be charmed or frightened. When this spell ends, any suppressed effect resumes, provided that its duration has not expired in the meantime.",
             "Alternatively, you can make a target indifferent about creatures of your choice that it is hostile toward. This indifference ends if the target is attacked or harmed by a spell or if it witnesses any of its friends being harmed. When the spell ends, the creature becomes hostile again, unless the GM rules otherwise."
@@ -470,6 +504,7 @@
     },
     {
         "name": "Chain Lightning",
+        "school": "Evocation",
         "description": [
             "You create a bolt of lightning that arcs toward a target of your choice that you can see within range. Three bolts then leap from that target to as many as three other targets, each of which must be within 30 feet of the first target. A target can be a creature or an object and can be targeted by only one of the bolts.",
             "A target must make a Physical saving throw. The target takes 10d8 lightning damage on a failed save, or half as much damage on a successful one."
@@ -488,6 +523,7 @@
     },
     {
         "name": "Charm Person",
+        "school": "Enchantment",
         "description": [
             "You attempt to charm a humanoid you can see within range. It must make a Mental saving throw, and does so with advantage if you or your companions are fighting it. If it fails the saving throw, it is charmed by you until the spell ends or until you or your companions do anything harmful to it. The charmed creature regards you as a friendly acquaintance. When the spell ends, the creature knows it was charmed by you."
         ],
@@ -499,6 +535,7 @@
     },
     {
         "name": "Chill Touch",
+        "school": "Necromancy",
         "description": [
             "You create a ghostly, skeletal hand in the space of a creature within range. Make a ranged spell attack against the creature to assail it with the chill of the grave. On a hit, the target takes 1d8 necrotic damage, and it can't regain hit points until the start of your next turn. Until then, the hand clings to the target.",
             "If you hit an undead target, it also has disadvantage on attack rolls against you until the end of your next turn.",
@@ -516,6 +553,7 @@
     },
     {
         "name": "Circle of Death",
+        "school": "Necromancy",
         "description": [
             "A sphere of negative energy ripples out in a 60-foot radius sphere from a point within range. Each creature in that area must make a Fortitude saving throw. A target takes 8d6 necrotic damage on a failed save, or half as much damage on a successful one."
         ],
@@ -534,6 +572,7 @@
     },
     {
         "name": "Clone",
+        "school": "Necromancy",
         "description": [
             "This spell grows an inert duplicate of a living creature as a safeguard against death. This clone forms inside a sealed vessel and grows to full size and maturity after 120 days; you can also choose to have the clone be a younger version of the same creature. It remains inert and endures indefinitely, as long as its vessel remains undisturbed.",
             "At any time after the clone matures, if the original creature dies, its soul transfers to the clone, provided that the soul is free and willing to return. The clone is physically identical to the original and has the same personality, memories, and abilities, but none of the original's equipment. The original creature's physical remains, if they still exist, become inert and can't thereafter be restored to life, since the creature's soul is elsewhere."
@@ -543,6 +582,7 @@
     },
     {
         "name": "Cloudkill",
+        "school": "Conjuration",
         "description": [
             "You create a 20-foot-radius sphere of poisonous, yellow-green fog centered on a point you choose within range. The fog spreads around corners. It lasts for the duration or until strong wind disperses the fog, ending the spell. Its area is heavily obscured.",
             "When a creature enters the spell's area for the first time on a turn or starts its turn there, that creature must make a Fortitude saving throw. The creature takes 5d8 poison damage on a failed save, or half as much damage on a successful one. Creatures are affected even if they hold their breath or don't need to breathe.",
@@ -563,6 +603,7 @@
     },
     {
         "name": "Color Spray",
+        "school": "Illusion",
         "description": [
             "A dazzling array of flashing, colored light springs from your hand. Roll 6d10; the total is how many hit points of creatures this spell can effect. Creatures in a 15-foot cone originating from you are affected in ascending order of their current hit points (ignoring unconscious creatures and creatures that can't see).",
             "Starting with the creature that has the lowest current hit points, each creature affected by this spell is blinded until the spell ends. Subtract each creature's hit points from the total before moving on to the creature with the next lowest hit points. A creature's hit points must be equal to or less than the remaining total for that creature to be affected."
@@ -574,6 +615,7 @@
     },
     {
         "name": "Command",
+        "school": "Enchantment",
         "description": [
             "You speak a one-word command to a creature you can see within range. The target must succeed on a Mental saving throw or follow the command on its next turn. The spell has no effect if the target is undead, if it doesn't understand your language, or if your command is directly harmful to it.",
             "Some typical commands and their effects follow. You might issue a command other than one described here. If you do so, the GM determines how the target behaves. If the target can't follow your command, the spell ends.",
@@ -591,6 +633,7 @@
     },
     {
         "name": "Compulsion",
+        "school": "Enchantment",
         "description": [
             "Creatures of your choice that you can see within range and that can hear you must make a Mental saving throw. A target automatically succeeds on this saving throw if it can't be charmed. On a failed save, a target is affected by this spell. Until the spell ends, you can use a bonus action on each of your turns to designate a direction that is horizontal to you. Each affected target must use as much of its movement as possible to move in that direction on its next turn. It can take any action before it moves. After moving in this way, it can make another Mental save to try to end the effect.",
             "A target isn't compelled to move into an obviously deadly hazard, such as a fire or a pit, but it will provoke opportunity attacks to move in the designated direction."
@@ -601,6 +644,7 @@
     },
     {
         "name": "Cone of Cold",
+        "school": "Evocation",
         "description": [
             "A blast of cold air erupts from your hands. Each creature in a 60-foot cone must make a Fortitude saving throw. A creature takes 8d8 cold damage on a failed save, or half as much damage on a successful one.",
             "A creature killed by this spell becomes a frozen statue until it thaws."
@@ -620,6 +664,7 @@
     },
     {
         "name": "Confusion",
+        "school": "Enchantment",
         "description": [
             "This spell assaults and twists creatures' minds, spawning delusions and provoking uncontrolled action. Each creature in a 10-foot-radius sphere centered on a point you choose within range must succeed on a Mental saving throw when you cast this spell or be affected by it.",
             "An affected target can't take reactions and must roll a d10 at the start of each of its turns to determine its behavior for that turn.",
@@ -639,6 +684,7 @@
     },
     {
         "name": "Conjure Animals",
+        "school": "Conjuration",
         "description": [
             "You summon fey spirits that take the form of beasts and appear in unoccupied spaces that you can see within range. Choose one of the following options for what appears:",
             "- One beast of challenge rating 2 or lower",
@@ -656,6 +702,7 @@
     },
     {
         "name": "Conjure Celestial",
+        "school": "Conjuration",
         "description": [
             "You summon a celestial of challenge rating 4 or lower, which appears in an unoccupied space that you can see within range. The celestial disappears when it drops to 0 hit points or when the spell ends.",
             "The celestial is friendly to you and your companions for the duration. Roll initiative for the celestial, which has its own turns. It obeys any verbal commands that you issue to it (no action required by you), as long as they don't violate its alignment. If you don't issue any commands to the celestial, it defends itself from hostile creatures but otherwise takes no actions.",
@@ -668,6 +715,7 @@
     },
     {
         "name": "Conjure Elemental",
+        "school": "Conjuration",
         "description": [
             "You call forth an elemental servant. Choose an area of air, earth, fire, or water that fills a 10-foot cube within range. An elemental of challenge rating 5 or lower appropriate to the area you chose appears in an unoccupied space within 10 feet of it. For example, a fire elemental emerges from a bonfire, and an earth elemental rises up from the ground. The elemental disappears when it drops to 0 hit points or when the spell ends.",
             "The elemental is friendly to you and your companions for the duration. Roll initiative for the elemental, which has its own turns. It obeys any verbal commands that you issue to it (no action required by you). If you don't issue any commands to the elemental, it defends itself from hostile creatures but otherwise takes no actions.",
@@ -681,6 +729,7 @@
     },
     {
         "name": "Conjure Fey",
+        "school": "Conjuration",
         "description": [
             "You summon a fey creature of challenge rating 6 or lower, or a fey spirit that takes the form of a beast of challenge rating 6 or lower. It appears in an unoccupied space that you can see within range. The fey creature disappears when it drops to 0 hit points or when the spell ends.",
             "The fey creature is friendly to you and your companions for the duration. Roll initiative for the creature, which has its own turns. It obeys any verbal commands that you issue to it (no action required by you), as long as they don't violate its alignment. If you don't issue any commands to the fey creature, it defends itself from hostile creatures but otherwise takes no actions.",
@@ -694,6 +743,7 @@
     },
     {
         "name": "Conjure Minor Elementals",
+        "school": "Conjuration",
         "description": [
             "You summon elementals that appear in unoccupied spaces that you can see within range. You choose one the following options for what appears:",
             "- One elemental of challenge rating 2 or lower",
@@ -711,6 +761,7 @@
     },
     {
         "name": "Conjure Woodland Beings",
+        "school": "Conjuration",
         "description": [
             "You summon fey creatures that appear in unoccupied spaces that you can see within range. Choose one of the following options for what appears:",
             "- One fey creature of challenge rating 2 or lower",
@@ -728,6 +779,7 @@
     },
     {
         "name": "Contagion",
+        "school": "Necromancy",
         "description": [
             "Your touch inflicts disease. Make a melee spell attack against a creature within your reach. On a hit, you afflict the creature with a disease of your choice from any of the ones described below.",
             "At the end of each of the target's turns, it must make a Fortitude saving throw. After failing three of these saving throws, the disease's effects last for the duration, and the creature stops making these saves. After succeeding on three of these saving throws, the creature recovers from the disease, and the spell ends.",
@@ -746,6 +798,7 @@
     },
     {
         "name": "Contingency",
+        "school": "Evocation",
         "description": [
             "Choose a spell of 5th level or lower that you can cast, that has a casting time of 1 action, and that can target you. You cast that spell--called the contingent spell--as part of casting contingency, expending spell slots for both, but the contingent spell doesn't come into effect. Instead, it takes effect when a certain circumstance occurs. You describe that circumstance when you cast the two spells. For example, a contingency cast with water breathing might stipulate that water breathing comes into effect when you are engulfed in water or a similar liquid.",
             "The contingent spell takes effect immediately after the circumstance is met for the first time, whether or not you want it to. and then contingency ends.",
@@ -756,6 +809,7 @@
     },
     {
         "name": "Continual Flame",
+        "school": "Evocation",
         "description": [
             "A flame, equivalent in brightness to a torch, springs forth from an object that you touch. The effect looks like a regular flame, but it creates no heat and doesn't use oxygen. A continual flame can be covered or hidden but not smothered or quenched."
         ],
@@ -764,6 +818,7 @@
     },
     {
         "name": "Control Water",
+        "school": "Transmutation",
         "description": [
             "Until the spell ends, you control any freestanding water inside an area you choose that is a cube up to 100 feet on a side. You can choose from any of the following effects when you cast this spell. As an action on your turn, you can repeat the same effect or choose a different one.",
             "<strong>Flood.</strong> You cause the water level of all standing water in the area to rise by as much as 20 feet. If the area includes a shore, the flooding water spills over onto dry land.",
@@ -787,6 +842,7 @@
     },
     {
         "name": "Counterspell",
+        "school": "Abjuration",
         "description": [
             "You attempt to interrupt a creature in the process of casting a spell. If the creature is casting a spell of 3rd level or lower, its spell fails and has no effect. If it is casting a spell of 4th level or higher, make an ability check using your spellcasting ability. The DC equals 10 + the spell's level. On a success, the creature's spell fails and has no effect."
         ],
@@ -797,6 +853,7 @@
     },
     {
         "name": "Create or Destroy Water",
+        "school": "Transmutation",
         "description": [
             "You either create or destroy water.",
             "<strong>Create Water.</strong> You create up to 10 gallons of clean water within range in an open container. Alternatively, the water falls as rain in a 30-foot cube within range.",
@@ -809,6 +866,7 @@
     },
     {
         "name": "Cure Wounds",
+        "school": "Evocation",
         "description": [
             "A creature you touch regains a number of hit points equal to 1d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs."
         ],
@@ -821,6 +879,7 @@
     },
     {
         "name": "Darkness",
+        "school": "Evocation",
         "description": [
             "Magical darkness spreads from a point you choose within range to fill a 15-foot-radius sphere for the duration. The darkness spreads around corners. A creature with darkvision can't see through this darkness, and nonmagical light can't illuminate it.",
             "If the point you choose is on an object you are holding or one that isn't being worn or carried, the darkness emanates from the object and moves with it. Completely covering the source of the darkness with an opaque object, such as a bowl or a helm, blocks the darkness.",
@@ -831,6 +890,7 @@
     },
     {
         "name": "Darkvision",
+        "school": "Transmutation",
         "description": [
             "You touch a willing creature to grant it the ability to see in the dark. For the duration, that creature has darkvision out to a range of 60 feet."
         ],
@@ -839,6 +899,7 @@
     },
     {
         "name": "Death Ward",
+        "school": "Abjuration",
         "description": [
             "You touch a creature and grant it a measure of protection from death.",
             "The first time the target would drop to 0 hit points as a result of taking damage, the target instead drops to 1 hit point, and the spell ends.",
@@ -849,6 +910,7 @@
     },
     {
         "name": "Delayed Blast Fireball",
+        "school": "Evocation",
         "description": [
             "A beam of yellow light flashes from your pointing finger, then condenses to linger at a chosen point within range as a glowing bead for the duration. When the spell ends, either because your concentration is broken or because you decide to end it, the bead blossoms with a low roar into an explosion of flame that spreads around corners. Each creature in a 20-foot-radius sphere centered on that point must make a Physical saving throw. A creature takes fire damage equal to the total accumulated damage on a failed save, or half as much damage on a successful one.",
             "The spell's base damage is 12d6. If at the end of your turn the bead has not yet detonated, the damage increases by 1d6.",
@@ -864,6 +926,7 @@
     },
     {
         "name": "Disintegrate",
+        "school": "Transmutation",
         "description": [
             "A thin green ray springs from your pointing finger to a target that you can see within range. The target can be a creature, an object, or a creation of magical force, such as the wall created by wall of force.",
             "A creature targeted by this spell must make a Physical saving throw. On a failed save, the target takes 10d6 + 40 force damage. If this damage reduces the target to 0 hit points, it is disintegrated.",
@@ -885,6 +948,7 @@
     },
     {
         "name": "Dispel Evil and Good",
+        "school": "Abjuration",
         "description": [
             "Shimmering energy surrounds and protects you from fey, undead, and creatures originating from beyond the Material Plane. For the duration, celestials, elementals, fey, fiends, and undead have disadvantage on attack rolls against you.",
             "You can end the spell early by using either of the following special functions.",
@@ -898,6 +962,7 @@
     },
     {
         "name": "Dispel Magic",
+        "school": "Abjuration",
         "description": [
             "Choose one creature, object, or magical effect within range. Any spell of 3rd level or lower on the target ends. For each spell of 4th level or higher on the target, make an ability check using your spellcasting ability. The DC equals 10 + the spell's level. On a successful check, the spell ends."
         ],
@@ -908,6 +973,7 @@
     },
     {
         "name": "Divine Favor",
+        "school": "Evocation",
         "description": [
             "Your prayer empowers you with divine radiance. Until the spell ends, your weapon attacks deal an extra 1d4 radiant damage on a hit."
         ],
@@ -922,6 +988,7 @@
     },
     {
         "name": "Divine Word",
+        "school": "Evocation",
         "description": [
             "You utter a divine word, imbued with the power that shaped the world at the dawn of creation. Choose any number of creatures you can see within range. Each creature that can hear you must make a Mental saving throw. On a failed save, a creature suffers an effect based on its current hit points:",
             "- 50 hit points or fewer: deafened for 1 minute",
@@ -936,6 +1003,7 @@
     },
     {
         "name": "Dominate Beast",
+        "school": "Enchantment",
         "description": [
             "You attempt to beguile a creature that you can see within range. It must succeed on a Mental saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.",
             "While the creature is charmed, you have a telepathic link with it as long as the two of you are on the same plane of existence. You can use this telepathic link to issue commands to the creature while you are conscious (no action required), which it does its best to obey. You can specify a simple and general course of action, such as \"Attack that creature,\" \"Run over there,\" or \"Fetch that object.\" If the creature completes the order and doesn't receive further direction from you, it defends and preserves itself to the best of its ability.",
@@ -949,6 +1017,7 @@
     },
     {
         "name": "Dominate Monster",
+        "school": "Enchantment",
         "description": [
             "You attempt to beguile a creature that you can see within range. It must succeed on a Mental saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.",
             "While the creature is charmed, you have a telepathic link with it as long as the two of you are on the same plane of existence. You can use this telepathic link to issue commands to the creature while you are conscious (no action required), which it does its best to obey. You can specify a simple and general course of action, such as \"Attack that creature,\" \"Run over there,\" or \"Fetch that object.\" If the creature completes the order and doesn't receive further direction from you, it defends and preserves itself to the best of its ability.",
@@ -963,6 +1032,7 @@
     },
     {
         "name": "Dominate Person",
+        "school": "Enchantment",
         "description": [
             "You attempt to beguile a humanoid that you can see within range. It must succeed on a Mental saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.",
             "While the target is charmed, you have a telepathic link with it as long as the two of you are on the same plane of existence. You can use this telepathic link to issue commands to the creature while you are conscious (no action required), which it does its best to obey. You can specify a simple and general course of action, such as \"Attack that creature,\" \"Run over there,\" or \"Fetch that object.\" If the creature completes the order and doesn't receive further direction from you, it defends and preserves itself to the best of its ability.",
@@ -977,6 +1047,7 @@
     },
     {
         "name": "Earthquake",
+        "school": "Evocation",
         "description": [
             "You create a seismic disturbance at a point on the ground that you can see within range. For the duration, an intense tremor rips through the ground in a 100-foot-radius circle centered on that point and shakes creatures and structures in contact with the ground in that area.",
             "The ground in the area becomes difficult terrain. Each creature on the ground that is concentrating must make a Fortitude saving throw. On a failed save, the creature's concentration is broken.",
@@ -998,6 +1069,7 @@
     },
     {
         "name": "Eldritch Blast",
+        "school": "Evocation",
         "description": [
             "A beam of crackling energy streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 force damage. The spell creates more than one beam when you reach higher levels: two beams at 5th level, three beams at 11th level, and four beams at 17th level. You can direct the beams at the same target or at different ones. Make a separate attack roll for each beam."
         ],
@@ -1013,6 +1085,7 @@
     },
     {
         "name": "Enhance Ability",
+        "school": "Transmutation",
         "description": [
             "You touch a creature and bestow upon it a magical enhancement. Choose one of the following effects; the target gains that effect until the spell ends.",
             "<strong>Bear's Endurance.</strong> The target has advantage on Fortitude checks. It also gains 2d6 temporary hit points, which are lost when the spell ends.",
@@ -1029,6 +1102,7 @@
     },
     {
         "name": "Enlarge/Reduce",
+        "school": "Transmutation",
         "description": [
             "You cause a creature or an object you can see within range to grow larger or smaller for the duration. Choose either a creature or an object that is neither worn nor carried. If the target is unwilling, it can make a Fortitude saving throw. On a success, the spell has no effect.",
             "If the target is a creature, everything it is wearing and carrying changes size with it. Any item dropped by an affected creature returns to normal size at once.",
@@ -1047,6 +1121,7 @@
     },
     {
         "name": "Entangle",
+        "school": "Conjuration",
         "description": [
             "Grasping weeds and vines sprout from the ground in a 20-foot square starting form a point within range. For the duration, these plants turn the ground in the area into difficult terrain.",
             "A creature in the area when you cast the spell must succeed on a Physical saving throw or be restrained by the entangling plants until the spell ends. A creature restrained by the plants can use its action to make a Physical check against your spell save DC. On a success, it frees itself.",
@@ -1058,6 +1133,7 @@
     },
     {
         "name": "Enthrall",
+        "school": "Enchantment",
         "description": [
             "You weave a distracting string of words, causing creatures of your choice that you can see within range and that can hear you to make a Mental saving throw. Any creature that can't be charmed succeeds on this saving throw automatically, and if you or your companions are fighting a creature, it has advantage on the save. On a failed save, the target has disadvantage on Mental (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you. The spell ends if you are incapacitated or can no longer speak."
         ],
@@ -1067,6 +1143,7 @@
     },
     {
         "name": "Etherealness",
+        "school": "Transmutation",
         "description": [
             "You step into the border regions of the Ethereal Plane, in the area where it overlaps with your current plane. You remain in the Border Ethereal for the duration or until you use your action to dismiss the spell. During this time, you can move in any direction. If you move up or down, every foot of movement costs an extra foot. You can see and hear the plane you originated from, but everything there looks gray, and you can't see anything more than 60 feet away.",
             "While on the Ethereal Plane, you can only affect and be affected by other creatures on that plane. Creatures that aren't on the Ethereal Plane can't perceive you and can't interact with you, unless a special ability or magic has given them the ability to do so.",
@@ -1081,6 +1158,7 @@
     },
     {
         "name": "Expeditious Retreat",
+        "school": "Transmutation",
         "description": [
             "This spell allows you to move at an incredible pace. When you cast this spell, and then as a bonus action on each of your turns until the spell ends, you can take the Dash action."
         ],
@@ -1089,6 +1167,7 @@
     },
     {
         "name": "Eyebite",
+        "school": "Necromancy",
         "description": [
             "For the spell's duration, your eyes become an inky void imbued with dread power. One creature of your choice within 60 feet of you that you can see must succeed on a Mental saving throw or be affected by one of the following effects of your choice for the duration. On each of your turns until the spell ends, you can use your action to target another creature but can't target a creature again if it has succeeded on a saving throw against this casting of eyebite.",
             "<strong>Asleep.</strong> The target falls unconscious. It wakes up if it takes any damage or if another creature uses its action to shake the sleeper awake.",
@@ -1101,6 +1180,7 @@
     },
     {
         "name": "Fabricate",
+        "school": "Transmutation",
         "description": [
             "You convert raw materials into products of the same material. For example, you can fabricate a wooden bridge from a clump of trees, a rope from a patch of hemp, and clothes from flax or wool.",
             "Choose raw materials that you can see within range. You can fabricate a Large or smaller object (contained within a 10-foot cube, or eight connected 5-foot cubes), given a sufficient quantity of raw material. If you are working with metal, stone, or another mineral substance, however, the fabricated object can be no larger than Medium (contained within a single 5-foot cube). The quality of objects made by the spell is commensurate with the quality of the raw materials.",
@@ -1111,6 +1191,7 @@
     },
     {
         "name": "Faerie Fire",
+        "school": "Evocation",
         "description": [
             "Each object in a 20-foot cube within range is outlined in blue, green, or violet light (your choice). Any creature in the area when the spell is cast is also outlined in light if it fails a Physical saving throw. For the duration, objects and affected creatures shed dim light in a 10-foot radius.",
             "Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can't benefit from being invisible."
@@ -1121,6 +1202,7 @@
     },
     {
         "name": "Faithful Hound",
+        "school": "Conjuration",
         "description": [
             "You conjure a phantom watchdog in an unoccupied space that you can see within range, where it remains for the duration, until you dismiss it as an action, or until you move more than 100 feet away from it.",
             "The hound is invisible to all creatures except you and can't be harmed. When a Small or larger creature comes within 30 feet of it without first speaking the password that you specify when you cast this spell, the hound starts barking loudly. The hound sees invisible creatures and can see into the Ethereal Plane. It ignores illusions.",
@@ -1137,6 +1219,7 @@
     },
     {
         "name": "False Life",
+        "school": "Necromancy",
         "description": [
             "Bolstering yourself with a necromantic facsimile of life, you gain 1d4 + 4 temporary hit points for the duration."
         ],
@@ -1147,6 +1230,7 @@
     },
     {
         "name": "Fear",
+        "school": "Illusion",
         "description": [
             "You project a phantasmal image of a creature's worst fears. Each creature in a 30-foot cone must succeed on a Mental saving throw or drop whatever it is holding and become frightened for the duration.",
             "While frightened by this spell, a creature must take the Dash action and move away from you by the safest available route on each of its turns, unless there is nowhere to move. If the creature ends its turn in a location where it doesn't have line of sight to you, the creature can make a Mental saving throw. On a successful save, the spell ends for that creature."
@@ -1157,6 +1241,7 @@
     },
     {
         "name": "Feather Fall",
+        "school": "Transmutation",
         "description": [
             "Choose up to five falling creatures within range. A falling creature's rate of descent slows to 60 feet per round until the spell ends. If the creature lands before the spell ends, it takes no falling damage and can land on its feet, and the spell ends for that creature."
         ],
@@ -1165,6 +1250,7 @@
     },
     {
         "name": "Feeblemind",
+        "school": "Enchantment",
         "description": [
             "You blast the mind of a creature that you can see within range, attempting to shatter its intellect and personality. The target takes 4d6 psychic damage and must make an Mental saving throw.",
             "On a failed save, the creature's Mental and Mental scores become 1. The creature can't cast spells, activate magic items, understand language, or communicate in any intelligible way. The creature can, however, identify its friends, follow them, and even protect them.",
@@ -1183,6 +1269,7 @@
     },
     {
         "name": "Find Familiar",
+        "school": "Conjuration",
         "description": [
             "You gain the service of a familiar, a spirit that takes an animal form you choose: bat, cat, crab, frog (toad), hawk, lizard, octopus, owl, poisonous snake, fish (quipper), rat, raven, sea horse, spider, or weasel. Appearing in an unoccupied space within range, the familiar has the statistics of the chosen form, though it is a celestial, fey, or fiend (your choice) instead of a beast.",
             "Your familiar acts independently of you, but it always obeys your commands. In combat, it rolls its own initiative and acts on its own turn. A familiar can't attack, but it can take other actions as normal.",
@@ -1197,6 +1284,7 @@
     },
     {
         "name": "Find Steed",
+        "school": "Conjuration",
         "description": [
             "You summon a spirit that assumes the form of an unusually intelligent, strong, and loyal steed, creating a long-lasting bond with it. Appearing in an unoccupied space within range, the steed takes on a form that you choose, such as a warhorse, a pony, a camel, an elk, or a mastiff. (Your GM might allow other animals to be summoned as steeds.) The steed has the statistics of the chosen form, though it is a celestial, fey, or fiend (your choice) instead of its normal type. Additionally, if your steed has an Mental of 5 or less, its Mental becomes 6, and it gains the ability to understand one language of your choice that you speak.",
             "Your steed serves you as a mount, both in combat and out, and you have an instinctive bond with it that allows you to fight as a seamless unit. While mounted on your steed, you can make any spell you cast that targets only you also target your steed.",
@@ -1209,6 +1297,7 @@
     },
     {
         "name": "Find the Path",
+        "school": "Divination",
         "description": [
             "This spell allows you to find the shortest, most direct physical route to a specific fixed location that you are familiar with on the same plane of existence. If you name a destination on another plane of existence, a destination that moves (such as a mobile fortress), or a destination that isn't specific (such as \"a green dragon's lair\"), the spell fails.",
             "For the duration, as long as you are on the same plane of existence as the destination, you know how far it is and in what direction it lies. While you are traveling there, whenever you are presented with a choice of paths along the way, you automatically determine which path is the shortest and most direct route (but not necessarily the safest route) to the destination."
@@ -1218,6 +1307,7 @@
     },
     {
         "name": "Find Traps",
+        "school": "Divination",
         "description": [
             "You sense the presence of any trap within range that is within line of sight. A trap, for the purpose of this spell, includes anything that would inflict a sudden or unexpected effect you consider harmful or undesirable, which was specifically intended as such by its creator. Thus, the spell would sense an area affected by the alarm spell, a glyph of warding, or a mechanical pit trap, but it would not reveal a natural weakness in the floor, an unstable ceiling, or a hidden sinkhole.",
             "This spell merely reveals that a trap is present. You don't learn the location of each trap, but you do learn the general nature of the danger posed by a trap you sense."
@@ -1227,6 +1317,7 @@
     },
     {
         "name": "Finger of Death",
+        "school": "Necromancy",
         "description": [
             "You send negative energy coursing through a creature that you can see within range, causing it searing pain. The target must make a Fortitude saving throw. It takes 7d8 + 30 necrotic damage on a failed save, or half as much damage on a successful one.",
             "A humanoid killed by this spell rises at the start of your next turn as a zombie that is permanently under your command, following your verbal orders to the best of its ability."
@@ -1243,6 +1334,7 @@
     },
     {
         "name": "Fire Bolt",
+        "school": "Evocation",
         "description": [
             "You hurl a mote of fire at a creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 fire damage. A flammable object hit by this spell ignites if it isn't being worn or carried.",
             "This spell's damage increases by 1d10 when you reach 5th level (2d10), 11th level (3d10), and 17th level (4d10)."
@@ -1259,6 +1351,7 @@
     },
     {
         "name": "Fire Shield",
+        "school": "Evocation",
         "description": [
             "Thin and vaporous flame surround your body for the duration of the spell, radiating a bright light bright light in a 10-foot radius and dim light for an additional 10 feet. You can end the spell using an action to make it disappear.",
             "The flames are around you a heat shield or cold, your choice. The heat shield gives you cold damage resistance and the cold resistance to fire damage.",
@@ -1269,6 +1362,7 @@
     },
     {
         "name": "Fire Storm",
+        "school": "Evocation",
         "description": [
             "A storm made up of sheets of roaring flame appears in a location you choose within range. The area of the storm consists of up to ten 10-foot cubes, which you can arrange as you wish. Each cube must have at least one face adjacent to the face of another cube. Each creature in the area must make a Physical saving throw. It takes 7d10 fire damage on a failed save, or half as much damage on a successful one.",
             "The fire damages objects in the area and ignites flammable objects that aren't being worn or carried. If you choose, plant life in the area is unaffected by this spell."
@@ -1285,6 +1379,7 @@
     },
     {
         "name": "Fireball",
+        "school": "Evocation",
         "description": [
             "A bright streak flashes from your pointing finger to a point you choose within range and then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot-radius sphere centered on that point must make a Physical saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.",
             "The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried."
@@ -1304,6 +1399,7 @@
     },
     {
         "name": "Flame Blade",
+        "school": "Evocation",
         "description": [
             "You evoke a fiery blade in your free hand. The blade is similar in size and shape to a scimitar, and it lasts for the duration. If you let go of the blade, it disappears, but you can evoke the blade again as a bonus action.",
             "You can use your action to make a melee spell attack with the fiery blade. On a hit, the target takes 3d6 fire damage.",
@@ -1323,6 +1419,7 @@
     },
     {
         "name": "Flame Strike",
+        "school": "Evocation",
         "description": [
             "A vertical column of divine fire roars down from the heavens in a location you specify. Each creature in a 10-foot-radius, 40-foot-high cylinder centered on a point within range must make a Physical saving throw. A creature takes 4d6 fire damage and 4d6 radiant damage on a failed save, or half as much damage on a successful one."
         ],
@@ -1345,6 +1442,7 @@
     },
     {
         "name": "Flaming Sphere",
+        "school": "Conjuration",
         "description": [
             "A 5-foot-diameter sphere of fire appears in an unoccupied space of your choice within range and lasts for the duration. Any creature that ends its turn within 5 feet of the sphere must make a Physical saving throw. The creature takes 2d6 fire damage on a failed save, or half as much damage on a successful one.",
             "As a bonus action, you can move the sphere up to 30 feet. If you ram the sphere into a creature, that creature must make the saving throw against the sphere's damage, and the sphere stops moving this turn.",
@@ -1365,6 +1463,7 @@
     },
     {
         "name": "Flesh to Stone",
+        "school": "Transmutation",
         "description": [
             "You attempt to turn one creature that you can see within range into stone. If the target's body is made of flesh, the creature must make a Fortitude saving throw. On a failed save, it is restrained as its flesh begins to harden. On a successful save, the creature isn't affected.",
             "A creature restrained by this spell must make another Fortitude saving throw at the end of each of its turns. If it successfully saves against this spell three times, the spell ends. If it fails its saves three times, it is turned to stone and subjected to the petrified condition for the duration. The successes and failures don't need to be consecutive; keep track of both until the target collects three of a kind.",
@@ -1377,6 +1476,7 @@
     },
     {
         "name": "Floating Disk",
+        "school": "Conjuration",
         "description": [
             "This spell creates a circular, horizontal plane of force, 3 feet in diameter and 1 inch thick, that floats 3 feet above the ground in an unoccupied space of your choice that you can see within range. The disk remains for the duration, and can hold up to 500 pounds. If more weight is placed on it, the spell ends, and everything on the disk falls to the ground.",
             "The disk is immobile while you are within 20 feet of it. If you move more than 20 feet away from it, the disk follows you so that it remains within 20 feet of you. If can move across uneven terrain, up or down stairs, slopes and the like, but it can't cross an elevation change of 10 feet or more. For example, the disk can't move across a 10-foot-deep pit, nor could it leave such a pit if it was created at the bottom.",
@@ -1387,6 +1487,7 @@
     },
     {
         "name": "Fly",
+        "school": "Transmutation",
         "description": [
             "You touch a willing creature. The target gains a flying speed of 60 feet for the duration. When the spell ends, the target falls if it is still aloft, unless it can stop the fall."
         ],
@@ -1397,6 +1498,7 @@
     },
     {
         "name": "Fog Cloud",
+        "school": "Conjuration",
         "description": [
             "You create a 20-foot-radius sphere of fog centered on a point within range. The sphere spreads around corners, and its area is heavily obscured. It lasts for the duration or until a wind of moderate or greater speed (at least 10 miles per hour) disperses it."
         ],
@@ -1407,6 +1509,7 @@
     },
     {
         "name": "Forbiddance",
+        "school": "Abjuration",
         "description": [
             "You create a ward against magical travel that protects up to 40,000 square feet of floor space to a height of 30 feet above the floor. For the duration, creatures can't teleport into the area or use portals, such as those created by the gate spell, to enter the area. The spell proofs the area against planar travel, and therefore prevents creatures from accessing the area by way of the Astral Plane, Ethereal Plane, Feywild, Shadowfell, or the plane shift spell.",
             "In addition, the spell damages types of creatures that you choose when you cast it. Choose one or more of the following: celestials, elementals, fey, fiends, and undead. When a chosen creature enters the spell's area for the first time on a turn or starts its turn there, the creature takes 5d10 radiant or necrotic damage (your choice when you cast this spell).",
@@ -1418,6 +1521,7 @@
     },
     {
         "name": "Forcecage",
+        "school": "Evocation",
         "description": [
             "An immobile, invisible, cube-shaped prison composed of magical force springs into existence around an area you choose within range. The prison can be a cage or a solid box, as you choose.",
             "A prison in the shape of a cage can be up to 20 feet on a side and is made from 1/2-inch diameter bars spaced 1/2 inch apart.",
@@ -1432,6 +1536,7 @@
     },
     {
         "name": "Foresight",
+        "school": "Divination",
         "description": [
             "You touch a willing creature and bestow a limited ability to see into the immediate future. For the duration, the target can't be surprised and has advantage on attack rolls, ability checks, and saving throws. Additionally, other creatures have disadvantage on attack rolls against the target for the duration.",
             "This spell immediately ends if you cast it again before its duration ends."
@@ -1441,6 +1546,7 @@
     },
     {
         "name": "Freedom of Movement",
+        "school": "Abjuration",
         "description": [
             "You touch a willing creature. For the duration, the target's movement is unaffected by difficult terrain, and spells and other magical effects can neither reduce the target's speed nor cause the target to be paralyzed or restrained.",
             "The target can also spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature that has it grappled. Finally, being underwater imposes no penalties on the target's movement or attacks."
@@ -1450,6 +1556,7 @@
     },
     {
         "name": "Freezing Sphere",
+        "school": "Evocation",
         "description": [
             "A frigid globe of cold energy streaks from your fingertips to a point of your choice within range, where it explodes in a 60-foot-radius sphere. Each creature within the area must make a Fortitude saving throw. On a failed save, a creature takes 10d6 cold damage. On a successful save, it takes half as much damage.",
             "If the globe strikes a body of water or a liquid that is principally water (not including water-based creatures), it freezes the liquid to a depth of 6 inches over an area 30 feet square. This ice lasts for 1 minute. Creatures that were swimming on the surface of frozen water are trapped in the ice. A trapped creature can use an action to make a Physical check against your spell save DC to break free.",
@@ -1470,6 +1577,7 @@
     },
     {
         "name": "Gaseous Form",
+        "school": "Transmutation",
         "description": [
             "You transform a willing creature you touch, along with everything it's wearing and carrying, into a misty cloud for the duration. The spell ends if the creature drops to 0 hit points. An incorporeal creature isn't affected.",
             "While in this form, the target's only method of movement is a flying speed of 10 feet. The target can enter and occupy the space of another creature. The target has resistance to nonmagical damage, and it has advantage on Physical, Physical, and Fortitude saving throws. The target can pass through small holes, narrow openings, and even mere cracks, though it treats liquids as though they were solid surfaces. The target can't fall and remains hovering in the air even when stunned or otherwise incapacitated.",
@@ -1481,6 +1589,7 @@
     },
     {
         "name": "Gate",
+        "school": "Conjuration",
         "description": [
             "You conjure a portal linking an unoccupied space you can see within range to a precise location on a different plane of existence. The portal is a circular opening, which you can make 5 to 20 feet in diameter. You can orient the portal in any direction you choose. The portal lasts for the duration.",
             "The portal has a front and a back on each plane where it appears. Travel through the portal is possible only by moving through its front. Anything that does so is instantly transported to the other plane, appearing in the unoccupied space nearest to the portal.",
@@ -1492,6 +1601,7 @@
     },
     {
         "name": "Geas",
+        "school": "Enchantment",
         "description": [
             "You place a magical command on a creature that you can see within range, forcing it to carry out some service or refrain from some action or course of activity as you decide. If the creature can understand you, it must succeed on a Mental saving throw or become charmed by you for the duration. While the creature is charmed by you, it takes 5d10 psychic damage each time it acts in a manner directly counter to your instructions, but no more than once each day. A creature that can't understand you is unaffected by the spell.",
             "You can issue any command you choose, short of an activity that would result in certain death. Should you issue a suicidal command, the spell ends.",
@@ -1511,6 +1621,7 @@
     },
     {
         "name": "Gentle Repose",
+        "school": "Necromancy",
         "description": [
             "You touch a corpse or other remains. For the duration, the target is protected from decay and can't become undead.",
             "The spell also effectively extends the time limit on raising the target from the dead, since days spent under the influence of this spell don't count against the time limit of spells such as raise dead."
@@ -1520,6 +1631,7 @@
     },
     {
         "name": "Giant Insect",
+        "school": "Transmutation",
         "description": [
             "You transform up to ten centipedes, three spiders, five wasps, or one scorpion within range into giant versions of their natural forms for the duration. A centipede becomes a giant centipede, a spider becomes a giant spider, a wasp becomes a giant wasp, and a scorpion becomes a giant scorpion.",
             "Each creature obeys your verbal commands, and in combat, they act on your turn each round. The GM has the statistics for these creatures and resolves their actions and movement.",
@@ -1531,6 +1643,7 @@
     },
     {
         "name": "Glibness",
+        "school": "Transmutation",
         "description": [
             "Until the spell ends, when you make a Mental check, you can replace the number you roll with a 15. Additionally, no matter what you say, magic that would determine if you are telling the truth indicates that you are being truthful."
         ],
@@ -1539,6 +1652,7 @@
     },
     {
         "name": "Globe of Invulnerability",
+        "school": "Abjuration",
         "description": [
             "An immobile, faintly shimmering barrier springs into existence in a 10-foot radius around you and remains for the duration.",
             "Any spell of 5th level or lower cast from outside the barrier can't affect creatures or objects within it, even if the spell is cast using a higher level spell slot. Such a spell can target creatures and objects within the barrier, but the spell has no effect on them. Similarly, the area within the barrier is excluded from the areas affected by such spells."
@@ -1550,6 +1664,7 @@
     },
     {
         "name": "Glyph of Warding",
+        "school": "Abjuration",
         "description": [
             "When you cast this spell, you inscribe a glyph that harms other creatures, either upon a surface (such as a table or a section of floor or wall) or within an object that can be closed (such as a book, a scroll, or a treasure chest) to conceal the glyph. If you choose a surface, the glyph can cover an area of the surface no larger than 10 feet in diameter. If you choose an object, that object must remain in its place; if the object is moved more than 10 feet from where you cast this spell, the glyph is broken, and the spell ends without being triggered.",
             "The glyph is nearly invisible and requires a successful Mental (Investigation) check against your spell save DC to be found.",
@@ -1568,6 +1683,7 @@
     },
     {
         "name": "Goodberry",
+        "school": "Transmutation",
         "description": [
             "Up to ten berries appear in your hand and are infused with magic for the duration. A creature can use its action to eat one berry. Eating a berry restores 1 hit point, and the berry provides enough nourishment to sustain a creature for a day.",
             "The berries lose their potency if they have not been consumed within 24 hours of the casting of this spell."
@@ -1577,6 +1693,7 @@
     },
     {
         "name": "Grease",
+        "school": "Conjuration",
         "description": [
             "Slick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.",
             "When the grease appears, each creature standing in its area must succeed on a Physical saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Physical saving throw or fall prone."
@@ -1587,6 +1704,7 @@
     },
     {
         "name": "Greater Invisibility",
+        "school": "Illusion",
         "description": [
             "You or a creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person."
         ],
@@ -1595,6 +1713,7 @@
     },
     {
         "name": "Greater Restoration",
+        "school": "Abjuration",
         "description": [
             "You imbue a creature you touch with positive energy to undo a debilitating effect. You can reduce the target's exhaustion level by one, or end one of the following effects on the target:",
             "- One effect that charmed or petrified the target",
@@ -1607,6 +1726,7 @@
     },
     {
         "name": "Guardian of Faith",
+        "school": "Conjuration",
         "description": [
             "A Large spectral guardian appears and hovers for the duration in an unoccupied space of your choice that you can see within range. The guardian occupies that space and is indistinct except for a gleaming sword and shield emblazoned with the symbol of your deity.",
             "Any creature hostile to you that moves to a space within 10 feet of the guardian for the first time on a turn must succeed on a Physical saving throw. The creature takes 20 radiant damage on a failed save, or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage."
@@ -1617,6 +1737,7 @@
     },
     {
         "name": "Guards and Wards",
+        "school": "Abjuration",
         "description": [
             "You create a ward that protects up to 2,500 square feet of floor space (an area 50 feet square, or one hundred 5-foot squares or twenty-five 10-foot squares). The warded area can be up to 20 feet tall, and shaped as you desire. You can ward several stories of a stronghold by dividing the area among them, as long as you can walk into each contiguous area while you are casting the spell.",
             "When you cast this spell, you can specify individuals that are unaffected by any or all of the effects that you choose. You can also specify a password that, when spoken aloud, makes the speaker immune to these effects.",
@@ -1638,6 +1759,7 @@
     },
     {
         "name": "Guidance",
+        "school": "Divination",
         "description": [
             "You touch one willing creature. Once before the spell ends, the target can roll a d4 and add the number rolled to one ability check of its choice. It can roll the die before or after making the ability check. The spell then ends."
         ],
@@ -1646,6 +1768,7 @@
     },
     {
         "name": "Guiding Bolt",
+        "school": "Evocation",
         "description": [
             "A flash of light streaks toward a creature of your choice within range. Make a ranged spell attack against the target. On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage, thanks to the mystical dim light glittering on the target until then."
         ],
@@ -1664,6 +1787,7 @@
     },
     {
         "name": "Gust of Wind",
+        "school": "Evocation",
         "description": [
             "A line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the spell's duration. Each creature that starts its turn in the line must succeed on a Physical saving throw or be pushed 15 feet away from you in a direction following the line.",
             "Any creature in the line must spend 2 feet of movement for every 1 foot it moves when moving closer to you.",
@@ -1676,6 +1800,7 @@
     },
     {
         "name": "Hallow",
+        "school": "Evocation",
         "description": [
             "You touch a point and infuse an area around it with holy (or unholy) power. The area can have a radius up to 60 feet, and the spell fails if the radius includes an area already under the effect a hallow spell. The affected area is subject to the following effects.",
             "First, celestials, elementals, fey, fiends, and undead can't enter the area, nor can such creatures charm, frighten, or possess creatures within it. Any creature charmed, frightened, or possessed by such a creature is no longer charmed, frightened, or possessed upon entering the area. You can exclude one or more of those types of creatures from this effect.",
@@ -1697,6 +1822,7 @@
     },
     {
         "name": "Hallucinatory Terrain",
+        "school": "Illusion",
         "description": [
             "You make natural terrain in a 150-foot cube in range look, sound, and smell like some other sort of natural terrain. Thus, open fields or a road can be made to resemble a swamp, hill, crevasse, or some other difficult or impassable terrain. A pond can be made to seem like a grassy meadow, a precipice like a gentle slope, or a rock-strewn gully like a wide and smooth road. Manufactured structures, equipment, and creatures within the area aren't changed in appearance.",
             "The tactile characteristics of the terrain are unchanged, so creatures entering the area are likely to see through the illusion. If the difference isn't obvious by touch, a creature carefully examining the illusion can attempt an Mental (Investigation) check against your spell save DC to disbelieve it. A creature who discerns the illusion for what it is, sees it as a vague image superimposed on the terrain."
@@ -1706,6 +1832,7 @@
     },
     {
         "name": "Harm",
+        "school": "Necromancy",
         "description": [
             "You unleash a virulent disease on a creature that you can see within range. The target must make a Fortitude saving throw. On a failed save, it takes 14d6 necrotic damage, or half as much damage on a successful save. The damage can't reduce the target's hit points below 1. If the target fails the saving throw, its hit point maximum is reduced for 1 hour by an amount equal to the necrotic damage it took. Any effect that removes a disease allows a creature's hit point maximum to return to normal before that time passes."
         ],
@@ -1721,6 +1848,7 @@
     },
     {
         "name": "Haste",
+        "school": "Transmutation",
         "description": [
             "Choose a willing creature that you can see within range. Until the spell ends, the target's speed is doubled, it gains a +2 bonus to AC, it has advantage on Physical saving throws, and it gains an additional action on each of its turns. That action can be used only to take the Attack (one weapon attack only), Dash, Disengage, Hide, or Use an Object action.",
             "When the spell ends, the target can't move or take actions until after its next turn, as a wave of lethargy sweeps over it."
@@ -1731,6 +1859,7 @@
     },
     {
         "name": "Heal",
+        "school": "Evocation",
         "description": [
             "Choose a creature that you can see within range. A surge of positive energy washes through the creature, causing it to regain 70 hit points. This spell also ends blindness, deafness, and any diseases affecting the target. This spell has no effect on constructs or undead."
         ],
@@ -1741,6 +1870,7 @@
     },
     {
         "name": "Healing Word",
+        "school": "Evocation",
         "description": [
             "A creature of your choice that you can see within range regains hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs."
         ],
@@ -1753,6 +1883,7 @@
     },
     {
         "name": "Heat Metal",
+        "school": "Transmutation",
         "description": [
             "Choose a manufactured metal object, such as a metal weapon or a suit of heavy or medium metal armor, that you can see within range. You cause the object to glow red-hot. Any creature in physical contact with the object takes 2d8 fire damage when you cast the spell. Until the spell ends, you can use a bonus action on each of your subsequent turns to cause this damage again.",
             "If a creature is holding or wearing the object and takes the damage from it, the creature must succeed on a Fortitude saving throw or drop the object if it can. If it doesn't drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn."
@@ -1772,6 +1903,7 @@
     },
     {
         "name": "Hellish Rebuke",
+        "school": "Evocation",
         "description": [
             "You point your finger, and the creature that damaged you is momentarily surrounded by hellish flames. The creature must make a Physical saving throw. It takes 2d10 fire damage on a failed save, or half as much damage on a successful one."
         ],
@@ -1790,6 +1922,7 @@
     },
     {
         "name": "Heroes' Feast",
+        "school": "Conjuration",
         "description": [
             "You bring forth a great feast, including magnificent food and drink. The feast takes 1 hour to consume and disappears at the end of that time, and the beneficial effects don't set in until this hour is over. Up to twelve other creatures can partake of the feast.",
             "A creature that partakes of the feast gains several benefits. The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Mental saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours."
@@ -1800,6 +1933,7 @@
     },
     {
         "name": "Heroism",
+        "school": "Enchantment",
         "description": [
             "A willing creature you touch is imbued with bravery. Until the spell ends, the creature is immune to being frightened and gains temporary hit points equal to your spellcasting ability modifier at the start of each of its turns. When the spell ends, the target loses any remaining temporary hit points from this spell."
         ],
@@ -1808,6 +1942,7 @@
     },
     {
         "name": "Hideous Laughter",
+        "school": "Enchantment",
         "description": [
             "A creature of your choice that you can see within range perceives everything as hilariously funny and falls into fits of laughter if this spell affects it. The target must succeed on a Mental saving throw or fall prone, becoming incapacitated and unable to stand up for the duration. A creature with an Mental score of 4 or less isn't affected.",
             "At the end of each of its turns, and each time it takes damage, the target can make another Mental saving throw. The target had advantage on the saving throw if it's triggered by damage. On a success, the spell ends."
@@ -1818,6 +1953,7 @@
     },
     {
         "name": "Hold Monster",
+        "school": "Enchantment",
         "description": [
             "Choose a creature you can see and reach. The target must make a saving throw of Mental or be paralyzed for the duration of the spell. This spell has no effect against the undead. At the end of each round, the target can make a new saving throw of Mental. If successful, the spell ends for the creature."
         ],
@@ -1828,6 +1964,7 @@
     },
     {
         "name": "Hold Person",
+        "school": "Enchantment",
         "description": [
             "Choose a humanoid that you can see within range. The target must succeed on a Mental saving throw or be paralyzed for the duration. At the end of each of its turns, the target can make another Mental saving throw. On a success, the spell ends on the target."
         ],
@@ -1839,6 +1976,7 @@
     },
     {
         "name": "Holy Aura",
+        "school": "Abjuration",
         "description": [
             "Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends. In addition, when a fiend or an undead hits an affected creature with a melee attack, the aura flashes with brilliant light. The attacker must succeed on a Fortitude saving throw or be blinded until the spell ends."
         ],
@@ -1848,6 +1986,7 @@
     },
     {
         "name": "Hunter's Mark",
+        "school": "Divination",
         "description": [
             "You choose a creature you can see within range and mystically mark it as your quarry. Until the spell ends, you deal an extra 1d6 damage to the target whenever you hit it with a weapon attack, and you have advantage on any Mental (Perception) or Mental (Survival) check you make to find it. If the target drops to 0 hit points before this spell ends, you can use a bonus action on a subsequent turn of yours to mark a new creature."
         ],
@@ -1858,6 +1997,7 @@
     },
     {
         "name": "Hypnotic Pattern",
+        "school": "Illusion",
         "description": [
             "You create a twisting pattern of colors that weaves through the air inside a 30-foot cube within range. The pattern appears for a moment and vanishes. Each creature in the area who sees the pattern must make a Mental saving throw. On a failed save, the creature becomes charmed for the duration. While charmed by this spell, the creature is incapacitated and has a speed of 0.",
             "The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor."
@@ -1868,6 +2008,7 @@
     },
     {
         "name": "Ice Storm",
+        "school": "Evocation",
         "description": [
             "A hail of rock-hard ice pounds to the ground in a 20-foot-radius, 40-foot-high cylinder centered on a point within range. Each creature in the cylinder must make a Physical saving throw. A creature takes 2d8 bludgeoning damage and 4d6 cold damage on a failed save, or half as much damage on a successful one.",
             "Hailstones turn the storm's area of effect into difficult terrain until the end of your next turn."
@@ -1891,6 +2032,7 @@
     },
     {
         "name": "Identify",
+        "school": "Divination",
         "description": [
             "You choose one object that you must touch throughout the casting of the spell. If it is a magic item or some other magic-imbued object, you learn its properties and how to use them, whether it requires attunement to use, and how many charges it has, if any. You learn whether any spells are affecting the item and what they are. If the item was created by a spell, you learn which spell created it.",
             "If you instead touch a creature throughout the casting, you learn what spells, if any, are currently affecting it."
@@ -1900,6 +2042,7 @@
     },
     {
         "name": "Illusory Script",
+        "school": "Illusion",
         "description": [
             "You write on parchment, paper, or some other suitable writing material and imbue it with a potent illusion that lasts for the duration.",
             "To you and any creatures you designate when you cast the spell, the writing appears normal, written in your hand, and conveys whatever meaning you intended when you wrote the text. To all others, the writing appears as if it were written in an unknown or magical script that is unintelligible. Alternatively, you can cause the writing to appear to be an entirely different message, written in a different hand and language, though the language must be one you know.",
@@ -1911,6 +2054,7 @@
     },
     {
         "name": "Imprisonment",
+        "school": "Abjuration",
         "description": [
             "You create a magical restraint to hold a creature that you can see within range. The target must succeed on a Mental saving throw or be bound by the spell; if it succeeds, it is immune to this spell if you cast it again. While affected by this spell, the creature doesn't need to breathe, eat, or drink, and it doesn't age. Divination spells can't locate or perceive the target.",
             "When you cast the spell, you choose one of the following forms of imprisonment.",
@@ -1934,6 +2078,7 @@
     },
     {
         "name": "Incendiary Cloud",
+        "school": "Conjuration",
         "description": [
             "A swirling cloud of smoke shot through with white-hot embers appears in a 20-foot-radius sphere centered on a point within range. The cloud spreads around corners and is heavily obscured. It lasts for the duration or until a wind of moderate or greater speed (at least 10 miles per hour) disperses it.",
             "When the cloud appears, each creature in it must make a Physical saving throw. A creature takes 10d8 fire damage on a failed save, or half as much damage on a successful one. A creature must also make this saving throw when it enters the spell's area for the first time on a turn or ends its turn there.",
@@ -1951,6 +2096,7 @@
     },
     {
         "name": "Inflict Wounds",
+        "school": "Necromancy",
         "description": [
             "Make a melee spell attack against a creature you can reach. On a hit, the target takes 3d10 necrotic damage."
         ],
@@ -1969,6 +2115,7 @@
     },
     {
         "name": "Insect Plague",
+        "school": "Conjuration",
         "description": [
             "Swarming, biting locusts fill a 20-foot-radius sphere centered on a point you choose within range. The sphere spreads around corners. The sphere remains for the duration, and its area is lightly obscured. The sphere's area is difficult terrain.",
             "When the area appears, each creature in it must make a Fortitude saving throw. A creature takes 4d10 piercing damage on a failed save, or half as much damage on a successful one. A creature must also make this saving throw when it enters the spell's area for the first time on a turn or ends its turn there."
@@ -1988,6 +2135,7 @@
     },
     {
         "name": "Instant Summons",
+        "school": "Conjuration",
         "description": [
             "You touch an object weighing 10 pounds or less whose longest dimension is 6 feet or less. The spell leaves an invisible mark on its surface and invisibly inscribes the name of the item on the sapphire you use as the material component. Each time you cast this spell, you must use a different sapphire.",
             "At any time thereafter, you can use your action to speak the item's name and crush the sapphire. The item instantly appears in your hand regardless of physical or planar distances, and the spell ends.",
@@ -1999,6 +2147,7 @@
     },
     {
         "name": "Invisibility",
+        "school": "Illusion",
         "description": [
             "A creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person. The spell ends for a target that attacks or casts a spell."
         ],
@@ -2009,6 +2158,7 @@
     },
     {
         "name": "Irresistible Dance",
+        "school": "Enchantment",
         "description": [
             "Choose one creature that you can see within range. The target begins a comic dance in place: shuffling, tapping its feet, and capering for the duration. Creatures that can't be charmed are immune to this spell.",
             "A dancing creature must use all its movement to dance without leaving its space and has disadvantage on Physical saving throws and attack rolls. While the target is affected by this spell, other creatures have advantage on attack rolls against it. As an action, a dancing creature makes a Mental saving throw to regain control of itself. On a successful save, the spell ends."
@@ -2019,6 +2169,7 @@
     },
     {
         "name": "Jump",
+        "school": "Transmutation",
         "description": [
             "You touch a creature. The creature's jump distance is tripled until the spell ends."
         ],
@@ -2027,6 +2178,7 @@
     },
     {
         "name": "Knock",
+        "school": "Transmutation",
         "description": [
             "Choose an object that you can see within range. The object can be a door, a box, a chest, a set of manacles, a padlock, or another object that contains a mundane or magical means that prevents access.",
             "A target that is held shut by a mundane lock or that is stuck or barred becomes unlocked, unstuck, or unbarred. If the object has multiple locks, only one of them is unlocked.",
@@ -2038,6 +2190,7 @@
     },
     {
         "name": "Legend Lore",
+        "school": "Divination",
         "description": [
             "Name or describe a person, place, or object. The spell brings to your mind a brief summary of the significant lore about the thing you named. The lore might consist of current tales, forgotten stories, or even secret lore that has never been widely known. If the thing you named isn't of legendary importance, you gain no information. The more information you already have about the thing, the more precise and detailed the information you receive is.",
             "The information you learn is accurate but might be couched in figurative language. For example, if you have a mysterious magic axe on hand the spell might yield this information: \"Woe to the evildoer whose hand touches the axe, for even the haft slices the hand of the evil ones. Only a true Child of Stone, lover and beloved of Moradin, may awaken the true powers of the axe, and only with the sacred word *Rudnogg* on the lips.\""
@@ -2047,6 +2200,7 @@
     },
     {
         "name": "Lesser Restoration",
+        "school": "Abjuration",
         "description": [
             "You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned."
         ],
@@ -2055,6 +2209,7 @@
     },
     {
         "name": "Levitate",
+        "school": "Transmutation",
         "description": [
             "One creature or object of your choice that you can see within range rises vertically, up to 20 feet, and remains suspended there for the duration. The spell can levitate a target that weighs up to 500 pounds. An unwilling creature that succeeds on a Fortitude saving throw is unaffected.",
             "The target can move only by pushing or pulling against a fixed object or surface within reach (such as a wall or a ceiling), which allows it to move as if it were climbing. You can change the target's altitude by up to 20 feet in either direction on your turn. If you are the target, you can move up or down as part of your move. Otherwise, you can use your action to move the target, which must remain within the spell's range.",
@@ -2066,6 +2221,7 @@
     },
     {
         "name": "Light",
+        "school": "Evocation",
         "description": [
             "You touch one object that is no larger than 10 feet in any dimension. Until the spell ends, the object sheds bright light in a 20-foot radius and dim light for an additional 20 feet. The light can be colored as you like. Completely covering the object with something opaque blocks the light. The spell ends if you cast it again or dismiss it as an action.",
             "If you target an object held or worn by a hostile creature, that creature must succeed on a Physical saving throw to avoid the spell."
@@ -2076,6 +2232,7 @@
     },
     {
         "name": "Lightning Bolt",
+        "school": "Evocation",
         "description": [
             "A stroke of lightning forming a line 100 feet long and 5 feet wide blasts out from you in a direction you choose. Each creature in the line must make a Physical saving throw. A creature takes 8d6 lightning damage on a failed save, or half as much damage on a successful one.",
             "The lightning ignites flammable objects in the area that aren't being worn or carried."
@@ -2095,6 +2252,7 @@
     },
     {
         "name": "Locate Animals or Plants",
+        "school": "Divination",
         "description": [
             "Describe or name a specific kind of beast or plant. Concentrating on the voice of nature in your surroundings, you learn the direction and distance to the closest creature or plant of that kind within 5 miles, if any are present."
         ],
@@ -2103,6 +2261,7 @@
     },
     {
         "name": "Locate Creature",
+        "school": "Divination",
         "description": [
             "Describe or name a creature that is familiar to you. You sense the direction to the creature's location, as long as that creature is within 1,000 feet of you. If the creature is moving, you know the direction of its movement.",
             "The spell can locate a specific creature known to you, or the nearest creature of a specific kind (such as a human or a unicorn), so long as you have seen such a creature up close--within 30 feet--at least once. If the creature you described or named is in a different form, such as being under the effects of a polymorph spell, this spell doesn't locate the creature.",
@@ -2113,6 +2272,7 @@
     },
     {
         "name": "Locate Object",
+        "school": "Divination",
         "description": [
             "Describe or name an object that is familiar to you. You sense the direction to the object's location, as long as that object is within 1,000 feet of you. If the object is in motion, you know the direction of its movement.",
             "The spell can locate a specific object known to you, as long as you have seen it up close--within 30 feet--at least once. Alternatively, the spell can locate the nearest object of a particular kind, such as a certain kind of apparel, jewelry, furniture, tool, or weapon.",
@@ -2123,6 +2283,7 @@
     },
     {
         "name": "Longstrider",
+        "school": "Transmutation",
         "description": [
             "You touch a creature. The target's speed increases by 10 feet until the spell ends."
         ],
@@ -2133,6 +2294,7 @@
     },
     {
         "name": "Mage Armor",
+        "school": "Abjuration",
         "description": [
             "You touch a willing creature who isn't wearing armor, and a protective magical force surrounds it until the spell ends. The target's base AC becomes 13 + its Physical modifier. The spell ends if the target dons armor or if you dismiss the spell as an action."
         ],
@@ -2141,6 +2303,7 @@
     },
     {
         "name": "Mage Hand",
+        "school": "Conjuration",
         "description": [
             "A spectral, floating hand appears at a point you choose within range. The hand lasts for the duration or until you dismiss it as an action. The hand vanishes if it is ever more than 30 feet away from you or if you cast this spell again.",
             "You can use your action to control the hand. You can use the hand to manipulate an object, open an unlocked door or container, stow or retrieve an item from an open container, or pour the contents out of a vial. You can move the hand up to 30 feet each time you use it.",
@@ -2151,6 +2314,7 @@
     },
     {
         "name": "Magic Circle",
+        "school": "Abjuration",
         "description": [
             "You create a 10-foot radius, 20-foot-tall cylinder of magical energy centered on a point on the ground that you can see within range. Glowing runes appear whenever the cylinder intersects with the floor or other surface.",
             "Choose one or more of the following types of creatures: celestials, elementals, fey, fiends, or undead. The circle affects a creature of the chosen type in the following ways:",
@@ -2167,6 +2331,7 @@
     },
     {
         "name": "Magic Jar",
+        "school": "Necromancy",
         "description": [
             "Your body falls into a catatonic state as your soul leaves it and enters the container you used for the spell's material component. While your soul inhabits the container, you are aware of your surroundings as if you were in the container's space. You can't move or use reactions. The only action you can take is to project your soul up to 100 feet out of the container, either returning to your living body (and ending the spell) or attempting to possess a humanoids body.",
             "You can attempt to possess any humanoid within 100 feet of you that you can see (creatures warded by a protection from evil and good or magic circle spell can't be possessed). The target must make a Mental saving throw. On a failure, your soul moves into the target's body, and the target's soul becomes trapped in the container. On a success, the target resists your efforts to possess it, and you can't attempt to possess it again for 24 hours.",
@@ -2182,6 +2347,7 @@
     },
     {
         "name": "Magic Missile",
+        "school": "Evocation",
         "description": [
             "You create three glowing darts of magical force. Each dart hits a creature of your choice that you can see within range. A dart deals 1d4 + 1 force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several."
         ],
@@ -2198,6 +2364,7 @@
     },
     {
         "name": "Magic Mouth",
+        "school": "Illusion",
         "description": [
             "You plant a message to an object in the range of the spell. The message is verbalized when the trigger conditions are met. Choose an object that you see, and that is not worn or carried by another creature. Then say the message, which should not exceed 25 words but listening can take up to 10 minutes. Finally, establish the circumstances that trigger the spell to deliver your message.",
             "When these conditions are satisfied, a magical mouth appears on the object and it articulates the message imitating your voice, the same tone used during implantation of the message. If the selected object has a mouth or something that approaches such as the mouth of a statue, the magic mouth come alive at this point, giving the illusion that the words come from the mouth of the object.",
@@ -2209,6 +2376,7 @@
     },
     {
         "name": "Magic Weapon",
+        "school": "Transmutation",
         "description": [
             "You touch a nonmagical weapon. Until the spell ends, that weapon becomes a magic weapon with a +1 bonus to attack rolls and damage rolls."
         ],
@@ -2219,6 +2387,7 @@
     },
     {
         "name": "Magnificent Mansion",
+        "school": "Conjuration",
         "description": [
             "You conjure an extradimensional dwelling in range that lasts for the duration. You choose where its one entrance is located. The entrance shimmers faintly and is 5 feet wide and 10 feet tall. You and any creature you designate when you cast the spell can enter the extradimensional dwelling as long as the portal remains open. You can open or close the portal if you are within 30 feet of it. While closed, the portal is invisible.",
             "Beyond the portal is a magnificent foyer with numerous chambers beyond. The atmosphere is clean, fresh, and warm.",
@@ -2229,6 +2398,7 @@
     },
     {
         "name": "Major Image",
+        "school": "Illusion",
         "description": [
             "You create the image of an object, a creature, or some other visible phenomenon that is no larger than a 20-foot cube. The image appears at a spot that you can see within range and lasts for the duration. It seems completely real, including sounds, smells, and temperature appropriate to the thing depicted. You can't create sufficient heat or cold to cause damage, a sound loud enough to deal thunder damage or deafen a creature, or a smell that might sicken a creature (like a troglodyte's stench).",
             "As long as you are within range of the illusion, you can use your action to cause the image to move to any other spot within range. As the image changes location, you can alter its appearance so that its movements appear natural for the image. For example, if you create an image of a creature and move it, you can alter the image so that it appears to be walking. Similarly, you can cause the illusion to make different sounds at different times, even making it carry on a conversation, for example.",
@@ -2241,6 +2411,7 @@
     },
     {
         "name": "Mass Cure Wounds",
+        "school": "Evocation",
         "description": [
             "A wave of healing energy washes out from a point of your choice within range. Choose up to six creatures in a 30-foot-radius sphere centered on that point. Each target regains hit points equal to 3d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs."
         ],
@@ -2253,6 +2424,7 @@
     },
     {
         "name": "Mass Heal",
+        "school": "Evocation",
         "description": [
             "A flood of healing energy flows from you into injured creatures around you. You restore up to 700 hit points, divided as you choose among any number of creatures that you can see within range. Creatures healed by this spell are also cured of all diseases and any effect making them blinded or deafened. This spell has no effect on undead or constructs."
         ],
@@ -2261,6 +2433,7 @@
     },
     {
         "name": "Mass Healing Word",
+        "school": "Evocation",
         "description": [
             "As you call out words of restoration, up to six creatures of your choice that you can see within range regain hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs."
         ],
@@ -2273,6 +2446,7 @@
     },
     {
         "name": "Mass Suggestion",
+        "school": "Enchantment",
         "description": [
             "You suggest a course of activity (limited to a sentence or two) and magically influence up to twelve creatures of your choice that you can see within range and that can hear and understand you. Creatures that can't be charmed are immune to this effect. The suggestion must be worded in such a manner as to make the course of action sound reasonable. Asking the creature to stab itself, throw itself onto a spear, immolate itself, or do some other obviously harmful act automatically negates the effect of the spell.",
             "Each target must make a Mental saving throw. On a failed save, it pursues the course of action you described to the best of its ability. The suggested course of action can continue for the entire duration. If the suggested activity can be completed in a shorter time, the spell ends when the subject finishes what it was asked to do.",
@@ -2287,6 +2461,7 @@
     },
     {
         "name": "Maze",
+        "school": "Conjuration",
         "description": [
             "You banish a creature that you can see within range into a labyrinthine demiplane. The target remains there for the duration or until it escapes the maze.",
             "The target can use its action to attempt to escape. When it does so, it makes a DC 20 Mental check. If it succeeds, it escapes, and the spell ends (a minotaur or goristro demon automatically succeeds).",
@@ -2297,6 +2472,7 @@
     },
     {
         "name": "Meld Into Stone",
+        "school": "Transmutation",
         "description": [
             "You step into a stone object or surface large enough to fully contain your body, melding yourself and all the equipment you carry with the stone for the duration. Using your movement, you step into the stone at a point you can touch. Nothing of your presence remains visible or otherwise detectable by nonmagical senses.",
             "While merged with the stone, you can't see what occurs outside it, and any Mental (Perception) checks you make to hear sounds outside it are made with disadvantage. You remain aware of the passage of time and can cast spells on yourself while merged in the stone. You can use your movement to leave the stone where you entered it, which ends the spell. You otherwise can't move.",
@@ -2313,6 +2489,7 @@
     },
     {
         "name": "Message",
+        "school": "Transmutation",
         "description": [
             "You point your finger toward a creature within range and whisper a message. The target (and only the target) hears the message and can reply in a whisper that only you can hear.",
             "You can cast this spell through solid objects if you are familiar with the target and know it is beyond the barrier. Magical silence, 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood blocks the spell. The spell doesn't have to follow a straight line and can travel freely around corners or through openings."
@@ -2322,6 +2499,7 @@
     },
     {
         "name": "Meteor Swarm",
+        "school": "Evocation",
         "description": [
             "Blazing orbs of fire plummet to the ground at four different points you can see within range. Each creature in a 40-foot-radius sphere centered on each point you choose must make a Physical saving throw. The sphere spreads around corners. A creature takes 20d6 fire damage and 20d6 bludgeoning damage on a failed save, or half as much damage on a successful one. A creature in the area of more than one fiery burst is affected only once.",
             "The spell damages objects in the area and ignites flammable objects that aren't being worn or carried."
@@ -2342,6 +2520,7 @@
     },
     {
         "name": "Mind Blank",
+        "school": "Abjuration",
         "description": [
             "Until the spell ends, one willing creature you touch is immune to psychic damage, any effect that would sense its emotions or read its thoughts, divination spells, and the charmed condition. The spell even foils wish spells and spells or effects of similar power used to affect the target's mind or to gain information about the target."
         ],
@@ -2350,6 +2529,7 @@
     },
     {
         "name": "Minor Illusion",
+        "school": "Illusion",
         "description": [
             "You create a sound or an image of an object within range that lasts for the duration. The illusion also ends if you dismiss it as an action or cast this spell again.",
             "If you create a sound, its volume can range from a whisper to a scream. It can be your voice, someone else's voice, a lion's roar, a beating of drums, or any other sound you choose. The sound continues unabated throughout the duration, or you can make discrete sounds at different times before the spell ends.",
@@ -2361,6 +2541,7 @@
     },
     {
         "name": "Mirage Arcane",
+        "school": "Illusion",
         "description": [
             "You make terrain in an area up to 1 mile square look, sound, smell, and even feel like some other sort of terrain. The terrain's general shape remains the same, however. Open fields or a road could be made to resemble a swamp, hill, crevasse, or some other difficult or impassable terrain. A pond can be made to seem like a grassy meadow, a precipice like a gentle slope, or a rock-strewn gully like a wide and smooth road.",
             "Similarly, you can alter the appearance of structures, or add them where none are present. The spell doesn't disguise, conceal, or add creatures.",
@@ -2372,6 +2553,7 @@
     },
     {
         "name": "Mirror Image",
+        "school": "Illusion",
         "description": [
             "Three illusory duplicates of yourself appear in your space. Until the spell ends, the duplicates move with you and mimic your actions, shifting position so it's impossible to track which image is real. You can use your action to dismiss the illusory duplicates.",
             "Each time a creature targets you with an attack during the spell's duration, roll a d20 to determine whether the attack instead targets one of your duplicates.",
@@ -2384,6 +2566,7 @@
     },
     {
         "name": "Mislead",
+        "school": "Illusion",
         "description": [
             "You become invisible at the same time that an illusory double of you appears where you are standing. The double lasts for the duration, but the invisibility ends if you attack or cast a spell.",
             "You can use your action to move your illusory double up to twice your speed and make it gesture, speak, and behave in whatever way you choose.",
@@ -2394,6 +2577,7 @@
     },
     {
         "name": "Misty Step",
+        "school": "Conjuration",
         "description": [
             "Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space that you can see."
         ],
@@ -2402,6 +2586,7 @@
     },
     {
         "name": "Modify Memory",
+        "school": "Enchantment",
         "description": [
             "You attempt to reshape another creature's memories. One creature that you can see must make a Mental saving throw. If you are fighting the creature, it has advantage on the saving throw. On a failed save, the target becomes charmed by you for the duration. The charmed target is incapacitated and unaware of its surroundings, though it can still hear you. If it takes any damage or is targeted by another spell, this spell ends, and none of the target's memories are modified.",
             "While this charm lasts, you can affect the target's memory of an event that it experienced within the last 24 hours and that lasted no more than 10 minutes. You can permanently eliminate all memory of the event, allow the target to recall the event with perfect clarity and exacting detail, change its memory of the details of the event, or create a memory of some other event.",
@@ -2417,6 +2602,7 @@
     },
     {
         "name": "Moonbeam",
+        "school": "Evocation",
         "description": [
             "A silvery beam of pale light shines down in a 5-foot radius, 40-foot-high cylinder centered on a point within range. Until the spell ends, dim light fills the cylinder.",
             "When a creature enters the spell's area for the first time on a turn or starts its turn there, it is engulfed in ghostly flames that cause searing pain, and it must make a Fortitude saving throw. It takes 2d10 radiant damage on a failed save, or half as much damage on a successful one.",
@@ -2437,6 +2623,7 @@
     },
     {
         "name": "Move Earth",
+        "school": "Transmutation",
         "description": [
             "Choose an area of terrain no larger than 40 feet on a side within range. You can reshape dirt, sand, or clay in the area in any manner you choose for the duration. You can raise or lower the area's elevation, create or fill in a trench, erect or flatten a wall, or form a pillar. The extent of any such changes can't exceed half the area's largest dimension. So, if you affect a 40-foot square, you can create a pillar up to 20 feet high, raise or lower the square's elevation by up to 20 feet, dig a trench up to 20 feet deep, and so on. It takes 10 minutes for these changes to complete.",
             "At the end of every 10 minutes you spend concentrating on the spell, you can choose a new area of terrain to affect.",
@@ -2449,6 +2636,7 @@
     },
     {
         "name": "Nondetection",
+        "school": "Abjuration",
         "description": [
             "For the duration, you hide a target that you touch from divination magic. The target can be a willing creature or a place or an object no larger than 10 feet in any dimension. The target can't be targeted by any divination magic or perceived through magical scrying sensors."
         ],
@@ -2457,6 +2645,7 @@
     },
     {
         "name": "Pass Without Trace",
+        "school": "Abjuration",
         "description": [
             "A veil of shadows and silence radiates from you, masking you and your companions from detection. For the duration, each creature you choose within 30 feet of you (including you) has a +10 bonus to Physical (Stealth) checks and can't be tracked except by magical means. A creature that receives this bonus leaves behind no tracks or other traces of its passage."
         ],
@@ -2465,6 +2654,7 @@
     },
     {
         "name": "Passwall",
+        "school": "Transmutation",
         "description": [
             "A passage appears at a point of your choice that you can see on a wooden, plaster, or stone surface (such as a wall, a ceiling, or a floor) within range, and lasts for the duration. You choose the opening's dimensions: up to 5 feet wide, 8 feet tall, and 20 feet deep. The passage creates no instability in a structure surrounding it.",
             "When the opening disappears, any creatures or objects still in the passage created by the spell are safely ejected to an unoccupied space nearest to the surface on which you cast the spell."
@@ -2474,6 +2664,7 @@
     },
     {
         "name": "Phantasmal Killer",
+        "school": "Illusion",
         "description": [
             "You tap into the nightmares of a creature you can see within range and create an illusory manifestation of its deepest fears, visible only to that creature. The target must make a Mental saving throw. On a failed save, the target becomes frightened for the duration. At the start of each of the target's turns before the spell ends, the target must succeed on a Mental saving throw or take 4d10 psychic damage. On a successful save, the spell ends."
         ],
@@ -2492,6 +2683,7 @@
     },
     {
         "name": "Phantom Steed",
+        "school": "Illusion",
         "description": [
             "A Large quasi-real, horselike creature appears on the ground in an unoccupied space of your choice within range. You decide the creature's appearance, but it is equipped with a saddle, bit, and bridle. Any of the equipment created by the spell vanishes in a puff of smoke if it is carried more than 10 feet away from the steed.",
             "For the duration, you or a creature you choose can ride the steed. The creature uses the statistics for a riding horse, except it has a speed of 100 feet and can travel 10 miles in an hour, or 13 miles at a fast pace. When the spell ends, the steed gradually fades, giving the rider 1 minute to dismount. The spell ends if you use an action to dismiss it or if the steed takes any damage."
@@ -2501,6 +2693,7 @@
     },
     {
         "name": "Planar Ally",
+        "school": "Conjuration",
         "description": [
             "You beseech an otherworldly entity for aid. The being must be known to you: a god, a primordial, a demon prince, or some other being of cosmic power. That entity sends a celestial, an elemental, or a fiend loyal to it to aid you, making the creature appear in an unoccupied space within range. If you know a specific creature's name, you can speak that name when you cast this spell to request that creature, though you might get a different creature anyway (GM's choice).",
             "When the creature appears, it is under no compulsion to behave in any particular way. You can ask the creature to perform a service in exchange for payment, but it isn't obliged to do so. The requested task could range from simple (fly us across the chasm, or help us fight a battle) to complex (spy on our enemies, or protect us during our foray into the dungeon). You must be able to communicate with the creature to bargain for its services.",
@@ -2514,6 +2707,7 @@
     },
     {
         "name": "Planar Binding",
+        "school": "Abjuration",
         "description": [
             "With this spell, you attempt to bind a celestial, an elemental, a fey, or a fiend to your service. The creature must be within range for the entire casting of the spell. (Typically, the creature is first summoned into the center of an inverted magic circle in order to keep it trapped while this spell is cast.) At the completion of the casting, the target must make a Mental saving throw. On a failed save, it is bound to serve you for the duration. If the creature was summoned or created by another spell, that spell's duration is extended to match the duration of this spell.",
             "A bound creature must follow your instructions to the best of its ability. You might command the creature to accompany you on an adventure, to guard a location, or to deliver a message. The creature obeys the letter of your instructions, but if the creature is hostile to you, it strives to twist your words to achieve its own objectives. If the creature carries out your instructions completely before the spell ends, it travels to you to report this fact if you are on the same plane of existence. If you are on a different plane of existence, it returns to the place where you bound it and remains there until the spell ends."
@@ -2526,6 +2720,7 @@
     },
     {
         "name": "Plane Shift",
+        "school": "Conjuration",
         "description": [
             "You and up to eight willing creatures who link hands in a circle are transported to a different plane of existence. You can specify a target destination in general terms, such as the City of Brass on the Elemental Plane of Fire or the palace of Dispater on the second level of the Nine Hells, and you appear in or near that destination. If you are trying to reach the City of Brass, for example, you might arrive in its Street of Steel, before its Gate of Ashes, or looking at the city from across the Sea of Fire, at the GM's discretion.",
             "Alternatively, if you know the sigil sequence of a teleportation circle on another plane of existence, this spell can take you to that circle. If the teleportation circle is too small to hold all the creatures you transported, they appear in the closest unoccupied spaces next to the circle.",
@@ -2538,6 +2733,7 @@
     },
     {
         "name": "Plant Growth",
+        "school": "Transmutation",
         "description": [
             "This spell channels vitality into plants within a specific area. There are two possible uses for the spell, granting either immediate or long-term benefits.",
             "If you cast this spell using 1 action, choose a point within range. All normal plants in a 100-foot radius centered on that point become thick and overgrown. A creature moving through the area must spend 4 feet of movement for every 1 foot it moves.",
@@ -2549,6 +2745,7 @@
     },
     {
         "name": "Poison Spray",
+        "school": "Conjuration",
         "description": [
             "You extend your hand toward a creature you can see within range and project a puff of noxious gas from your palm. The creature must succeed on a Fortitude saving throw or take 1d12 poison damage.",
             "This spell's damage increases by 1d12 when you reach 5th level (2d12), 11th level (3d12), and 17th level (4d12)."
@@ -2565,6 +2762,7 @@
     },
     {
         "name": "Polymorph",
+        "school": "Transmutation",
         "description": [
             "This spell transforms a creature that you can see within range into a new form. An unwilling creature must make a Mental saving throw to avoid the effect. A shapechanger automatically succeeds on this saving throw.",
             "The transformation lasts for the duration, or until the target drops to 0 hit points or dies. The new form can be any beast whose challenge rating is equal to or less than the target's (or the target's level, if it doesn't have a challenge rating). The target's game statistics, including mental ability scores, are replaced by the statistics of the chosen beast. It retains its alignment and personality.",
@@ -2578,6 +2776,7 @@
     },
     {
         "name": "Power Word Kill",
+        "school": "Enchantment",
         "description": [
             "You utter a word of power that can compel one creature you can see within range to die instantly. If the creature you choose has 100 hit points or fewer, it dies. Otherwise, the spell has no effect."
         ],
@@ -2586,6 +2785,7 @@
     },
     {
         "name": "Power Word Stun",
+        "school": "Enchantment",
         "description": [
             "You speak a word of power that can overwhelm the mind of one creature you can see within range, leaving it dumbfounded. If the target has 150 hit points or fewer, it is stunned. Otherwise, the spell has no effect.",
             "The stunned target must make a Fortitude saving throw at the end of each of its turns. On a successful save, this stunning effect ends."
@@ -2596,6 +2796,7 @@
     },
     {
         "name": "Prayer of Healing",
+        "school": "Evocation",
         "description": [
             "Up to six creatures of your choice that you can see within range each regain hit points equal to 2d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs."
         ],
@@ -2608,6 +2809,7 @@
     },
     {
         "name": "Prestidigitation",
+        "school": "Transmutation",
         "description": [
             "This spell is a minor magical trick that novice spellcasters use for practice. You create one of the following magical effects within 'range':",
             "You create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.",
@@ -2623,6 +2825,7 @@
     },
     {
         "name": "Prismatic Spray",
+        "school": "Evocation",
         "description": [
             "Eight multicolored rays of light flash from your hand. Each ray is a different color and has a different power and purpose. Each creature in a 60-foot cone must make a Physical saving throw. For each target, roll a d8 to determine which color ray affects it.",
             "<strong>1. Red.</strong> The target takes 10d6 fire damage on a failed save, or half as much damage on a successful one.",
@@ -2662,6 +2865,7 @@
     },
     {
         "name": "Prismatic Wall",
+        "school": "Abjuration",
         "description": [
             "A shimmering, multicolored plane of light forms a vertical opaque wall--up to 90 feet long, 30 feet high, and 1 inch thick--centered on a point you can see within range. Alternatively, you can shape the wall into a sphere up to 30 feet in diameter centered on a point you choose within range. The wall remains in place for the duration. If you position the wall so that it passes through a space occupied by a creature, the spell fails, and your action and the spell slot are wasted.",
             "The wall sheds bright light out to a range of 100 feet and dim light for an additional 100 feet. You and creatures you designate at the time you cast the spell can pass through and remain near the wall without harm. If another creature that can see the wall moves to within 20 feet of it or starts its turn there, the creature must succeed on a Fortitude saving throw or become blinded for 1 minute.",
@@ -2704,6 +2908,7 @@
     },
     {
         "name": "Private Sanctum",
+        "school": "Abjuration",
         "description": [
             "You make an area within range magically secure. The area is a cube that can be as small as 5 feet to as large as 100 feet on each side. The spell lasts for the duration or until you use an action to dismiss it.",
             "When you cast the spell, you decide what sort of security the spell provides, choosing any or all of the following properties:",
@@ -2722,6 +2927,7 @@
     },
     {
         "name": "Produce Flame",
+        "school": "Conjuration",
         "description": [
             "A flickering flame appears in your hand. The flame remains there for the duration and harms neither you nor your equipment. The flame sheds bright light in a 10-foot radius and dim light for an additional 10 feet. The spell ends if you dismiss it as an action or if you cast it again.",
             "You can also attack with the flame, although doing so ends the spell. When you cast this spell, or as an action on a later turn, you can hurl the flame at a creature within 30 feet of you. Make a ranged spell attack. On a hit, the target takes 1d8 fire damage.",
@@ -2739,6 +2945,7 @@
     },
     {
         "name": "Programmed Illusion",
+        "school": "Illusion",
         "description": [
             "You create an illusion of an object, a creature, or some other visible phenomenon within range that activates when a specific condition occurs. The illusion is imperceptible until then. It must be no larger than a 30-foot cube, and you decide when you cast the spell how the illusion behaves and what sounds it makes. This scripted performance can last up to 5 minutes.",
             "When the condition you specify occurs, the illusion springs into existence and performs in the manner you described. Once the illusion finishes performing, it disappears and remains dormant for 10 minutes. After this time, the illusion can be activated again.",
@@ -2750,6 +2957,7 @@
     },
     {
         "name": "Project Image",
+        "school": "Illusion",
         "description": [
             "You create an illusory copy of yourself that lasts for the duration. The copy can appear at any location within range that you have seen before, regardless of intervening obstacles. The illusion looks and sounds like you but is intangible. If the illusion takes any damage, it disappears, and the spell ends.",
             "You can use your action to move this illusion up to twice your speed, and make it gesture, speak, and behave in whatever way you choose. It mimics your mannerisms perfectly.",
@@ -2761,6 +2969,7 @@
     },
     {
         "name": "Protection From Energy",
+        "school": "Abjuration",
         "description": [
             "For the duration, the willing creature you touch has resistance to one damage type of your choice: acid, cold, fire, lightning, or thunder."
         ],
@@ -2769,6 +2978,7 @@
     },
     {
         "name": "Protection from Evil and Good",
+        "school": "Abjuration",
         "description": [
             "Until the spell ends, one willing creature you touch is protected against certain types of creatures: aberrations, celestials, elementals, fey, fiends, and undead.",
             "The protection grants several benefits. Creatures of those types have disadvantage on attack rolls against the target. The target also can't be charmed, frightened, or possessed by them. If the target is already charmed, frightened, or possessed by such a creature, the target has advantage on any new saving throw against the relevant effect."
@@ -2778,6 +2988,7 @@
     },
     {
         "name": "Protection from Poison",
+        "school": "Abjuration",
         "description": [
             "You touch a creature. If it is poisoned, you neutralize the poison. If more than one poison afflicts the target, you neutralize one poison that you know is present, or you neutralize one at random.",
             "For the duration, the target has advantage on saving throws against being poisoned, and it has resistance to poison damage."
@@ -2787,6 +2998,7 @@
     },
     {
         "name": "Purify Food and Drink",
+        "school": "Transmutation",
         "description": [
             "All nonmagical food and drink within a 5-foot radius sphere centered on a point of your choice within range is purified and rendered free of poison and disease."
         ],
@@ -2795,6 +3007,7 @@
     },
     {
         "name": "Raise Dead",
+        "school": "Necromancy",
         "description": [
             "You return a dead creature you touch to life, provided that it has been dead no longer than 10 days. If the creature's soul is both willing and at liberty to rejoin the body, the creature returns to life with 1 hit point.",
             "This spell also neutralizes any poisons and cures nonmagical diseases that affected the creature at the time it died. This spell doesn't, however, remove magical diseases, curses, or similar effects; if these aren't first removed prior to casting the spell, they take effect when the creature returns to life. The spell can't return an undead creature to life.",
@@ -2806,6 +3019,7 @@
     },
     {
         "name": "Ray of Enfeeblement",
+        "school": "Necromancy",
         "description": [
             "A black beam of enervating energy springs from your finger toward a creature within range. Make a ranged spell attack against the target. On a hit, the target deals only half damage with weapon attacks that use Physical until the spell ends.",
             "At the end of each of the target's turns, it can make a Fortitude saving throw against the spell. On a success, the spell ends."
@@ -2817,6 +3031,7 @@
     },
     {
         "name": "Ray of Frost",
+        "school": "Evocation",
         "description": [
             "A frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 cold damage, and its speed is reduced by 10 feet until the start of your next turn.",
             "The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
@@ -2833,6 +3048,7 @@
     },
     {
         "name": "Regenerate",
+        "school": "Transmutation",
         "description": [
             "You touch a creature and stimulate its natural healing ability. The target regains 4d8 + 15 hit points. For the duration of the spell, the target regains 1 hit point at the start of each of its turns (10 hit points each minute).",
             "The target's severed body members (fingers, legs, tails, and so on), if any, are restored after 2 minutes. If you have the severed part and hold it to the stump, the spell instantaneously causes the limb to knit to the stump."
@@ -2842,6 +3058,7 @@
     },
     {
         "name": "Reincarnate",
+        "school": "Transmutation",
         "description": [
             "You touch a dead humanoid or a piece of a dead humanoid. Provided that the creature has been dead no longer than 10 days, the spell forms a new adult body for it and then calls the soul to enter that body. If the target's soul isn't free or willing to do so, the spell fails.",
             "The magic fashions a new body for the creature to inhabit, which likely causes the creature's race to change. The GM rolls a d 100 and consults the following table to determine what form the creature takes when restored to life, or the GM chooses a form.",
@@ -2868,6 +3085,7 @@
     },
     {
         "name": "Remove Curse",
+        "school": "Abjuration",
         "description": [
             "At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner's attunement to the object so it can be removed or discarded."
         ],
@@ -2876,6 +3094,7 @@
     },
     {
         "name": "Resilient Sphere",
+        "school": "Evocation",
         "description": [
             "A sphere of shimmering force encloses a creature or object of Large size or smaller within range. An unwilling creature must make a Physical saving throw. On a failed save, the creature is enclosed for the duration.",
             "Nothing--not physical objects, energy, or other spell effects--can pass through the barrier, in or out, though a creature in the sphere can breathe there. The sphere is immune to all damage, and a creature or object inside can't be damaged by attacks or effects originating from outside, nor can a creature inside the sphere damage anything outside it.",
@@ -2888,6 +3107,7 @@
     },
     {
         "name": "Resistance",
+        "school": "Abjuration",
         "description": [
             "You touch one willing creature. Once before the spell ends, the target can roll a d4 and add the number rolled to one saving throw of its choice. It can roll the die before or after making the saving throw. The spell then ends."
         ],
@@ -2896,6 +3116,7 @@
     },
     {
         "name": "Resurrection",
+        "school": "Necromancy",
         "description": [
             "You touch a dead creature that has been dead for no more than a century, that didn't die of old age, and that isn't undead. If its soul is free and willing, the target returns to life with all its hit points.",
             "This spell neutralizes any poisons and cures normal diseases afflicting the creature when it died. It doesn't, however, remove magical diseases, curses, and the like; if such effects aren't removed prior to casting the spell, they afflict the target on its return to life.",
@@ -2908,6 +3129,7 @@
     },
     {
         "name": "Reverse Gravity",
+        "school": "Transmutation",
         "description": [
             "This spell reverses gravity in a 50-foot-radius, 100-foot high cylinder centered on a point within range. All creatures and objects that aren't somehow anchored to the ground in the area fall upward and reach the top of the area when you cast this spell. A creature can make a Physical saving throw to grab onto a fixed object it can reach, thus avoiding the fall.",
             "If some solid object (such as a ceiling) is encountered in this fall, falling objects and creatures strike it just as they would during a normal downward fall. If an object or creature reaches the top of the area without striking anything, it remains there, oscillating slightly, for the duration.",
@@ -2919,6 +3141,7 @@
     },
     {
         "name": "Revivify",
+        "school": "Necromancy",
         "description": [
             "You touch a creature that has died within the last minute. That creature returns to life with 1 hit point. This spell can't return to life a creature that has died of old age, nor can it restore any missing body parts."
         ],
@@ -2927,6 +3150,7 @@
     },
     {
         "name": "Rope Trick",
+        "school": "Transmutation",
         "description": [
             "You touch a length of rope that is up to 60 feet long. One end of the rope then rises into the air until the whole rope hangs perpendicular to the ground. At the upper end of the rope, an invisible entrance opens to an extradimensional space that lasts until the spell ends.",
             "The extradimensional space can be reached by climbing to the top of the rope. The space can hold as many as eight Medium or smaller creatures. The rope can be pulled into the space, making the rope disappear from view outside the space.",
@@ -2938,6 +3162,7 @@
     },
     {
         "name": "Sacred Flame",
+        "school": "Evocation",
         "description": [
             "Flame-like radiance descends on a creature that you can see within range. The target must succeed on a Physical saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.",
             "The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
@@ -2954,6 +3179,7 @@
     },
     {
         "name": "Sanctuary",
+        "school": "Abjuration",
         "description": [
             "You ward a creature within range against attack. Until the spell ends, any creature who targets the warded creature with an attack or a harmful spell must first make a Mental saving throw. On a failed save, the creature must choose a new target or lose the attack or spell. This spell doesn't protect the warded creature from area effects, such as the explosion of a fireball.",
             "If the warded creature makes an attack or casts a spell that affects an enemy creature, this spell ends."
@@ -2964,6 +3190,7 @@
     },
     {
         "name": "Scorching Ray",
+        "school": "Evocation",
         "description": [
             "You create three rays of fire and hurl them at targets within range. You can hurl them at one target or several.",
             "Make a ranged spell attack for each ray. On a hit, the target takes 2d6 fire damage."
@@ -2982,6 +3209,7 @@
     },
     {
         "name": "Scrying",
+        "school": "Divination",
         "description": [
             "You can see and hear a particular creature you choose that is on the same plane of existence as you. The target must make a Mental saving throw, which is modified by how well you know the target and the sort of physical connection you have to it. If a target knows you're casting this spell, it can fail the saving throw voluntarily if it wants to be observed.",
             "| Knowledge | Save Modifier |",
@@ -3005,6 +3233,7 @@
     },
     {
         "name": "Secret Chest",
+        "school": "Conjuration",
         "description": [
             "You hide a chest, and all its contents, on the Ethereal Plane. You must touch the chest and the miniature replica that serves as a material component for the spell. The chest can contain up to 12 cubic feet of nonliving material (3 feet by 2 feet by 2 feet).",
             "While the chest remains on the Ethereal Plane, you can use an action and touch the replica to recall the chest. It appears in an unoccupied space on the ground within 5 feet of you. You can send the chest back to the Ethereal Plane by using an action and touching both the chest and the replica.",
@@ -3015,6 +3244,7 @@
     },
     {
         "name": "See Invisibility",
+        "school": "Divination",
         "description": [
             "For the duration of the spell, you see invisible creatures and objects as if they were visible, and you can see through Ethereal. The ethereal objects and creatures appear ghostly translucent."
         ],
@@ -3023,6 +3253,7 @@
     },
     {
         "name": "Seeming",
+        "school": "Illusion",
         "description": [
             "This spell allows you to change the appearance of any number of creatures that you can see within range. You give each target you choose a new, illusory appearance. An unwilling target can make a Mental saving throw, and if it succeeds, it is unaffected by this spell.",
             "The spell disguises physical appearance as well as clothing, armor, weapons, and equipment. You can make each creature seem 1 foot shorter or taller and appear thin, fat, or in between. You can't change a target's body type, so you must choose a form that has the same basic arrangement of limbs. Otherwise, the extent of the illusion is up to you. The spell lasts for the duration, unless you use your action to dismiss it sooner.",
@@ -3035,6 +3266,7 @@
     },
     {
         "name": "Sending",
+        "school": "Evocation",
         "description": [
             "You send a short message of twenty-five words or less to a creature with which you are familiar. The creature hears the message in its mind, recognizes you as the sender if it knows you, and can answer in a like manner immediately. The spell enables creatures with Mental scores of at least 1 to understand the meaning of your message.",
             "You can send the message across any distance and even to other planes of existence, but if the target is on a different plane than you, there is a 5 percent chance that the message doesn't arrive."
@@ -3044,6 +3276,7 @@
     },
     {
         "name": "Sequester",
+        "school": "Transmutation",
         "description": [
             "By means of this spell, a willing creature or an object can be hidden away, safe from detection for the duration. When you cast the spell and touch the target, it becomes invisible and can't be targeted by divination spells or perceived through scrying sensors created by divination spells.",
             "If the target is a creature, it falls into a state of suspended animation. Time ceases to flow for it, and it doesn't grow older.",
@@ -3054,6 +3287,7 @@
     },
     {
         "name": "Shapechange",
+        "school": "Transmutation",
         "description": [
             "You assume the form of a different creature for the duration. The new form can be of any creature with a challenge rating equal to your level or lower. The creature can't be a construct or an undead, and you must have seen the sort of creature at least once. You transform into an average example of that creature, one without any class levels or the Spellcasting trait.",
             "Your game statistics are replaced by the statistics of the chosen creature, though you retain your alignment and Mental, Mental, and Mental scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus listed in its statistics is higher than yours, use the creature's bonus in place of yours. You can't use any legendary actions or lair actions of the new form.",
@@ -3067,6 +3301,7 @@
     },
     {
         "name": "Shatter",
+        "school": "Evocation",
         "description": [
             "A sudden loud ringing noise, painfully intense, erupts from a point of your choice within range. Each creature in a 10-foot-radius sphere centered on that point must make a Fortitude saving throw. A creature takes 3d8 thunder damage on a failed save, or half as much damage on a successful one. A creature made of inorganic material such as stone, crystal, or metal has disadvantage on this saving throw.",
             "A non-magical item that is not worn or carried also suffers damage if it is in the area of the spell."
@@ -3085,6 +3320,7 @@
     },
     {
         "name": "Shield",
+        "school": "Abjuration",
         "description": [
             "An invisible barrier of magical force appears and protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from magic missile."
         ],
@@ -3093,6 +3329,7 @@
     },
     {
         "name": "Shield of Faith",
+        "school": "Abjuration",
         "description": [
             "A shimmering field appears and surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
         ],
@@ -3101,6 +3338,7 @@
     },
     {
         "name": "Shillelagh",
+        "school": "Transmutation",
         "description": [
             "The wood of a club or a quarterstaff you are holding is imbued with nature's power. For the duration, you can use your spellcasting ability instead of Physical for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8. The weapon also becomes magical, if it isn't already. The spell ends if you cast it again or if you let go of the weapon."
         ],
@@ -3109,6 +3347,7 @@
     },
     {
         "name": "Shocking Grasp",
+        "school": "Evocation",
         "description": [
             "Lightning springs from your hand to deliver a shock to a creature you try to touch. Make a melee spell attack against the target. You have advantage on the attack roll if the target is wearing armor made of metal. On a hit, the target takes 1d8 lightning damage, and it can't take reactions until the start of its next turn.",
             "The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
@@ -3125,6 +3364,7 @@
     },
     {
         "name": "Silence",
+        "school": "Illusion",
         "description": [
             "For the duration, no sound can be created within or pass through a 20-foot-radius sphere centered on a point you choose within range. Any creature or object entirely inside the sphere is immune to thunder damage, and creatures are deafened while entirely inside it.",
             "Casting a spell that includes a verbal component is impossible there."
@@ -3134,6 +3374,7 @@
     },
     {
         "name": "Silent Image",
+        "school": "Illusion",
         "description": [
             "You create the image of an object, a creature, or some other visible phenomenon that is no larger than a 15-foot cube. The image appears at a spot within range and lasts for the duration. The image is purely visual; it isn't accompanied by sound, smell, or other sensory effects.",
             "You can use your action to cause the image to move to any spot within range. As the image changes location, you can alter its appearance so that its movements appear natural for the image. For example, if you create an image of a creature and move it, you can alter the image so that it appears to be walking.",
@@ -3144,6 +3385,7 @@
     },
     {
         "name": "Simulacrum",
+        "school": "Illusion",
         "description": [
             "You shape an illusory duplicate of one beast or humanoid that is within range for the entire casting time of the spell. The duplicate is a creature, partially real and formed from ice or snow, and it can take actions and otherwise be affected as a normal creature. It appears to be the same as the original, but it has half the creature's hit point maximum and is formed without any equipment. Otherwise, the illusion uses all the statistics of the creature it duplicates.",
             "The simulacrum is friendly to you and creatures you designate. It obeys your spoken commands, moving and acting in accordance with your wishes and acting on your turn in combat. The simulacrum lacks the ability to learn or become more powerful, so it never increases its level or other abilities, nor can it regain expended spell slots.",
@@ -3155,6 +3397,7 @@
     },
     {
         "name": "Sleep",
+        "school": "Enchantment",
         "description": [
             "This spell sends creatures into a magical slumber. Roll 5d8; the total is how many hit points of creatures this spell can affect. Creatures within 20 feet of a point you choose within range are affected in ascending order of their current hit points (ignoring unconscious creatures).",
             "Starting with the creature that has the lowest current hit points, each creature affected by this spell falls unconscious until the spell ends, the sleeper takes damage, or someone uses an action to shake or slap the sleeper awake. Subtract each creature's hit points from the total before moving on to the creature with the next lowest hit points. A creature's hit points must be equal to or less than the remaining total for that creature to be affected.",
@@ -3167,6 +3410,7 @@
     },
     {
         "name": "Sleet Storm",
+        "school": "Conjuration",
         "description": [
             "Until the spell ends, freezing rain and sleet fall in a 20-foot-tall cylinder with a 40-foot radius centered on a point you choose within range. The area is heavily obscured, and exposed flames in the area are doused.",
             "The ground in the area is covered with slick ice, making it difficult terrain. When a creature enters the spell's area for the first time on a turn or starts its turn there, it must make a Physical saving throw. On a failed save, it falls prone.",
@@ -3178,6 +3422,7 @@
     },
     {
         "name": "Slow",
+        "school": "Transmutation",
         "description": [
             "You alter time around up to six creatures of your choice in a 40-foot cube within range. Each target must succeed on a Mental saving throw or be affected by this spell for the duration.",
             "An affected target's speed is halved, it takes a -2 penalty to AC and Physical saving throws, and it can't use reactions. On its turn, it can use either an action or a bonus action, not both. Regardless of the creature's abilities or magic items, it can't make more than one melee or ranged attack during its turn.",
@@ -3190,6 +3435,7 @@
     },
     {
         "name": "Spare the Dying",
+        "school": "Necromancy",
         "description": [
             "You touch a living creature that has 0 hit points. The creature becomes stable. This spell has no effect on undead or constructs."
         ],
@@ -3198,6 +3444,7 @@
     },
     {
         "name": "Speak with Animals",
+        "school": "Divination",
         "description": [
             "You gain the ability to comprehend and verbally communicate with beasts for the duration. The knowledge and awareness of many beasts is limited by their Mental, but at a minimum, beasts can give you information about nearby locations and monsters, including whatever they can perceive or have perceived within the past day. You might be able to persuade a beast to perform a small favor for you, at the GM's discretion."
         ],
@@ -3206,6 +3453,7 @@
     },
     {
         "name": "Speak with Dead",
+        "school": "Necromancy",
         "description": [
             "You grant the semblance of life and Mental to a corpse of your choice within range, allowing it to answer the questions you pose. The corpse must still have a mouth and can't be undead. The spell fails if the corpse was the target of this spell within the last 10 days.",
             "Until the spell ends, you can ask the corpse up to five questions. The corpse knows only what it knew in life, including the languages it knew. Answers are usually brief, cryptic, or repetitive, and the corpse is under no compulsion to offer a truthful answer if you are hostile to it or it recognizes you as an enemy. This spell doesn't return the creature's soul to its body, only its animating spirit. Thus, the corpse can't learn new information, doesn't comprehend anything that has happened since it died, and can't speculate about future events."
@@ -3215,6 +3463,7 @@
     },
     {
         "name": "Speak with Plants",
+        "school": "Transmutation",
         "description": [
             "You imbue plants within 30 feet of you with limited sentience and animation, giving them the ability to communicate with you and follow your simple commands. You can question plants about events in the spell's area within the past day, gaining information about creatures that have passed, weather, and other circumstances.",
             "You can also turn difficult terrain caused by plant growth (such as thickets and undergrowth) into ordinary terrain that lasts for the duration. Or you can turn ordinary terrain where plants are present into difficult terrain that lasts for the duration, causing vines and branches to hinder pursuers, for example.",
@@ -3227,6 +3476,7 @@
     },
     {
         "name": "Spider Climb",
+        "school": "Transmutation",
         "description": [
             "Until the spell ends, one willing creature you touch gains the ability to move up, down, and across vertical surfaces and upside down along ceilings, while leaving its hands free. The target also gains a climbing speed equal to its walking speed."
         ],
@@ -3235,6 +3485,7 @@
     },
     {
         "name": "Spike Growth",
+        "school": "Transmutation",
         "description": [
             "The ground in a 20-foot radius centered on a point within range twists and sprouts hard spikes and thorns. The area becomes difficult terrain for the duration. When a creature moves into or within the area, it takes 2d4 piercing damage for every 5 feet it travels.",
             "The transformation of the ground is camouflaged to look natural. Any creature that can't see the area at the time the spell is cast can make a Mental (Perception) check against your spell save DC to recognize the terrain as hazardous before entering it."
@@ -3250,6 +3501,7 @@
     },
     {
         "name": "Spirit Guardians",
+        "school": "Conjuration",
         "description": [
             "You call forth spirits to protect you. They flit around you to a distance of 15 feet for the duration. If you are good or neutral, their spectral form appears angelic or fey (your choice). If you are evil, they appear fiendish.",
             "When you cast this spell, you can designate any number of creatures you can see to be unaffected by it. An affected creature's speed is halved in the area, and when the creature enters the area for the first time on a turn or starts its turn there, it must make a Mental saving throw. On a failed save, the creature takes 3d8 radiant damage (if you are good or neutral) or 3d8 necrotic damage (if you are evil). On a successful save, the creature takes half as much damage."
@@ -3273,6 +3525,7 @@
     },
     {
         "name": "Spiritual Weapon",
+        "school": "Evocation",
         "description": [
             "You create a floating, spectral weapon within range that lasts for the duration or until you cast this spell again. When you cast the spell, you can make a melee spell attack against a creature within 5 feet of the weapon. On a hit, the target takes force damage equal to 1d8 + your spellcasting ability modifier.",
             "As a bonus action on your turn, you can move the weapon up to 20 feet and repeat the attack against a creature within 5 feet of it.",
@@ -3286,6 +3539,7 @@
     },
     {
         "name": "Stinking Cloud",
+        "school": "Conjuration",
         "description": [
             "You create a 20-foot-radius sphere of yellow, nauseating gas centered on a point within range. The cloud spreads around corners, and its area is heavily obscured. The cloud lingers in the air for the duration.",
             "Each creature that is completely within the cloud at the start of its turn must make a Fortitude saving throw against poison. On a failed save, the creature spends its action that turn retching and reeling. Creatures that don't need to breathe or are immune to poison automatically succeed on this saving throw.",
@@ -3297,6 +3551,7 @@
     },
     {
         "name": "Stone Shape",
+        "school": "Transmutation",
         "description": [
             "You touch a stone object of Medium size or smaller or a section of stone no more than 5 feet in any dimension and form it into any shape that suits your purpose. So, for example, you could shape a large rock into a weapon, idol, or coffer, or make a small passage through a wall, as long as the wall is less than 5 feet thick. You could also shape a stone door or its frame to seal the door shut. The object you create can have up to two hinges and a latch, but finer mechanical detail isn't possible."
         ],
@@ -3305,6 +3560,7 @@
     },
     {
         "name": "Stoneskin",
+        "school": "Abjuration",
         "description": [
             "This spell turns the flesh of a willing creature you touch as hard as stone. Until the spell ends, the target has resistance to nonmagical bludgeoning, piercing, and slashing damage."
         ],
@@ -3313,6 +3569,7 @@
     },
     {
         "name": "Storm of Vengeance",
+        "school": "Conjuration",
         "description": [
             "A churning storm cloud forms, centered on a point you can see and spreading to a radius of 360 feet. Lightning flashes in the area, thunder booms, and strong winds roar. Each creature under the cloud (no more than 5,000 feet beneath the cloud) when it appears must make a Fortitude saving throw. On a failed save, a creature takes 2d6 thunder damage and becomes deafened for 5 minutes.",
             "Each round you maintain concentration on this spell, the storm produces additional effects on your turn.",
@@ -3349,6 +3606,7 @@
     },
     {
         "name": "Suggestion",
+        "school": "Enchantment",
         "description": [
             "You suggest a course of activity (limited to a sentence or two) and magically influence a creature you can see within range that can hear and understand you. Creatures that can't be charmed are immune to this effect. The suggestion must be worded in such a manner as to make the course of action sound reasonable. Asking the creature to stab itself, throw itself onto a spear, immolate itself, or do some other obviously harmful act ends the spell.",
             "The target must make a Mental saving throw. On a failed save, it pursues the course of action you described to the best of its ability. The suggested course of action can continue for the entire duration. If the suggested activity can be completed in a shorter time, the spell ends when the subject finishes what it was asked to do.",
@@ -3361,6 +3619,7 @@
     },
     {
         "name": "Sunbeam",
+        "school": "Evocation",
         "description": [
             "A beam of brilliant light flashes out from your hand in a 5-foot-wide, 60-foot-long line. Each creature in the line must make a Fortitude saving throw. On a failed save, a creature takes 6d8 radiant damage and is blinded until your next turn. On a successful save, it takes half as much damage and isn't blinded by this spell. Undead and oozes have disadvantage on this saving throw.",
             "You can create a new line of radiance as your action on any turn until the spell ends.",
@@ -3378,6 +3637,7 @@
     },
     {
         "name": "Sunburst",
+        "school": "Evocation",
         "description": [
             "Brilliant sunlight flashes in a 60-foot radius centered on a point you choose within range. Each creature in that light must make a Fortitude saving throw. On a failed save, a creature takes 12d6 radiant damage and is blinded for 1 minute. On a successful save, it takes half as much damage and isn't blinded by this spell. Undead and oozes have disadvantage on this saving throw.",
             "A creature blinded by this spell makes another Fortitude saving throw at the end of each of its turns. On a successful save, it is no longer blinded.",
@@ -3395,6 +3655,7 @@
     },
     {
         "name": "Symbol",
+        "school": "Abjuration",
         "description": [
             "When you cast this spell, you inscribe a harmful glyph either on a surface (such as a section of floor, a wall, or a table) or within an object that can be closed to conceal the glyph (such as a book, a scroll, or a treasure chest). If you choose a surface, the glyph can cover an area of the surface no larger than 10 feet in diameter. If you choose an object, that object must remain in its place; if the object is moved more than 10 feet from where you cast this spell, the glyph is broken, and the spell ends without being triggered.",
             "The glyph is nearly invisible, requiring an Mental (Investigation) check against your spell save DC to find it.",
@@ -3416,6 +3677,7 @@
     },
     {
         "name": "Telekinesis",
+        "school": "Transmutation",
         "description": [
             "You gain the ability to move or manipulate creatures or objects by thought. When you cast the spell, and as your action each round for the duration, you can exert your will on one creature or object that you can see within range, causing the appropriate effect below. You can affect the same target round after round, or choose a new one at any time. If you switch targets, the prior target is no longer affected by the spell.",
             "<strong>Creature.</strong> You can try to move a Huge or smaller creature. Make an ability check with your spellcasting ability contested by the creature's Physical check. If you win the contest, you move the creature up to 30 feet in any direction, including upward but not beyond the range of this spell. Until the end of your next turn, the creature is restrained in your telekinetic grip. A creature lifted upward is suspended in mid-air.",
@@ -3429,6 +3691,7 @@
     },
     {
         "name": "Telepathic Bond",
+        "school": "Divination",
         "description": [
             "You forge a telepathic link among up to eight willing creatures of your choice within range, psychically linking each creature to all the others for the duration. Creatures with Mental scores of 2 or less aren't affected by this spell.",
             "Until the spell ends, the targets can communicate telepathically through the bond whether or not they have a common language. The communication is possible over any distance, though it can't extend to other planes of existence."
@@ -3438,6 +3701,7 @@
     },
     {
         "name": "Teleport",
+        "school": "Conjuration",
         "description": [
             "This spell instantly transports you and up to eight willing creatures of your choice that you can see within range, or a single object that you can see within range, to a destination you select. If you target an object, it must be able to fit entirely inside a 10-foot cube, and it can't be held or carried by an unwilling creature.",
             "The destination you choose must be known to you, and it must be on the same plane of existence as you. Your familiarity with the destination determines whether you arrive there successfully. The GM rolls d100 and consults the table.",
@@ -3473,6 +3737,7 @@
     },
     {
         "name": "Teleportation Circle",
+        "school": "Conjuration",
         "description": [
             "As you cast the spell, you draw a 10-foot-diameter circle on the ground inscribed with sigils that link your location to a permanent teleportation circle of your choice whose sigil sequence you know and that is on the same plane of existence as you. A shimmering portal opens within the circle you drew and remains open until the end of your next turn. Any creature that enters the portal instantly appears within 5 feet of the destination circle or in the nearest unoccupied space if that space is occupied.",
             "Many major temples, guilds, and other important places have permanent teleportation circles inscribed somewhere within their confines. Each such circle includes a unique sigil sequence--a string of magical runes arranged in a particular pattern. When you first gain the ability to cast this spell, you learn the sigil sequences for two destinations on the Material Plane, determined by the GM. You can learn additional sigil sequences during your adventures. You can commit a new sigil sequence to memory after studying it for 1 minute.",
@@ -3483,6 +3748,7 @@
     },
     {
         "name": "Thaumaturgy",
+        "school": "Transmutation",
         "description": [
             "You manifest a minor wonder, a sign of supernatural power, within range. You create one of the following magical effects within range.",
             "- Your voice booms up to three times as loud as normal for 1 minute.",
@@ -3498,6 +3764,7 @@
     },
     {
         "name": "Thunderwave",
+        "school": "Evocation",
         "description": [
             "A wave of thunderous force sweeps out from you. Each creature in a 15-foot cube originating from you must make a Fortitude saving throw. On a failed save, a creature takes 2d8 thunder damage and is pushed 10 feet away from you. On a successful save, the creature takes half as much damage and isn't pushed.",
             "In addition, unsecured objects that are completely within the area of effect are automatically pushed 10 feet away from you by the spell's effect, and the spell emits a thunderous boom audible out to 300 feet."
@@ -3517,6 +3784,7 @@
     },
     {
         "name": "Time Stop",
+        "school": "Transmutation",
         "description": [
             "You briefly stop the flow of time for everyone but yourself. No time passes for other creatures, while you take 1d4 + 1 turns in a row, during which you can use actions and move as normal.",
             "This spell ends if one of the actions you use during this period, or any effects that you create during this period, affects a creature other than you or an object being worn or carried by someone other than you. In addition, the spell ends if you move to a place more than 1,000 feet from the location where you cast it."
@@ -3526,6 +3794,7 @@
     },
     {
         "name": "Tiny Hut",
+        "school": "Evocation",
         "description": [
             "A 10-foot-radius immobile dome of force springs into existence around and above you and remains stationary for the duration. The spell ends if you leave its area.",
             "Nine creatures of Medium size or smaller can fit inside the dome with you. The spell fails if its area includes a larger creature or more than nine creatures. Creatures and objects within the dome when you cast this spell can move through it freely. All other creatures and objects are barred from passing through it. Spells and other magical effects can't extend through the dome or be cast through it. The atmosphere inside the space is comfortable and dry, regardless of the weather outside.",
@@ -3536,6 +3805,7 @@
     },
     {
         "name": "Tongues",
+        "school": "Divination",
         "description": [
             "This spell grants the creature you touch the ability to understand any spoken language it hears. Moreover, when the target speaks, any creature that knows at least one language and can hear the target understands what it says."
         ],
@@ -3544,6 +3814,7 @@
     },
     {
         "name": "Transport via Plants",
+        "school": "Conjuration",
         "description": [
             "This spell creates a magical link between a Large or larger inanimate plant within range and another plant, at any distance, on the same plane of existence. You must have seen or touched the destination plant at least once before. For the duration, any creature can step into the target plant and exit from the destination plant by using 5 feet of movement."
         ],
@@ -3552,6 +3823,7 @@
     },
     {
         "name": "Tree Stride",
+        "school": "Conjuration",
         "description": [
             "You gain the ability to enter a tree and move from inside it to inside another tree of the same kind within 500 feet. Both trees must be living and at least the same size as you. You must use 5 feet of movement to enter a tree. You instantly know the location of all other trees of the same kind within 500 feet and, as part of the move used to enter the tree, can either pass into one of those trees or step out of the tree you're in. You appear in a spot of your choice within 5 feet of the destination tree, using another 5 feet of movement. If you have no movement left, you appear within 5 feet of the tree you entered.",
             "You can use this transportation ability once per round for the duration. You must end each turn outside a tree."
@@ -3561,6 +3833,7 @@
     },
     {
         "name": "True Polymorph",
+        "school": "Transmutation",
         "description": [
             "Choose one creature or nonmagical object that you can see within range. You transform the creature into a different creature, the creature into an object, or the object into a creature (the object must be neither worn nor carried by another creature). The transformation lasts for the duration, or until the target drops to 0 hit points or dies. If you concentrate on this spell for the full duration, the transformation becomes permanent.",
             "Shapechangers aren't affected by this spell. An unwilling creature can make a Mental saving throw, and if it succeeds, it isn't affected by this spell.",
@@ -3578,6 +3851,7 @@
     },
     {
         "name": "True Resurrection",
+        "school": "Necromancy",
         "description": [
             "You touch a creature that has been dead for no longer than 200 years and that died for any reason except old age. If the creature's soul is free and willing, the creature is restored to life with all its hit points.",
             "This spell closes all wounds, neutralizes any poison, cures all diseases, and lifts any curses affecting the creature when it died. The spell replaces damaged or missing organs and limbs.",
@@ -3588,6 +3862,7 @@
     },
     {
         "name": "True Seeing",
+        "school": "Divination",
         "description": [
             "This spell gives the willing creature you touch the ability to see things as they actually are. For the duration, the creature has truesight, notices secret doors hidden by magic, and can see into the Ethereal Plane, all out to a range of 120 feet."
         ],
@@ -3596,6 +3871,7 @@
     },
     {
         "name": "True Strike",
+        "school": "Divination",
         "description": [
             "You extend your hand and point a finger at a target in range. Your magic grants you a brief insight into the target's defenses. On your next turn, you gain advantage on your first attack roll against the target, provided that this spell hasn't ended."
         ],
@@ -3604,6 +3880,7 @@
     },
     {
         "name": "Unseen Servant",
+        "school": "Conjuration",
         "description": [
             "This spell creates an invisible, mindless, shapeless force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 hit point, and a Physical of 2, and it can't attack. If it drops to 0 hit points, the spell ends.",
             "Once on each of your turns as a bonus action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human servant could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring wine. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command.",
@@ -3614,6 +3891,7 @@
     },
     {
         "name": "Vampiric Touch",
+        "school": "Necromancy",
         "description": [
             "The touch of your shadow-wreathed hand can siphon life force from others to heal your wounds. Make a melee spell attack against a creature within your reach. On a hit, the target takes 3d6 necrotic damage, and you regain hit points equal to half the amount of necrotic damage dealt. Until the spell ends, you can make the attack again on each of your turns as an action."
         ],
@@ -3632,6 +3910,7 @@
     },
     {
         "name": "Vicious Mockery",
+        "school": "Enchantment",
         "description": [
             "You unleash a string of insults laced with subtle enchantments at a creature you can see within range. If the target can hear you (though it need not understand you), it must succeed on a Mental saving throw or take 1d4 psychic damage and have disadvantage on the next attack roll it makes before the end of its next turn.",
             "This spell's damage increases by 1d4 when you reach 5th level (2d4), 11th level (3d4), and 17th level (4d4)."
@@ -3648,6 +3927,7 @@
     },
     {
         "name": "Wall of Fire",
+        "school": "Evocation",
         "description": [
             "You create a wall of fire on a solid surface within range. You can make the wall up to 60 feet long, 20 feet high, and 1 foot thick, or a ringed wall up to 20 feet in diameter, 20 feet high, and 1 foot thick. The wall is opaque and lasts for the duration.",
             "When the wall appears, each creature within its area must make a Physical saving throw. On a failed save, a creature takes 5d8 fire damage, or half as much damage on a successful save.",
@@ -3669,6 +3949,7 @@
     },
     {
         "name": "Wall of Force",
+        "school": "Evocation",
         "description": [
             "An invisible wall of force springs into existence at a point you choose within range. The wall appears in any orientation you choose, as a horizontal or vertical barrier or at an angle. It can be free floating or resting on a solid surface. You can form it into a hemispherical dome or a sphere with a radius of up to 10 feet, or you can shape a flat surface made up of ten 10-foot-by-10-foot panels. Each panel must be contiguous with another panel. In any form, the wall is 1/4 inch thick. It lasts for the duration. If the wall cuts through a creature's space when it appears, the creature is pushed to one side of the wall (your choice which side).",
             "Nothing can physically pass through the wall. It is immune to all damage and can't be dispelled by dispel magic. A disintegrate spell destroys the wall instantly, however. The wall also extends into the Ethereal Plane, blocking ethereal travel through the wall."
@@ -3678,6 +3959,7 @@
     },
     {
         "name": "Wall of Ice",
+        "school": "Evocation",
         "description": [
             "You create a wall of ice on a solid surface within range. You can form it into a hemispherical dome or a sphere with a radius of up to 10 feet, or you can shape a flat surface made up of ten 10-foot-square panels. Each panel must be contiguous with another panel. In any form, the wall is 1 foot thick and lasts for the duration.",
             "If the wall cuts through a creature's space when it appears, the creature within its area is pushed to one side of the wall and must make a Physical saving throw. On a failed save, the creature takes 10d6 cold damage, or half as much damage on a successful save.",
@@ -3701,6 +3983,7 @@
     },
     {
         "name": "Wall of Stone",
+        "school": "Evocation",
         "description": [
             "A nonmagical wall of solid stone springs into existence at a point you choose within range. The wall is 6 inches thick and is composed of ten 10-foot-by-10-foot panels. Each panel must be contiguous with at least one other panel. Alternatively, you can create 10-foot-by-20-foot panels that are only 3 inches thick.",
             "If the wall cuts through a creature's space when it appears, the creature is pushed to one side of the wall (your choice). If a creature would be surrounded on all sides by the wall (or the wall and another solid surface), that creature can make a Physical saving throw. On a success, it can use its reaction to move up to its speed so that it is no longer enclosed by the wall.",
@@ -3715,6 +3998,7 @@
     },
     {
         "name": "Wall of Thorns",
+        "school": "Conjuration",
         "description": [
             "You create a wall of tough, pliable, tangled brush bristling with needle-sharp thorns. The wall appears within range on a solid surface and lasts for the duration. You choose to make the wall up to 60 feet long, 10 feet high, and 5 feet thick or a circle that has a 20-foot diameter and is up to 20 feet high and 5 feet thick. The wall blocks line of sight.",
             "When the wall appears, each creature within its area must make a Physical saving throw. On a failed save, a creature takes 7d8 piercing damage, or half as much damage on a successful save.",
@@ -3739,6 +4023,7 @@
     },
     {
         "name": "Warding Bond",
+        "school": "Abjuration",
         "description": [
             "This spell wards a willing creature you touch and creates a mystic connection between you and the target until the spell ends. While the target is within 60 feet of you, it gains a +1 bonus to AC and saving throws, and it has resistance to all damage. Also, each time it takes damage, you take the same amount of damage.",
             "The spell ends if you drop to 0 hit points or if you and the target become separated by more than 60 feet.",
@@ -3749,6 +4034,7 @@
     },
     {
         "name": "Water Breathing",
+        "school": "Transmutation",
         "description": [
             "This spell gives a maximum of ten willing creatures within range and you can see, the ability to breathe underwater until the end of its term. Affected creatures also retain their normal breathing pattern."
         ],
@@ -3757,6 +4043,7 @@
     },
     {
         "name": "Water Walk",
+        "school": "Transmutation",
         "description": [
             "This spell grants the ability to move across any liquid surface--such as water, acid, mud, snow, quicksand, or lava--as if it were harmless solid ground (creatures crossing molten lava can still take damage from the heat). Up to ten willing creatures you can see within range gain this ability for the duration.",
             "If you target a creature submerged in a liquid, the spell carries the target to the surface of the liquid at a rate of 60 feet per round."
@@ -3766,6 +4053,7 @@
     },
     {
         "name": "Web",
+        "school": "Conjuration",
         "description": [
             "You conjure a mass of thick, sticky webbing at a point of your choice within range. The webs fill a 20-foot cube from that point for the duration. The webs are difficult terrain and lightly obscure their area.",
             "If the webs aren't anchored between two solid masses (such as walls or trees) or layered across a floor, wall, or ceiling, the conjured web collapses on itself, and the spell ends at the start of your next turn. Webs layered over a flat surface have a depth of 5 feet.",
@@ -3785,6 +4073,7 @@
     },
     {
         "name": "Weird",
+        "school": "Illusion",
         "description": [
             "Drawing on the deepest fears of a group of creatures, you create illusory creatures in their minds, visible only to them. Each creature in a 30-foot-radius sphere centered on a point of your choice within range must make a Mental saving throw. On a failed save, a creature becomes frightened for the duration. The illusion calls on the creature's deepest fears, manifesting its worst nightmares as an implacable threat. At the start of each of the frightened creature's turns, it must succeed on a Mental saving throw or take 4d10 psychic damage. On a successful save, the spell ends for that creature."
         ],
@@ -3800,6 +4089,7 @@
     },
     {
         "name": "Wind Walk",
+        "school": "Transmutation",
         "description": [
             "You and up to ten willing creatures you can see within range assume a gaseous form for the duration, appearing as wisps of cloud. While in this cloud form, a creature has a flying speed of 300 feet and has resistance to damage from nonmagical weapons. The only actions a creature can take in this form are the Dash action or to revert to its normal form. Reverting takes 1 minute, during which time a creature is incapacitated and can't move. Until the spell ends, a creature can revert to cloud form, which also requires the 1-minute transformation.",
             "If a creature is in cloud form and flying when the effect ends, the creature descends 60 feet per round for 1 minute until it lands, which it does safely. If it can't land after 1 minute, the creature falls the remaining distance."
@@ -3809,6 +4099,7 @@
     },
     {
         "name": "Wind Wall",
+        "school": "Evocation",
         "description": [
             "A wall of strong wind rises from the ground at a point you choose within range. You can make the wall up to 50 feet long, 15 feet high, and 1 foot thick. You can shape the wall in any way you choose so long as it makes one continuous path along the ground. The wall lasts for the duration.",
             "When the wall appears, each creature within its area must make a Physical saving throw. A creature takes 3d8 bludgeoning damage on a failed save, or half as much damage on a successful one.",
@@ -3826,6 +4117,7 @@
     },
     {
         "name": "Wish",
+        "school": "Conjuration",
         "description": [
             "Wish is the mightiest spell a mortal creature can cast. By simply speaking aloud, you can alter the very foundations of reality in accord with your desires.",
             "The basic use of this spell is to duplicate any other spell of 8th level or lower. You don't need to meet any requirements in that spell, including costly components. The spell simply takes effect.",
@@ -3849,6 +4141,7 @@
     },
     {
         "name": "Word of Recall",
+        "school": "Conjuration",
         "description": [
             "You and up to five willing creatures within 5 feet of you instantly teleport to a previously designated sanctuary. You and any creatures that teleport with you appear in the nearest unoccupied space to the spot you designated when you prepared your sanctuary (see below). If you cast this spell without first preparing a sanctuary, the spell has no effect.",
             "You must designate a sanctuary by casting this spell within a location, such as a temple, dedicated to or strongly linked to your deity. If you attempt to cast the spell in this manner in an area that isn't dedicated to your deity, the spell has no effect."
@@ -3858,6 +4151,7 @@
     },
     {
         "name": "Zone of Truth",
+        "school": "Enchantment",
         "description": [
             "You create a magical zone that guards against deception in a 15-foot-radius sphere centered on a point of your choice within range. Until the spell ends, a creature that enters the spell's area for the first time on a turn or starts its turn there must make a Mental saving throw. On a failed save, a creature can't speak a deliberate lie while in the radius. You know whether each creature succeeds or fails on its saving throw.",
             "An affected creature is aware of the spell and can thus avoid answering questions to which it would normally respond with a lie. Such a creature can remain evasive in its answers as long as it remains within the boundaries of the truth."

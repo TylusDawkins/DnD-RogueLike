@@ -37,7 +37,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        attackOption: { label: "Reckless Attack", requires: "melee", advantage: true, reminder: "Attacks against you have advantage until your next turn." }
+        attackOption: { timing: "before", label: "Reckless Attack", requires: "melee", advantage: true, reminder: "Attacks against you have advantage until your next turn." }
     },
     {
         name: "Danger Sense",
@@ -216,7 +216,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "attack", text: "Add your Physical modifier to the damage of your off-hand attack." }
+        reminder: { trigger: "attack", text: "Add your Physical modifier to the damage of your off-hand attack." },
+        bonusAttack: { label: "Off-hand attack", weapon: "offHand", reminder: "Bonus action after attacking with a light melee weapon in your other hand." }
     },
     {
         name: "Blind Fighting",
@@ -249,7 +250,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Superiority Dice", perStack: 1, recharge: "short", unit: "dice" },
-        attackOption: { label: "Superior Technique maneuver", requires: "weapon", dice: { dice: 1, die: "superiority" }, cost: { resource: "Superiority Dice", amount: 1 }, oncePerTurn: true, reminder: "Apply your chosen maneuver's effect; its save DC is 8 + proficiency bonus + Physical modifier." }
+        attackOption: { timing: "onHit", label: "Superior Technique maneuver", requires: "weapon", dice: { dice: 1, die: "superiority" }, cost: { resource: "Superiority Dice", amount: 1 }, oncePerTurn: true, reminder: "Apply your chosen maneuver's effect; its save DC is 8 + proficiency bonus + Physical modifier." }
     },
     {
         name: "Thrown Weapon Fighting",
@@ -361,7 +362,7 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        attackOption: { label: "Stunning Strike", requires: "melee", cost: { resource: "Ki", amount: 1 }, reminder: "Target makes a Fortitude save vs your ki DC (8 + proficiency + Mental) or is stunned until the end of your next turn." }
+        attackOption: { timing: "onHit", label: "Stunning Strike", requires: "melee", cost: { resource: "Ki", amount: 1 }, reminder: "Target makes a Fortitude save vs your ki DC (8 + proficiency + Mental) or is stunned until the end of your next turn." }
     },
     {
         name: "Ki-Empowered Strikes",
@@ -512,7 +513,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:savage-attacker",
-        attackOption: { label: "Savage Attacker", requires: "melee", rerollDamage: true, oncePerTurn: true }
+        attackOption: { timing: "onHit", label: "Savage Attacker", requires: "melee", rerollDamage: true, oncePerTurn: true }
     },
     {
         name: "Polearm Master",
@@ -524,7 +525,8 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:polearm-master",
-        reminder: { trigger: "attack", text: "After attacking only with a glaive, halberd, quarterstaff or spear, bonus-action strike for 1d4 + Physical bludgeoning; polearm reach entry also provokes opportunity attacks." }
+        reminder: { trigger: "attack", text: "After attacking only with a glaive, halberd, quarterstaff or spear, bonus-action strike for 1d4 + Physical bludgeoning; polearm reach entry also provokes opportunity attacks." },
+        bonusAttack: { label: "Polearm butt-end attack", weapon: "mainHand", damage: "1d4 Bludgeoning", weapons: ["glaive", "halberd", "quarterstaff", "spear"], reminder: "Bonus action after taking the Attack action and attacking only with this polearm." }
     },
     {
         name: "Heavy Armor Master",
@@ -552,7 +554,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:great-weapon-master",
-        attackOption: { label: "Great Weapon Master", requires: "heavy", modifiers: [{ stat: "attack", amount: -5 }, { stat: "damage", amount: 10 }], reminder: "A melee weapon critical hit or kill allows one bonus-action melee attack." }
+        attackOption: { timing: "before", label: "Great Weapon Master", requires: "heavy", modifiers: [{ stat: "attack", amount: -5 }, { stat: "damage", amount: 10 }], reminder: "A melee weapon critical hit or kill allows one bonus-action melee attack." }
     },
     {
         name: "Dual Wielder",
@@ -645,7 +647,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Infectious Fury", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Infectious Fury", requires: "melee", cost: { resource: "Infectious Fury", amount: 1 }, oncePerTurn: true, reminder: "At level 10, on a natural weapon hit while raging: Mental save vs 8 + Physical + proficiency. On failure choose 2d12 psychic damage or force the target to react with a melee attack against another visible creature." }
+        attackOption: { timing: "onHit", label: "Infectious Fury", requires: "melee", cost: { resource: "Infectious Fury", amount: 1 }, oncePerTurn: true, reminder: "At level 10, on a natural weapon hit while raging: Mental save vs 8 + Physical + proficiency. On failure choose 2d12 psychic damage or force the target to react with a melee attack against another visible creature." }
     },
     {
         name: "Frenzy",
@@ -779,7 +781,7 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        attackOption: { label: "Raging Storm (Sea)", requires: "melee", oncePerTurn: true, reminder: "With the Sea Storm Aura active while raging, spend your reaction on a hit against a creature in your aura: Physical save vs 8 + proficiency + Fortitude or knocked prone." }
+        attackOption: { timing: "onHit", label: "Raging Storm (Sea)", requires: "melee", oncePerTurn: true, reminder: "With the Sea Storm Aura active while raging, spend your reaction on a hit against a creature in your aura: Physical save vs 8 + proficiency + Fortitude or knocked prone." }
     },
     {
         name: "Totem Spirit",
@@ -810,7 +812,7 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        attackOption: { label: "Totemic Attunement (Wolf)", requires: "melee", oncePerTurn: true, reminder: "If you chose the Wolf totem and are raging, spend a bonus action on a melee hit to knock a Large or smaller creature prone." }
+        attackOption: { timing: "onHit", label: "Totemic Attunement (Wolf)", requires: "melee", oncePerTurn: true, reminder: "If you chose the Wolf totem and are raging, spend a bonus action on a melee hit to knock a Large or smaller creature prone." }
     },
     {
         name: "Wild Surge",
@@ -988,8 +990,10 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Restorative Reagents", perStack: "mental", recharge: "long", unit: "uses" },
-        reminder: { trigger: "cast", text: "Experimental elixir drinkers gain 2d6 + Mental temporary HP (minimum 1). With alchemist's supplies as your focus, spend a use to cast Lesser Restoration without spending spell points or preparing it." }
+        reminder: { trigger: "cast", text: "Experimental elixir drinkers gain 2d6 + Mental temporary HP (minimum 1). With alchemist's supplies as your focus, spend a use to cast Lesser Restoration without spending spell points or preparing it." },
+        freeCasts: "granted",
+        freeCastLimit: "mental",
+        grantsSpells: ["Lesser Restoration"]
     },
     {
         name: "Chemical Mastery",
@@ -1000,15 +1004,9 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        pool: [
-            { resource: "Chemical Mastery: Greater Restoration", perStack: 1, recharge: "long", unit: "casts" },
-            { resource: "Chemical Mastery: Heal", perStack: 1, recharge: "long", unit: "casts" },
-        ],
-        castOption: [
-            { label: "Chemical Mastery: Greater Restoration", effect: "chemicalRestoration", cost: 0, spell: "Greater Restoration", resource: "Chemical Mastery: Greater Restoration", combinesWithOthers: true, reminder: "Use alchemist's supplies as your focus; cast without spell points, preparation or the material component, once per long rest." },
-            { label: "Chemical Mastery: Heal", effect: "chemicalHeal", cost: 0, spell: "Heal", resource: "Chemical Mastery: Heal", combinesWithOthers: true, reminder: "Use alchemist's supplies as your focus; cast without spell points, preparation or the material component, once per long rest." },
-        ],
-        reminder: { trigger: "hurt", text: "Resistance to acid and poison damage; immunity to the poisoned condition." }
+        reminder: { trigger: "hurt", text: "Resistance to acid and poison damage; immunity to the poisoned condition." },
+        freeCasts: "granted",
+        grantsSpells: ["Greater Restoration", "Heal"]
     },
     {
         name: "Arcane Armor/Armor Model",
@@ -1099,7 +1097,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Arcane Jolt", perStack: "mental", recharge: "long", unit: "uses" },
-        attackOption: { label: "Arcane Jolt", requires: "weapon", cost: { resource: "Arcane Jolt", amount: 1 }, oncePerTurn: true, reminder: "On a magic weapon hit at level 9: choose 2d6 extra force damage or heal a visible creature or object within 30 feet of the target for 2d6 HP (4d6 with Improved Defender at level 15)." }
+        attackOption: { timing: "onHit", label: "Arcane Jolt", requires: "weapon", cost: { resource: "Arcane Jolt", amount: 1 }, oncePerTurn: true, reminder: "On a magic weapon hit at level 9: choose 2d6 extra force damage or heal a visible creature or object within 30 feet of the target for 2d6 HP (4d6 with Improved Defender at level 15)." }
     },
     {
         name: "Improved Defender",
@@ -1178,7 +1176,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         modifiers: [{ stat: "speed", amount: 10, condition: "after taking the Attack action, until the end of the turn" }],
-        attackOption: { label: "Blade Flourish", requires: "weapon", cost: { resource: "Bardic Inspiration", amount: 1 }, oncePerTurn: true, reminder: "On a weapon hit: roll your Bardic Inspiration die for extra damage. Choose Defensive (also add to AC until your next turn), Slashing (also damage one visible creature within 5 feet), or Mobile (push up to 5 + roll feet, optionally react to follow). With Master's Flourish at level 14, use a free d6 instead." }
+        attackOption: { timing: "onHit", label: "Blade Flourish", requires: "weapon", dice: { dice: 1, die: "bardic" }, cost: { resource: "Bardic Inspiration", amount: 1 }, oncePerTurn: true, reminder: "On a weapon hit: roll your Bardic Inspiration die for extra damage. Choose Defensive (also add to AC until your next turn), Slashing (also damage one visible creature within 5 feet), or Mobile (push up to 5 + roll feet, optionally react to follow). With Master's Flourish at level 14, use a free d6 instead." }
     },
     {
         name: "Master's Flourish",
@@ -1222,7 +1220,8 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "attack", text: "With a free hand, attack with a 1d6 + Physical psychic blade, then bonus-action attack with a 1d4 blade if your other hand is free." }
+        reminder: { trigger: "attack", text: "With a free hand, attack with a 1d6 + Physical psychic blade, then bonus-action attack with a 1d4 blade if your other hand is free." },
+        bonusAttack: { label: "Psychic blade bonus attack", weapon: "psychic", damage: "1d4 Psychic", reminder: "Bonus action after attacking with your psychic blade; your other hand must be free." }
     },
     {
         name: "Battle Magic",
@@ -1233,7 +1232,8 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "cast", text: "When you cast a spell with your action, you may make one weapon attack as a bonus action." }
+        reminder: { trigger: "cast", text: "After casting a spell with your action, you may make one bonus-action weapon attack." },
+        followUpAttack: { after: "spell", label: "Bonus weapon attack" }
     },
     {
         name: "Divine Strike",
@@ -1387,23 +1387,25 @@ const features: Feature[] = [
         name: "War Magic",
         classes: [hybrid],
         dependency: null,
-        description: "Gained at level 7 (Eldritch Knight). When you use your action to cast a cantrip on your turn, you can make one weapon attack as a bonus action. At level 18, Improved War Magic extends this to any spell you cast with your action, not just cantrips.",
+        description: "When you use your action to cast a cantrip, you can make one weapon attack as a bonus action.",
         conflicts: [null],
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "cast", text: "After an action cantrip, make one bonus-action weapon attack; at level 18 this also follows other action spells." }
+        reminder: { trigger: "cast", text: "After casting a cantrip with your action, you may make one bonus-action weapon attack." },
+        followUpAttack: { after: "cantrip", label: "Bonus weapon attack" }
     },
     {
         name: "Improved War Magic",
         classes: [hybrid],
         dependency: "War Magic",
-        description: "At total level 18, when you use your action to cast a spell, you can also make one weapon attack as a bonus action.",
+        description: "When you use your action to cast a spell, you can make one weapon attack as a bonus action.",
         conflicts: [null],
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "cast", text: "At total level 18, when you cast a spell with your action, you may make one weapon attack as a bonus action." }
+        reminder: { trigger: "cast", text: "After casting a spell with your action, you may make one bonus-action weapon attack." },
+        followUpAttack: { after: "spell", label: "Bonus weapon attack" }
     },
     {
         name: "Eldritch Strike",
@@ -1436,7 +1438,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        attackOption: {
+        attackOption: { timing: "onHit",
             label: "Divine Smite", requires: "melee", dice: { dice: 2, die: 8, damageType: "radiant" },
             cost: { spellPoints: "byLevel", levels: [
                 { level: 1, points: 2, dice: 2 }, { level: 2, points: 3, dice: 3 },
@@ -1568,6 +1570,8 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         grantsSpells: ["Find Familiar"],
+        freeCasts: "granted",
+        freeCastLimit: "unlimited",
         reminder: { trigger: "cast", text: "Learn Find Familiar and cast it as a ritual without it counting against your spells known. Your familiar can take the form of an imp, pseudodragon, quasit, or sprite. When you take the Attack action, you can give up one of your own attacks so your familiar can attack with its reaction." }
     },
     {
@@ -1613,9 +1617,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Armor of Shadows", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Mage Armor per long rest. Cast Mage Armor on yourself, without spending spell points or materials." },
-        castOption: [{ label: "Armor of Shadows", effect: "invocation", cost: 0, spell: "Mage Armor", resource: "Armor of Shadows", combinesWithOthers: true, reminder: "One free cast of Mage Armor per long rest. Cast Mage Armor on yourself, without spending spell points or materials." }]
+        freeCasts: "granted",
+        grantsSpells: ["Mage Armor"]
     },
     {
         name: "Ascendant Step",
@@ -1626,9 +1630,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Ascendant Step", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Levitate per long rest. Cast Levitate on yourself, without spending spell points or materials." },
-        castOption: [{ label: "Ascendant Step", effect: "invocation", cost: 0, spell: "Levitate", resource: "Ascendant Step", combinesWithOthers: true, reminder: "One free cast of Levitate per long rest. Cast Levitate on yourself, without spending spell points or materials." }]
+        freeCasts: "granted",
+        grantsSpells: ["Levitate"]
     },
     {
         name: "Aspect of the Moon",
@@ -1649,9 +1653,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Beast Speech", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Speak with Animals per long rest. Cast Speak with Animals, without spending spell points." },
-        castOption: [{ label: "Beast Speech", effect: "invocation", cost: 0, spell: "Speak with Animals", resource: "Beast Speech", combinesWithOthers: true, reminder: "One free cast of Speak with Animals per long rest. Cast Speak with Animals, without spending spell points." }]
+        freeCasts: "granted",
+        grantsSpells: ["Speak with Animals"]
     },
     {
         name: "Beguiling Influence",
@@ -1672,9 +1676,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Bewitching Whispers", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Compulsion per long rest. Cast Compulsion without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Bewitching Whispers", effect: "invocation", cost: 0, spell: "Compulsion", resource: "Bewitching Whispers", combinesWithOthers: true, reminder: "One free cast of Compulsion per long rest. Cast Compulsion without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Compulsion"]
     },
     {
         name: "Bond of the Talisman",
@@ -1708,9 +1712,9 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Chains of Carceri", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Hold Monster per long rest. Cast Hold Monster, without spending spell points or materials, on a celestial, fiend, or elemental. You must finish a long rest before casting it on the same creature again." },
-        castOption: [{ label: "Chains of Carceri", effect: "invocation", cost: 0, spell: "Hold Monster", resource: "Chains of Carceri", combinesWithOthers: true, reminder: "One free cast of Hold Monster per long rest. Cast Hold Monster, without spending spell points or materials, on a celestial, fiend, or elemental. You must finish a long rest before casting it on the same creature again." }]
+        freeCasts: "granted",
+        grantsSpells: ["Hold Monster"]
     },
     {
         name: "Cloak of Flies",
@@ -1743,9 +1747,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Dreadful Word", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Confusion per long rest. Cast Confusion without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Dreadful Word", effect: "invocation", cost: 0, spell: "Confusion", resource: "Dreadful Word", combinesWithOthers: true, reminder: "One free cast of Confusion per long rest. Cast Confusion without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Confusion"]
     },
     {
         name: "Eldritch Mind",
@@ -1779,7 +1783,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        attackOption: { label: "Eldritch Smite", requires: "melee", dice: { dice: 2, die: 8, damageType: "force" }, cost: { spellPoints: "byLevel", levels: [{ level: 1, points: 2, dice: 2 }, { level: 2, points: 3, dice: 3 }, { level: 3, points: 5, dice: 4 }, { level: 4, points: 6, dice: 5 }, { level: 5, points: 7, dice: 6 }] }, oncePerTurn: true, reminder: "Only on a hit with your pact weapon, once per turn. Knock a Huge or smaller target prone." }
+        attackOption: { timing: "onHit", label: "Eldritch Smite", requires: "melee", dice: { dice: 2, die: 8, damageType: "force" }, cost: { spellPoints: "byLevel", levels: [{ level: 1, points: 2, dice: 2 }, { level: 2, points: 3, dice: 3 }, { level: 3, points: 5, dice: 4 }, { level: 4, points: 6, dice: 5 }, { level: 5, points: 7, dice: 6 }] }, oncePerTurn: true, reminder: "Only on a hit with your pact weapon, once per turn. Knock a Huge or smaller target prone." }
     },
     {
         name: "Eldritch Spear",
@@ -1811,9 +1815,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Far Scribe", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Sending per long rest. Your Book of Shadows page can hold a number of names up to your proficiency bonus. Cast Sending without spending spell points or materials on a named creature; replies appear on that page and the writing vanishes after 1 minute. Erasing a name takes an action." },
-        castOption: [{ label: "Far Scribe", effect: "invocation", cost: 0, spell: "Sending", resource: "Far Scribe", combinesWithOthers: true, reminder: "One free cast of Sending per long rest. Your Book of Shadows page can hold a number of names up to your proficiency bonus. Cast Sending without spending spell points or materials on a named creature; replies appear on that page and the writing vanishes after 1 minute. Erasing a name takes an action." }]
+        freeCasts: "granted",
+        grantsSpells: ["Sending"]
     },
     {
         name: "Fiendish Vigor",
@@ -1824,9 +1828,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Fiendish Vigor", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of False Life per long rest. Cast False Life on yourself as a 1st-level spell, without spending spell points or materials." },
-        castOption: [{ label: "Fiendish Vigor", effect: "invocation", cost: 0, spell: "False Life", resource: "Fiendish Vigor", combinesWithOthers: true, reminder: "One free cast of False Life per long rest. Cast False Life on yourself as a 1st-level spell, without spending spell points or materials." }]
+        freeCasts: "granted",
+        grantsSpells: ["False Life"]
     },
     {
         name: "Gaze of Two Minds",
@@ -1860,9 +1864,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Gift of the Depths", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Water Breathing per long rest. Breathe underwater and gain a swimming speed equal to your walking speed. Cast Water Breathing without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Gift of the Depths", effect: "invocation", cost: 0, spell: "Water Breathing", resource: "Gift of the Depths", combinesWithOthers: true, reminder: "One free cast of Water Breathing per long rest. Breathe underwater and gain a swimming speed equal to your walking speed. Cast Water Breathing without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Water Breathing"]
     },
     {
         name: "Gift of the Ever-Living Ones",
@@ -1975,9 +1979,9 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Master of Myriad Forms", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Alter Self per long rest. Cast Alter Self, without spending spell points." },
-        castOption: [{ label: "Master of Myriad Forms", effect: "invocation", cost: 0, spell: "Alter Self", resource: "Master of Myriad Forms", combinesWithOthers: true, reminder: "One free cast of Alter Self per long rest. Cast Alter Self, without spending spell points." }]
+        freeCasts: "granted",
+        grantsSpells: ["Alter Self"]
     },
     {
         name: "Minions of Chaos",
@@ -1988,9 +1992,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Minions of Chaos", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Conjure Elemental per long rest. Cast Conjure Elemental without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Minions of Chaos", effect: "invocation", cost: 0, spell: "Conjure Elemental", resource: "Minions of Chaos", combinesWithOthers: true, reminder: "One free cast of Conjure Elemental per long rest. Cast Conjure Elemental without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Conjure Elemental"]
     },
     {
         name: "Mire the Mind",
@@ -2001,9 +2005,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Mire the Mind", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Slow per long rest. Cast Slow without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Mire the Mind", effect: "invocation", cost: 0, spell: "Slow", resource: "Mire the Mind", combinesWithOthers: true, reminder: "One free cast of Slow per long rest. Cast Slow without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Slow"]
     },
     {
         name: "Misty Visions",
@@ -2014,9 +2018,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Misty Visions", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Silent Image per long rest. Cast Silent Image, without spending spell points or materials." },
-        castOption: [{ label: "Misty Visions", effect: "invocation", cost: 0, spell: "Silent Image", resource: "Misty Visions", combinesWithOthers: true, reminder: "One free cast of Silent Image per long rest. Cast Silent Image, without spending spell points or materials." }]
+        freeCasts: "granted",
+        grantsSpells: ["Silent Image"]
     },
     {
         name: "One with Shadows",
@@ -2038,9 +2042,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Otherworldly Leap", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Jump per long rest. Cast Jump, without spending spell points." },
-        castOption: [{ label: "Otherworldly Leap", effect: "invocation", cost: 0, spell: "Jump", resource: "Otherworldly Leap", combinesWithOthers: true, reminder: "One free cast of Jump per long rest. Cast Jump, without spending spell points." }]
+        freeCasts: "granted",
+        grantsSpells: ["Jump"]
     },
     {
         name: "Protection of the Talisman",
@@ -2096,9 +2100,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Sculptor of Flesh", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Polymorph per long rest. Cast Polymorph without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Sculptor of Flesh", effect: "invocation", cost: 0, spell: "Polymorph", resource: "Sculptor of Flesh", combinesWithOthers: true, reminder: "One free cast of Polymorph per long rest. Cast Polymorph without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Polymorph"]
     },
     {
         name: "Shroud of Shadow",
@@ -2109,9 +2113,9 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Shroud of Shadow", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Invisibility per long rest. Cast Invisibility, without spending spell points." },
-        castOption: [{ label: "Shroud of Shadow", effect: "invocation", cost: 0, spell: "Invisibility", resource: "Shroud of Shadow", combinesWithOthers: true, reminder: "One free cast of Invisibility per long rest. Cast Invisibility, without spending spell points." }]
+        freeCasts: "granted",
+        grantsSpells: ["Invisibility"]
     },
     {
         name: "Sign of Ill Omen",
@@ -2122,9 +2126,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Sign of Ill Omen", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Bestow Curse per long rest. Cast Bestow Curse without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Sign of Ill Omen", effect: "invocation", cost: 0, spell: "Bestow Curse", resource: "Sign of Ill Omen", combinesWithOthers: true, reminder: "One free cast of Bestow Curse per long rest. Cast Bestow Curse without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Bestow Curse"]
     },
     {
         name: "Thief of Five Fates",
@@ -2135,9 +2139,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Thief of Five Fates", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Bane per long rest. Cast Bane without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Thief of Five Fates", effect: "invocation", cost: 0, spell: "Bane", resource: "Thief of Five Fates", combinesWithOthers: true, reminder: "One free cast of Bane per long rest. Cast Bane without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Bane"]
     },
     {
         name: "Thirsting Blade",
@@ -2171,9 +2175,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Trickster's Escape", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Freedom of Movement per long rest. Cast Freedom of Movement on yourself without spending spell points; regained on a long rest." },
-        castOption: [{ label: "Trickster's Escape", effect: "invocation", cost: 0, spell: "Freedom of Movement", resource: "Trickster's Escape", combinesWithOthers: true, reminder: "One free cast of Freedom of Movement per long rest. Cast Freedom of Movement on yourself without spending spell points; regained on a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Freedom of Movement"]
     },
     {
         name: "Undying Servitude",
@@ -2184,9 +2188,9 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Undying Servitude", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Animate Dead per long rest. Cast Animate Dead without spending spell points; you can't do so again until you finish a long rest." },
-        castOption: [{ label: "Undying Servitude", effect: "invocation", cost: 0, spell: "Animate Dead", resource: "Undying Servitude", combinesWithOthers: true, reminder: "One free cast of Animate Dead per long rest. Cast Animate Dead without spending spell points; you can't do so again until you finish a long rest." }]
+        freeCasts: "granted",
+        grantsSpells: ["Animate Dead"]
     },
     {
         name: "Visions of Distant Realms",
@@ -2197,9 +2201,9 @@ const features: Feature[] = [
         tier: 3,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Visions of Distant Realms", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Arcane Eye per long rest. Cast Arcane Eye, without spending spell points." },
-        castOption: [{ label: "Visions of Distant Realms", effect: "invocation", cost: 0, spell: "Arcane Eye", resource: "Visions of Distant Realms", combinesWithOthers: true, reminder: "One free cast of Arcane Eye per long rest. Cast Arcane Eye, without spending spell points." }]
+        freeCasts: "granted",
+        grantsSpells: ["Arcane Eye"]
     },
     {
         name: "Voice of the Chain Master",
@@ -2220,9 +2224,9 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        pool: { resource: "Whispers of the Grave", perStack: 1, recharge: "long", unit: "uses" },
         reminder: { trigger: "cast", text: "One free cast of Speak with Dead per long rest. Cast Speak with Dead, without spending spell points." },
-        castOption: [{ label: "Whispers of the Grave", effect: "invocation", cost: 0, spell: "Speak with Dead", resource: "Whispers of the Grave", combinesWithOthers: true, reminder: "One free cast of Speak with Dead per long rest. Cast Speak with Dead, without spending spell points." }]
+        freeCasts: "granted",
+        grantsSpells: ["Speak with Dead"]
     },
     {
         name: "Witch Sight",
@@ -2257,7 +2261,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Superiority Dice", perStack: 1, recharge: "short", unit: "dice" },
-        attackOption: { label: "Martial Adept maneuver", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "Apply your maneuver's effect." }
+        attackOption: { timing: "onHit", label: "Martial Adept maneuver", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "Apply your maneuver's effect." }
     },
     {
         name: "Improved Superiority Dice",
@@ -2291,8 +2295,10 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:shadow-touched",
-        pool: { resource: "Shadow Touched free casts", perStack: 2, recharge: "long", unit: "uses" },
-        reminder: { trigger: "cast", text: "Manually add +1 Mental (maximum 20) and learn Invisibility plus one 1st-level Illusion or Necromancy spell, each castable free once per long rest." }
+        abilityIncrease: { stat: "mental", amount: 1, max: 20 },
+        freeCasts: "granted",
+        grantsSpellChoice: { level: 1, schools: ["Illusion", "Necromancy"], count: 1 },
+        grantsSpells: ["Invisibility"]
     },
     {
         name: "Fey Touched",
@@ -2304,8 +2310,10 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:fey-touched",
-        pool: { resource: "Fey Touched free casts", perStack: 2, recharge: "long", unit: "uses" },
-        reminder: { trigger: "cast", text: "Manually add +1 Mental (maximum 20) and learn Misty Step plus one 1st-level Divination or Enchantment spell, each castable free once per long rest." }
+        abilityIncrease: { stat: "mental", amount: 1, max: 20 },
+        freeCasts: "granted",
+        grantsSpellChoice: { level: 1, schools: ["Divination", "Enchantment"], count: 1 },
+        grantsSpells: ["Misty Step"]
     },
     {
         name: "Strike of the Giants",
@@ -2327,7 +2335,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Fire Strike uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Fire Strike", requires: "weapon", dice: { dice: 1, die: 10, damageType: "fire" }, cost: { resource: "Fire Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn." }
+        attackOption: { timing: "onHit", label: "Fire Strike", requires: "weapon", dice: { dice: 1, die: 10, damageType: "fire" }, cost: { resource: "Fire Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn." }
     },
     {
         name: "Frost Strike",
@@ -2339,7 +2347,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Frost Strike uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Frost Strike", requires: "weapon", dice: { dice: 1, die: 6, damageType: "cold" }, cost: { resource: "Frost Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Fortitude save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target's speed is 0 until the start of your next turn." }
+        attackOption: { timing: "onHit", label: "Frost Strike", requires: "weapon", dice: { dice: 1, die: 6, damageType: "cold" }, cost: { resource: "Frost Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Fortitude save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target's speed is 0 until the start of your next turn." }
     },
     {
         name: "Hill Strike",
@@ -2351,7 +2359,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Hill Strike uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Hill Strike", requires: "weapon", dice: { dice: 1, die: 6 }, cost: { resource: "Hill Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Physical save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target is knocked prone." }
+        attackOption: { timing: "onHit", label: "Hill Strike", requires: "weapon", dice: { dice: 1, die: 6 }, cost: { resource: "Hill Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Physical save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target is knocked prone." }
     },
     {
         name: "Stone Strike",
@@ -2363,7 +2371,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Stone Strike uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Stone Strike", requires: "weapon", dice: { dice: 1, die: 6, damageType: "force" }, cost: { resource: "Stone Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Physical save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target is pushed 10 feet straight away from you." }
+        attackOption: { timing: "onHit", label: "Stone Strike", requires: "weapon", dice: { dice: 1, die: 6, damageType: "force" }, cost: { resource: "Stone Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Physical save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target is pushed 10 feet straight away from you." }
     },
     {
         name: "Storm Strike",
@@ -2375,7 +2383,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Storm Strike uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Storm Strike", requires: "weapon", dice: { dice: 1, die: 6, damageType: "thunder" }, cost: { resource: "Storm Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Fortitude save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target has disadvantage on attack rolls until the start of your next turn." }
+        attackOption: { timing: "onHit", label: "Storm Strike", requires: "weapon", dice: { dice: 1, die: 6, damageType: "thunder" }, cost: { resource: "Storm Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Fortitude save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, the target has disadvantage on attack rolls until the start of your next turn." }
     },
     {
         name: "Cloud Strike",
@@ -2387,7 +2395,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Cloud Strike uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Cloud Strike", requires: "weapon", dice: { dice: 1, die: 4, damageType: "thunder" }, cost: { resource: "Cloud Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Mental save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, you are invisible to the target until the start of your next turn." }
+        attackOption: { timing: "onHit", label: "Cloud Strike", requires: "weapon", dice: { dice: 1, die: 4, damageType: "thunder" }, cost: { resource: "Cloud Strike uses", amount: 1 }, oncePerTurn: true, reminder: "Only on a melee or thrown weapon hit, once per turn. Mental save vs 8 + proficiency bonus + your Physical or Fortitude modifier (your choice); on failure, you are invisible to the target until the start of your next turn." }
     },
     {
         name: "Ember of the Fire Giant",
@@ -2400,7 +2408,7 @@ const features: Feature[] = [
         maxStacks: 1,
         link: "http://dnd5e.wikidot.com/feat:ember-of-the-fire-giant",
         pool: { resource: "Ember of the Fire Giant uses", perStack: "proficiency", recharge: "long", unit: "uses" },
-        attackOption: { label: "Ember of the Fire Giant", replacesAttack: true, oncePerTurn: true, cost: { resource: "Ember of the Fire Giant uses", amount: 1 }, dice: { dice: 1, die: 8, damageType: "fire" }, modifiers: [{ stat: "damage", amount: "proficiency" }], reminder: "Replace one attack with a 15-foot-radius burst. Chosen creatures make a Physical save vs 8 + proficiency + the modifier of the ability this feat raised: fire damage and blindness until your next turn on failure; half damage and no blindness on success." }
+        attackOption: { timing: "before", label: "Ember of the Fire Giant", replacesAttack: true, oncePerTurn: true, cost: { resource: "Ember of the Fire Giant uses", amount: 1 }, dice: { dice: 1, die: 8, damageType: "fire" }, modifiers: [{ stat: "damage", amount: "proficiency" }], reminder: "Replace one attack with a 15-foot-radius burst. Chosen creatures make a Physical save vs 8 + proficiency + the modifier of the ability this feat raised: fire damage and blindness until your next turn on failure; half damage and no blindness on success." }
     },
     {
         name: "Arcane Ward",
@@ -2637,7 +2645,7 @@ const features: Feature[] = [
         stackable: false,
         maxStacks: 1,
         pool: { resource: "Violent Attraction", perStack: "mental", recharge: "long", unit: "uses" },
-        attackOption: { label: "Violent Attraction", requires: "weapon", cost: { resource: "Violent Attraction", amount: 1 }, oncePerTurn: true, dice: { dice: 1, die: 10 }, reminder: "At level 10, spend your reaction on a visible weapon hit within 60 feet. Alternatively use the resource manually to add 2d10 to falling damage." }
+        attackOption: { timing: "onHit", label: "Violent Attraction", requires: "weapon", cost: { resource: "Violent Attraction", amount: 1 }, oncePerTurn: true, dice: { dice: 1, die: 10 }, reminder: "At level 10, spend your reaction on a visible weapon hit within 60 feet. Alternatively use the resource manually to add 2d10 to falling damage." }
     },
     {
         name: "Event Horizon",
@@ -2683,7 +2691,10 @@ const features: Feature[] = [
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "cast", text: "Cast Animate Dead without spending spell points on one corpse or pile of bones within 10 feet. The thrall needs no verbal or somatic spell components, uses Mental for wizard spells, adds your proficiency to weapon damage, and has its normal maximum HP or 4 × your level, whichever is higher." }
+        reminder: { trigger: "cast", text: "Cast Animate Dead without spending spell points on one corpse or pile of bones within 10 feet. The thrall needs no verbal or somatic spell components, uses Mental for wizard spells, adds your proficiency to weapon damage, and has its normal maximum HP or 4 × your level, whichever is higher." },
+        grantsSpells: ["Animate Dead"],
+        freeCasts: "granted",
+        freeCastLimit: "unlimited"
     },
     {
         name: "Arcane Deflection",

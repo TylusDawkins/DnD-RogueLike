@@ -32,6 +32,7 @@ export interface Character {
   equipped?: Equipped;
   poolsUsed?: Record<string, number>;
   activeToggles?: string[];
+  featureSpellChoices?: Record<string, string[]>;
 }
 
 export type EquipSlot = 'mainHand' | 'offHand' | 'armor';
@@ -54,11 +55,12 @@ export interface FeatureTable {
 }
 
 export interface AttackOption {
+  timing: 'before' | 'onHit';
   label: string;
   requires?: 'melee' | 'ranged' | 'heavy' | 'finesseOrRanged' | 'weapon';
   modifiers?: Modifier[];
   advantage?: boolean;
-  dice?: { dice: number | 'stacks'; die: number | 'weapon' | 'superiority'; damageType?: string };
+  dice?: { dice: number | 'stacks'; die: number | 'weapon' | 'superiority' | 'bardic'; damageType?: string };
   cost?: { resource: string; amount: number } | { spellPoints: 'byLevel'; levels: { level: number; points: number; dice: number }[] };
   oncePerTurn?: boolean;
   reminder?: string;
@@ -98,6 +100,12 @@ export interface Feature {
   attackOption?: AttackOption;
   castOption?: CastOption[];
   grantsSpells?: string[];
+  grantsSpellChoice?: { level: number; schools: string[]; count: 1 };
+  freeCasts?: string[] | 'granted';
+  freeCastLimit?: 'mental' | 'unlimited';
+  abilityIncrease?: { stat: 'mental' | 'physical' | 'fortitude'; amount: 1; max: 20 };
+  followUpAttack?: { after: 'cantrip' | 'spell'; label: string };
+  bonusAttack?: { label: string; weapon: 'mainHand' | 'offHand' | 'psychic'; damage?: string; weapons?: string[]; reminder?: string };
   reminder?: {
     trigger: 'attack' | 'hit' | 'crit' | 'cast' | 'hurt' | 'save' | 'turn' | 'rest' | 'check' | 'initiative';
     text: string;
@@ -123,6 +131,7 @@ export interface SpellDamage {
 
 export interface Spell {
   name: string;
+  school?: string;
   description: string[];
   higherLevel: string[];
   level: number;

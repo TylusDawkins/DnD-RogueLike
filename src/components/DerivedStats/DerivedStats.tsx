@@ -1,8 +1,9 @@
 import './derivedstats.css'
 import { useState } from 'react'
 import type { Character } from '../../types'
-import { derivedStats, attackCount, attackOptions, attackOptionCost, payAttackOptions, rollAttacks, type AttackOptionSelection, type ActionResult, type DerivedStatKey, type StatPart } from '../../utilities/rules'
-import RollResult from '../RollResult/RollResult'
+import { derivedStats, attackCount, attackOptions, attackOptionCost, bonusAttacks, payAttackOptions, rollAttacks, type AttackOptionSelection, type ActionResult, type DerivedStatKey, type StatPart } from '../../utilities/rules'
+import AttackResults from './AttackResults'
+import SingleWeaponAttack from './SingleWeaponAttack'
 
 interface DerivedStatsProps {
     character: Character;
@@ -27,7 +28,7 @@ function DerivedStats({ character, canCast, setCharacter, saveCharacter }: Deriv
     const [selections, setSelections] = useState<AttackOptionSelection[]>([])
     const [levels, setLevels] = useState<Record<string, number>>({})
     const [advantage, setAdvantage] = useState(false)
-    const options = attackOptions(character)
+    const options = attackOptions(character).filter(({ option }) => option.timing === 'before')
     const chosen = selections.filter((selection) => options.some(({ feature }) => selection.feature === feature))
 
     const attack = () => {
@@ -68,7 +69,7 @@ function DerivedStats({ character, canCast, setCharacter, saveCharacter }: Deriv
                             <label title={option.reminder}>
                                 <input type="checkbox" checked={!!selection} disabled={!selection && !affordable}
                                     onChange={(e) => setSelections(e.target.checked ? [...chosen, next] : chosen.filter((selection) => selection.feature !== feature))} />
-                                {option.label}{cost ? ` (${cost.amount} ${cost.resource})` : ''}{option.cost || option.oncePerTurn ? ' — first attack only' : ''}
+                                {option.label}{cost ? ` (${cost.amount} ${cost.resource})` : ''}{option.replacesAttack ? ' — replaces one attack' : ''}
                             </label>
                             {option.cost && 'spellPoints' in option.cost ? (
                                 <select aria-label={`${option.label} level`} value={level}
@@ -88,12 +89,15 @@ function DerivedStats({ character, canCast, setCharacter, saveCharacter }: Deriv
                     )
                 })}
             </div>
-            <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={attack}>
-                Attack{attackCount(character) > 1 ? ` (×${attackCount(character)})` : ''}
-            </button>
-            {attacks.map((result, i) => (
-                <RollResult key={i} result={result} onClose={() => setAttacks(attacks.filter((_, j) => j !== i))} />
-            ))}
+            <div className="attack-actions">
+                <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={attack}>
+                    Attack{attackCount(character) > 1 ? ` (×${attackCount(character)})` : ''}
+                </button>
+                {bonusAttacks(character).map(({ feature, attack, character: context }) => <SingleWeaponAttack key={feature}
+                    character={character} attackCharacter={context} label={attack.label} reminder={attack.reminder}
+                    setCharacter={setCharacter} saveCharacter={saveCharacter} />)}
+            </div>
+            <AttackResults character={character} results={attacks} setResults={setAttacks} setCharacter={setCharacter} saveCharacter={saveCharacter} />
             {row('ac', 'AC', String(stats.ac))}
             {stats.initiative ? row('initiative', 'Initiative', signed(stats.initiative)) : null}
             {stats.speed ? row('speed', 'Speed', `${stats.speed} ft`) : null}

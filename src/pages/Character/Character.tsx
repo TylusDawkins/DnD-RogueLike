@@ -17,7 +17,7 @@ import Resources from '../../components/Resources/Resources'
 import getRandomReward from '../../utilities/RewardsUtil'
 import { formatDescription } from '@utils/formatDescription'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
-import { featurePools, grantFeatureSpells } from '../../utilities/rules'
+import { chooseFeatureSpell, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells } from '../../utilities/rules'
 import allFeatures from '../../utilities/features'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
 
@@ -53,10 +53,12 @@ export default function Character({ character, setCharacter, characters, getChar
     const [shouldOpenSpellModal, setShouldOpenSpellModal] = useState(true)
     const [isInventoryOpen, setIsInventoryOpen] = useState(false)
     const [pointsLeft, setPointsLeft] = useState(0)
+    const [pendingSpellFeature, setPendingSpellFeature] = useState<string | null>(null)
 
     const { type, id } = useParams<{ type: string; id: string }>()
 
     const charClass = classes.find((c) => c.name === type)!
+    const canUseSpells = charClass.canCast || !!character.spells?.length
 
     const openFeatureModal = () => {
         setIsFeatureModalOpen(!isFeatureModalOpen)
@@ -78,17 +80,19 @@ export default function Character({ character, setCharacter, characters, getChar
     }
 
     const addFeature = (feature: Feature) => {
-        let updated: CharacterType = {
-            ...character,
-            stats: { ...character.stats },
-            features: [...character.features, feature],
-        }
-        if (feature.cb) {
-            feature.cb(updated, (c) => { updated = c })
-        }
-        updated = grantFeatureSpells(updated)
+        const updated = gainFeature(character, feature)
         setCharacter(updated)
         saveCharacter(updated)
+        if (allFeatures.find((definition) => definition.name === feature.name)?.grantsSpellChoice) setPendingSpellFeature(feature.name)
+    }
+
+    const addGrantedSpell = (spell: Spell) => {
+        if (!pendingSpellFeature) return
+        const updated = chooseFeatureSpell(character, pendingSpellFeature, spell)
+        if (!updated) return
+        setCharacter(updated)
+        saveCharacter(updated)
+        setPendingSpellFeature(null)
     }
 
     const rest = () => {
@@ -120,6 +124,7 @@ export default function Character({ character, setCharacter, characters, getChar
             characterCopy.stats.currentHp = characterCopy.stats.maxHp
             characterCopy.features = []
             characterCopy.spells = []
+            characterCopy.featureSpellChoices = {}
             characterCopy.level = 0
             characterCopy.pointsLeft = 0
             characterCopy.totalPoints = 0
@@ -294,7 +299,7 @@ export default function Character({ character, setCharacter, characters, getChar
 
             <div className='topRight'>
                 <div className='gameplayButtons'>
-                    {charClass.canCast ?
+                    {canUseSpells ?
                         <>
                             <SpellBook
                                 spells={character.spells}
@@ -318,10 +323,20 @@ export default function Character({ character, setCharacter, characters, getChar
             <SpellModal
                 playerLevel={character.level}
                 type={type === "Hybrid" ? "halfcaster" : "mage"}
-                isOpen={isSpellModalOpen}
+                isOpen={isSpellModalOpen && !pendingSpellFeature}
                 setIsOpen={setIsSpellModalOpen}
                 playerSpells={character.spells}
                 addSpell={addSpell}
+            />
+
+            <SpellModal
+                playerLevel={character.level}
+                type={type === "Hybrid" ? "halfcaster" : "mage"}
+                isOpen={!!pendingSpellFeature}
+                setIsOpen={(open) => { if (!open) setPendingSpellFeature(null) }}
+                playerSpells={character.spells}
+                addSpell={addGrantedSpell}
+                candidates={pendingSpellFeature ? featureSpellChoicePool(character, pendingSpellFeature) : []}
             />
 
             <FeatureModal
@@ -413,7 +428,7 @@ export default function Character({ character, setCharacter, characters, getChar
                         <button className="addStatButton" onClick={removeStatPoint}> Remove Stat </button>
                     </div>
                 </div>
-                <DerivedStats character={character} canCast={charClass.canCast} setCharacter={setCharacter} saveCharacter={saveCharacter} />
+                <DerivedStats character={character} canCast={canUseSpells} setCharacter={setCharacter} saveCharacter={saveCharacter} />
                 <Resources character={character} setCharacter={setCharacter} saveCharacter={saveCharacter} />
                 <button className="levelButton" onClick={levelUp}>Level up!</button>
                 <div className="features">
