@@ -1857,7 +1857,7 @@ const features: Feature[] = [
         name:"Extra Spell Save DC",
         classes: [mage, hybrid],
         dependency: null,
-        description: "Increase your spell save DC by 1.",
+        description: "Increase your spell save DC by {level}.",
         conflicts: [],
         tier: 1,
         stackable: true,
