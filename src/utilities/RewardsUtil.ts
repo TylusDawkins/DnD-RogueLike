@@ -28,8 +28,11 @@ const getRandomReward = (char: Character): Reward => {
     const rewardTier = getCharTier(char);
     reward.tier = rewardTier;
 
+    const effectType = reward.type === "Staff" || reward.type === "Wand" ? "Mage Item"
+        : reward.type === "Shield" ? "Armor" : reward.type;
+
     while (reward.effects.length < rewardTier) {
-        const availableEffects = typedEffects.filter((effect) => effect.type === reward.type);
+        const availableEffects = typedEffects.filter((effect) => effect.type === effectType);
 
         if (!availableEffects.length) break;
 

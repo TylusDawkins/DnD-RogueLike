@@ -147,7 +147,7 @@ export default function Character({ character, setCharacter, characters, getChar
         const characterCopy = { ...character }
         characterCopy.currentSpellPoints = Number(e.target.value)
         setCharacter(characterCopy)
-        saveCharacter()
+        saveCharacter(characterCopy)
     }
 
     const changeHp = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,7 +155,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.stats = { ...characterCopy.stats }
         characterCopy.stats.currentHp = Number(e.target.value)
         setCharacter(characterCopy)
-        saveCharacter()
+        saveCharacter(characterCopy)
     }
 
     const changeName = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -185,7 +185,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.pointsLeft -= change
         setCharacter({ ...characterCopy })
         setPointsLeft(pointsLeft - change)
-        saveCharacter()
+        saveCharacter(characterCopy)
     }
 
     const addStatPoint = () => {
@@ -193,7 +193,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.pointsLeft += 1
         setPointsLeft(character.pointsLeft)
         setCharacter({ ...characterCopy })
-        saveCharacter()
+        saveCharacter(characterCopy)
     }
 
     const removeStatPoint = () => {
@@ -201,7 +201,7 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.pointsLeft -= 1
         setPointsLeft(character.pointsLeft)
         setCharacter({ ...characterCopy })
-        saveCharacter()
+        saveCharacter(characterCopy)
     }
 
     const levelUp = () => {
@@ -288,7 +288,7 @@ export default function Character({ character, setCharacter, characters, getChar
 
             <SpellModal
                 playerLevel={character.level}
-                type="mage"
+                type={type === "Hybrid" ? "halfcaster" : "mage"}
                 isOpen={isSpellModalOpen}
                 setIsOpen={setIsSpellModalOpen}
                 playerSpells={character.spells}
@@ -356,7 +356,7 @@ export default function Character({ character, setCharacter, characters, getChar
                     </div>
                     {charClass.canCast ? <div className='spellPointsInfo'>
                         <h1>Max Spell Points: {character.maxSpellPoints}</h1>
-                        <h1>Current Spell Points: <input type="number" className='hpInput' max={character.spellPointsMax} value={character.currentSpellPoints} onChange={(e) => changeCurrentSpellPoints(e)} ></input></h1>
+                        <h1>Current Spell Points: <input type="number" className='hpInput' max={character.maxSpellPoints} value={character.currentSpellPoints} onChange={(e) => changeCurrentSpellPoints(e)} ></input></h1>
                     </div> : null}
                 </div>
                 <div className="stats">

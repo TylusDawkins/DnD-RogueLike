@@ -25,7 +25,6 @@ export interface Character {
   spellSlotsUsed: SpellSlotsUsed;
   pointsLeft: number;
   totalPoints: number;
-  spellPointsMax: number;
   currentSpellPoints: number;
   maxSpellPoints?: number;
   canCast?: boolean;

@@ -30,7 +30,6 @@ function App() {
     },
     pointsLeft: 0,
     totalPoints: 0,
-    spellPointsMax: 0,
     currentSpellPoints: 0
   }
 

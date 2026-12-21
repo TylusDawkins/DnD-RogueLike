@@ -9,7 +9,7 @@ interface SpellBookProps {
     setIsOpen: (open: boolean) => void;
     character: Character;
     setCharacter: (char: Character) => void;
-    saveCharacter: () => void;
+    saveCharacter: (toSave?: Character) => void;
 }
 
 function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCharacter }: SpellBookProps) {
@@ -20,6 +20,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
 
     const castSpell = (spell: Spell) => {
         const characterCopy = { ...character }
+        characterCopy.spellSlotsUsed = { ...characterCopy.spellSlotsUsed }
         if ((character.currentSpellPoints - spellCosts[spell.level] >= 0)) {
             if (spellLimits[spell.level]) {
                 if (character.spellSlotsUsed[spell.level] >= spellLimits[spell.level]!) {
@@ -29,7 +30,7 @@ function SpellBook({ spells, isOpen, setIsOpen, character, setCharacter, saveCha
                 characterCopy.spellSlotsUsed[spell.level] += 1
             }
             characterCopy.currentSpellPoints -= spellCosts[spell.level]
-            saveCharacter()
+            saveCharacter(characterCopy)
             setCharacter(characterCopy)
         } else {
             alert("Not enough points")

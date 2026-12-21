@@ -6,7 +6,7 @@ interface InventoryModalProps {
     setIsOpen: (open: boolean) => void;
     character: Character;
     setCharacter: (char: Character) => void;
-    saveCharacter: () => void;
+    saveCharacter: (toSave?: Character) => void;
 }
 
 function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharacter }: InventoryModalProps) {
@@ -16,7 +16,7 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
         characterCopy.inventory = [...characterCopy.inventory]
         characterCopy.inventory.splice(characterCopy.inventory.indexOf(item), 1)
         setCharacter(characterCopy)
-        saveCharacter()
+        saveCharacter(characterCopy)
     }
 
     const closeModal = () => {
