@@ -148,6 +148,10 @@ export function allowedSlots(item: Reward): EquipSlot[] {
     }
 }
 
+export function isImplement(item: Reward): boolean {
+    return item.type === 'Staff' || item.type === 'Wand'
+}
+
 export function findItem(character: Character, id: string | undefined): Reward | undefined {
     return id ? character.inventory.find((i) => i.id === id) : undefined
 }
@@ -163,12 +167,18 @@ export function slotOf(equipped: Equipped | undefined, id: string | undefined): 
     return (Object.keys(equipped) as EquipSlot[]).find((slot) => equipped[slot] === id)
 }
 
-// Returns a new Equipped; frees whatever the move displaces, including the other hand
-// when either side of the move is two-handed.
+// Returns a new Equipped; frees whatever the move displaces: the other hand when either
+// side of the move is two-handed, and any other implement, since only one may be equipped.
 export function equip(character: Character, item: Reward, slot: EquipSlot): Equipped {
     const next: Equipped = { ...(character.equipped ?? {}) }
     const previous = slotOf(next, item.id)
     if (previous) delete next[previous]
+    if (isImplement(item)) {
+        for (const other of Object.keys(next) as EquipSlot[]) {
+            const held = findItem(character, next[other])
+            if (held && isImplement(held)) delete next[other]
+        }
+    }
     next[slot] = item.id
     if (slot === 'mainHand' && isTwoHanded(item)) delete next.offHand
     if (slot === 'offHand') {
