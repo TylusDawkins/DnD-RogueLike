@@ -231,7 +231,7 @@ export function isTwoHanded(item: Reward): boolean {
     return hasProperty(item, 'Two-Handed')
 }
 
-export function allowedSlots(item: Reward): EquipSlot[] {
+export function allowedSlots(item: Reward, character?: Character): EquipSlot[] {
     switch (item.type) {
         case 'Armor':
             return ['armor']
@@ -242,7 +242,8 @@ export function allowedSlots(item: Reward): EquipSlot[] {
         case 'Staff':
             return ['mainHand']
         case 'Weapon':
-            return !isTwoHanded(item) && hasProperty(item, 'Light') ? ['mainHand', 'offHand'] : ['mainHand']
+            return !isTwoHanded(item) && (hasProperty(item, 'Light') || (!!character && featureStacks(character, 'Dual Wielder') > 0))
+                ? ['mainHand', 'offHand'] : ['mainHand']
         default:
             return []
     }

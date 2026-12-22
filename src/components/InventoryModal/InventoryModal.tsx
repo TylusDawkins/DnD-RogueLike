@@ -63,7 +63,7 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
                 {!character.inventory.length ? <p className="inventory-empty">Your pack is empty. Level up to find something.</p> : null}
                 {character.inventory.map((item, index) => {
                     const equippedSlot = slotOf(character.equipped, item.id)
-                    const slots = allowedSlots(item)
+                    const slots = allowedSlots(item, character)
                     const options = equippedSlot
                         ? [{ label: 'Unequip', nextEquipped: unequip(character.equipped, item.id) }]
                         : slots.filter((slot) => character.equipped?.[slot] !== item.id).map((slot) => ({
