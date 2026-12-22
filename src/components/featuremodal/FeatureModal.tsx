@@ -101,6 +101,7 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
                 if (feat.name === "Ability Score Improvement") return false;
                 const ownedCount = character.features.filter((f) => f.name === feat.name).length;
                 const chosenCount = choices.filter((c) => c.name === feat.name).length;
+                if (chosenCount > 0) return false;
                 const totalCount = ownedCount + chosenCount;
                 if (!feat.stackable && totalCount > 0) return false;
                 if (feat.stackable && typeof feat.maxStacks === "number" && totalCount >= feat.maxStacks) return false;
