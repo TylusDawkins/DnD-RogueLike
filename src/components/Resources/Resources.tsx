@@ -2,7 +2,7 @@ import './resources.css'
 import { useState } from 'react'
 import type { Character, Feature } from '../../types'
 import allFeatures from '../../utilities/features'
-import { featureDependencyMet, featureDie, featurePools, featureReminders, featureStacks, rollDie, rollFeatureTable, type ActionResult } from '../../utilities/rules'
+import { featureDependencyMet, featureDie, featurePools, featureReminders, featureStacks, itemReminders, recoverItemSpellPoints, rollDie, rollFeatureTable, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 
 interface ResourcesProps {
@@ -17,7 +17,10 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
     const toggles = allFeatures.filter((feature) => feature.toggle && featureStacks(character, feature.name))
     const uses = allFeatures.filter((feature) => feature.useOption && featureStacks(character, feature.name) && featureDependencyMet(character, feature))
     const triggers: NonNullable<Feature['reminder']>['trigger'][] = ['hurt', 'save', 'turn', 'rest', 'check', 'initiative']
-    const reminders = triggers.map((trigger) => ({ trigger, texts: featureReminders(character, [trigger]) }))
+    const itemTriggers: typeof triggers = ['attack', 'hit', 'crit', 'cast', ...triggers]
+    const reminders = itemTriggers.map((trigger) => ({ trigger, texts: [
+        ...triggers.includes(trigger) ? featureReminders(character, [trigger]) : [], ...itemReminders(character, [trigger]),
+    ] }))
         .filter((group) => group.texts.length)
     const dice = (['Bardic Inspiration', 'Martial Arts', 'Martial Adept'] as const)
         .filter((name) => featureStacks(character, name) || (name === 'Martial Adept' && featureStacks(character, 'Superior Technique')))
@@ -33,6 +36,13 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
 
     const changeUsed = (resource: string, used: number, max: number) => {
         savePools({ ...character.poolsUsed, [resource]: Math.max(0, Math.min(max, used)) })
+    }
+
+    const recover = (resource: string) => {
+        const characterCopy = recoverItemSpellPoints(character, resource)
+        if (!characterCopy) return
+        setCharacter(characterCopy)
+        saveCharacter(characterCopy)
     }
 
     const shortRest = () => {
@@ -98,7 +108,7 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
             {pools.map((pool) => (
                 <div className="resource-pool" key={pool.resource}>
                     <div className="resource-summary">
-                        <span>{pool.resource}</span>
+                        <span>{pool.label ?? pool.resource}</span>
                         <strong>{pool.counter ? `${pool.used} ${pool.unit} since last long rest`
                             : pool.max === Infinity ? `Unlimited ${pool.unit}` : `${pool.remaining}/${pool.max} ${pool.unit}`}</strong>
                     </div>
@@ -106,8 +116,10 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                         ? 'Long rest: reset to 1; short rest: regain 1 if empty'
                         : `Recharges on a ${pool.recharge} rest`}</div>
                     <div className="resource-actions">
-                        <button type="button" disabled={!pool.counter && pool.remaining <= 0}
-                            onClick={() => changeUsed(pool.resource, pool.used + 1, pool.counter ? Infinity : pool.max)}>Use</button>
+                        <button type="button" disabled={(!pool.counter && pool.remaining <= 0)
+                            || (!!pool.recoverSpellPoints && (character.currentSpellPoints ?? 0) >= (character.maxSpellPoints ?? 0))}
+                            onClick={() => pool.recoverSpellPoints ? recover(pool.resource)
+                                : changeUsed(pool.resource, pool.used + 1, pool.counter ? Infinity : pool.max)}>{pool.recoverSpellPoints ? 'Recover' : 'Use'}</button>
                         <button type="button" disabled={pool.counter ? pool.used <= 0 : pool.remaining >= pool.max}
                             onClick={() => changeUsed(pool.resource, pool.used - 1, pool.counter ? Infinity : pool.max)}>{pool.counter ? 'Undo use' : '+1'}</button>
                     </div>
@@ -154,7 +166,7 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                     {reminders.map(({ trigger, texts }) => (
                         <details key={trigger}>
                             <summary>{trigger[0].toUpperCase() + trigger.slice(1)}</summary>
-                            <ul>{texts.map((text) => <li key={text}>{text}</li>)}</ul>
+                            <ul>{texts.map((text, i) => <li key={i}>{text}</li>)}</ul>
                         </details>
                     ))}
                 </div>

@@ -37,6 +37,8 @@ export function featurePools(character: Character): {
     recharge: 'short' | 'long';
     unit?: string;
     counter?: boolean;
+    label?: string;
+    recoverSpellPoints?: number;
 }[] {
     const pools = new Map<string, { max: number; pool: FeaturePool }>()
     const seen = new Set<string>()
@@ -57,10 +59,30 @@ export function featurePools(character: Character): {
             else pools.set(pool.resource, { max, pool })
         }
     }
-    return Array.from(pools, ([resource, { max, pool }]) => {
+    const featureResources = Array.from(pools, ([resource, { max, pool }]) => {
         const used = character.poolsUsed?.[resource] ?? (resource === 'Power Surge' ? max - 1 : 0)
         return { resource, max, used, remaining: Math.max(0, max - used), recharge: pool.recharge, unit: pool.unit, counter: pool.counter }
     })
+    return [...featureResources, ...equippedItems(character).flatMap((item) => (item.effects ?? []).flatMap((owned) => {
+        const effect = itemEffectDefinition(owned)
+        const pool = effect.pool
+        if (!pool) return []
+        const resource = `item:${item.id}:${effect.name}`
+        const max = pool.perStack === 'tier' ? item.tier : pool.perStack
+        const used = character.poolsUsed?.[resource] ?? 0
+        return [{ resource, label: `${item.name}: ${pool.resource}`, max, used, remaining: Math.max(0, max - used),
+            recharge: pool.recharge, unit: pool.unit, recoverSpellPoints: pool.recoverSpellPointsPerTier
+                ? pool.recoverSpellPointsPerTier * item.tier : undefined }]
+    }))]
+}
+
+export function recoverItemSpellPoints(character: Character, resource: string): Character | null {
+    const pool = featurePools(character).find((entry) => entry.resource === resource)
+    if (!pool?.recoverSpellPoints || pool.remaining <= 0
+        || (character.currentSpellPoints ?? 0) >= (character.maxSpellPoints ?? 0)) return null
+    return { ...character,
+        currentSpellPoints: Math.min(character.maxSpellPoints ?? 0, (character.currentSpellPoints ?? 0) + pool.recoverSpellPoints),
+        poolsUsed: { ...character.poolsUsed, [resource]: pool.used + 1 } }
 }
 
 export interface ResolvedModifier extends Omit<Modifier, 'amount'> {
@@ -493,6 +515,10 @@ export function rollD20(bonus: number, critRange: number, random: Random = Math.
     return { natural, naturals, advantage, bonus, total: natural + bonus, crit: natural >= 20 - critRange, fumble: natural === 1 }
 }
 
+export function itemEffectDefinition(effect: ItemEffect): ItemEffect {
+    return allEffects.find((entry) => entry.name === effect.name) ?? effect
+}
+
 function effectText(effect: ItemEffect, tier: number): string {
     return `${effect.name}: ${(effect.special || effect.description).replaceAll('{modifier}', String(tier))}`
 }
@@ -501,9 +527,22 @@ function effectText(effect: ItemEffect, tier: number): string {
 function manualEffects(item: Reward | undefined): string[] {
     if (!item) return []
     return (item.effects ?? []).filter((effect) => {
-        const def = allEffects.find((e) => e.name === effect.name)
+        const def = itemEffectDefinition(effect)
+        if (def.reminder || def.reminders?.length) return false
         return !def?.modifiers?.length || def.modifiers.some((m) => m.condition)
-    }).map((effect) => `${item.name} — ${effectText(effect, item.tier)}`)
+    }).map((effect) => `${item.name} — ${effectText(itemEffectDefinition(effect), item.tier)}`)
+}
+
+export function itemReminders(character: Character, triggers: NonNullable<Feature['reminder']>['trigger'][], weapon?: Reward | null): string[] {
+    return equippedItems(character).flatMap((item) => {
+        if (weapon !== undefined && item.type === 'Weapon' && item.id !== weapon?.id) return []
+        return (item.effects ?? []).flatMap((owned) => {
+            const effect = itemEffectDefinition(owned)
+            return [...effect.reminder ? [effect.reminder] : [], ...effect.reminders ?? []]
+                .filter((reminder) => triggers.includes(reminder.trigger))
+                .map((reminder) => `${item.name}: ${effect.name} — ${reminder.text.replaceAll('{modifier}', String(item.tier))}`)
+        })
+    })
 }
 
 export function featureReminders(character: Character, triggers: NonNullable<Feature['reminder']>['trigger'][]): string[] {
@@ -605,6 +644,8 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     const main = mainHandWeapon(character)
     const stats = derivedStats(character)
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
+    const itemMods = main?.type === 'Weapon' ? (main.effects ?? []).flatMap((effect) =>
+        resolve(itemEffectDefinition(effect).modifiers, `${main.name} (${effect.name})`, main.tier, 1, character)) : []
     const count = options.single ? 1 : attackCount(character)
     const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
     const riders = allFeatures.filter((feature) => {
@@ -637,6 +678,10 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
         const damage = toHit.fumble ? [] : [
             rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage + modifierTotal(optionMods, 'damage'), crit && !!stats.weaponDice, random),
             ...stats.extraDamageDice.map((d) => rollDice(d.dice, d.label, 0, crit, random)),
+            ...itemMods.filter((m) => m.stat === 'damageDice' && m.condition && m.die).map((m) => ({
+                ...rollDice(`${m.value}d${m.die}${m.damageType ? ` ${m.damageType}` : ''}`, m.source, 0, crit, random),
+                condition: m.condition,
+            })),
         ]
         if (!toHit.fumble) {
             if (active.some(({ option }) => option.rerollDamage)) {
@@ -684,6 +729,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
             damage,
             reminders: [
                 ...(i === 0 ? [...manualEffects(main), ...featureReminders(character, ['attack', 'hit'])] : []),
+                ...itemReminders(character, toHit.fumble ? ['attack'] : ['attack', 'hit', ...crit ? ['crit' as const] : []], main ?? null),
                 ...active.filter(({ option }) => option.reminder).map(({ feature, option }) => `${feature}: ${option.reminder}`),
                 ...attackDice.map(({ feature, die, roll }) => `${feature}: +${roll} (1d${die}) to the attack roll.`),
             ],
@@ -1000,7 +1046,7 @@ function rollSingleSpell(character: Character, cast: Spell, optionsOrRandom: Cas
     if (spell.name !== 'Eldritch Blast' && options.some((option) => option.effect === 'empower')) {
         empowerDamage(character, result.damage, random)
     }
-    result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast']),
+    result.reminders = [...items.flatMap(manualEffects), ...featureReminders(character, ['cast']), ...itemReminders(character, ['cast']),
         ...options.map((option) => `${option.label}: ${option.reminder}`)]
     if (options.some((option) => option.effect === 'overchannel')) {
         for (const damage of result.damage) {

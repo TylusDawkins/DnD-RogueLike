@@ -7,7 +7,20 @@
             "Hybrid"
         ],
         "description": "DC 10 fortitude challenge for poison on hit. {modifier}d12 poison damage on a failed save.",
-        "tier": 1
+        "tier": 1,
+        "reminder": {
+            "trigger": "hit",
+            "text": "On hit: {modifier}d12 poison damage on a failed DC 10 Fortitude save."
+        },
+        "modifiers": [
+            {
+                "stat": "damageDice",
+                "amount": "tier",
+                "die": 12,
+                "damageType": "poison",
+                "condition": "on a failed DC 10 Fortitude save"
+            }
+        ]
     },
     {
         "name": "Goblin Slayer",
@@ -51,8 +64,18 @@
             "Fighter",
             "Hybrid"
         ],
-        "description": "{modifier} time(s) per combat, you can use a bonus action to gain an extra action on your turn.",
-        "tier": 2
+        "description": "{modifier} time(s) per short rest, you can use a bonus action to gain an extra action on your turn.",
+        "tier": 2,
+        "pool": {
+            "resource": "Swift",
+            "perStack": "tier",
+            "recharge": "short",
+            "unit": "uses"
+        },
+        "reminder": {
+            "trigger": "turn",
+            "text": "Bonus action: gain an extra action this turn."
+        }
     },
     {
         "name": "Hardened",
@@ -78,7 +101,11 @@
             "Hybrid"
         ],
         "description": "Reduces fire damage taken by {modifier}.",
-        "tier": 1
+        "tier": 1,
+        "reminder": {
+            "trigger": "hurt",
+            "text": "Reduce fire damage taken by {modifier}."
+        }
     },
     {
         "name": "Shifty",
@@ -88,7 +115,11 @@
             "Hybrid"
         ],
         "description": "Once per turn, when you are targeted by an attack, you can use your reaction to impose a 2x{modifier} penalty on the attacker's roll.",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "hurt",
+            "text": "Reaction, once per turn when targeted by an attack: impose a 2 × {modifier} penalty on the attacker's roll."
+        }
     },
     {
         "name": "Vampiric",
@@ -98,7 +129,11 @@
             "Hybrid"
         ],
         "description": "When you damage a creature with this weapon, you regain hit points equal to {modifier} of the damage dealt (minimum 1).",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "hit",
+            "text": "When this weapon deals damage, regain HP equal to {modifier} of the damage dealt (minimum 1 HP)."
+        }
     },
     {
         "name": "Freezing",
@@ -116,7 +151,11 @@
                 "die": 6,
                 "damageType": "cold"
             }
-        ]
+        ],
+        "reminder": {
+            "trigger": "crit",
+            "text": "On a critical hit: the target makes a DC 10 Fortitude save or is restrained until the end of its next turn."
+        }
     },
     {
         "name": "Thundering",
@@ -126,7 +165,11 @@
             "Hybrid"
         ],
         "description": "When you hit a creature with this weapon, thunder booms. Each creature within 5 feet of the target must succeed on a DC 12 Fortitude saving throw or be pushed 5 feet away.",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "hit",
+            "text": "On hit: each creature within 5 feet of the target makes a DC 12 Fortitude save or is pushed 5 feet away."
+        }
     },
     {
         "name": "Precise",
@@ -152,7 +195,11 @@
             "Hybrid"
         ],
         "description": "While wearing this armor, you gain +{modifier} on challenges against being charmed or feared.",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "save",
+            "text": "+{modifier} on challenges against being charmed or feared."
+        }
     },
     {
         "name": "Nimble",
@@ -162,7 +209,11 @@
             "Hybrid"
         ],
         "description": "While wearing this armor, gain +{modifier} on athletics challenges.",
-        "tier": 1
+        "tier": 1,
+        "reminder": {
+            "trigger": "check",
+            "text": "+{modifier} on athletics challenges."
+        }
     },
     {
         "name": "Reflecting",
@@ -172,7 +223,17 @@
             "Hybrid"
         ],
         "description": "Once per long rest, when you take damage from a spell attack, you can use your reaction to reflect the spell back at the caster. The caster is targeted by the spell instead of you.",
-        "tier": 3
+        "tier": 3,
+        "pool": {
+            "resource": "Reflecting",
+            "perStack": 1,
+            "recharge": "long",
+            "unit": "uses"
+        },
+        "reminder": {
+            "trigger": "hurt",
+            "text": "Reaction when you take damage from a spell attack: reflect the spell back at the caster, targeting them instead of you. Once per long rest."
+        }
     },
     {
         "name": "Keen",
@@ -234,8 +295,18 @@
             "Mage",
             "Hybrid"
         ],
-        "description": "Once per long rest, you can cast a spell as if you had expended a spell slot {modifier} level(s) higher than the one you actually expended.",
-        "tier": 1
+        "description": "Once per long rest, cast a spell as if you'd spent {modifier} level(s) more spell points' worth: upcast by {modifier} level(s) at no extra cost.",
+        "tier": 1,
+        "pool": {
+            "resource": "Empowered Casting",
+            "perStack": 1,
+            "recharge": "long",
+            "unit": "uses"
+        },
+        "reminder": {
+            "trigger": "cast",
+            "text": "Once per long rest, cast a spell as if you'd spent {modifier} level(s) more spell points' worth: upcast by {modifier} level(s) at no extra cost."
+        }
     },
     {
         "name": "Spell Shield",
@@ -245,7 +316,11 @@
             "Hybrid"
         ],
         "description": "As a reaction when you take spell damage, you can reduce the damage taken by {modifier}d6.",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "hurt",
+            "text": "Reaction when you take spell damage: roll {modifier}d6 and reduce the damage taken by that amount."
+        }
     },
     {
         "name": "Arcane Recovery",
@@ -254,8 +329,19 @@
             "Mage",
             "Hybrid"
         ],
-        "description": "Once per rest, you can recover {modifier} x2 expended spell slots. The spell slots can have a combined level that is equal to or less than half your level (rounded up).",
-        "tier": 2
+        "description": "Once per short rest, recover spell points equal to {modifier} × 2, up to your maximum.",
+        "tier": 2,
+        "pool": {
+            "resource": "Arcane Recovery",
+            "perStack": 1,
+            "recharge": "short",
+            "unit": "uses",
+            "recoverSpellPointsPerTier": 2
+        },
+        "reminder": {
+            "trigger": "rest",
+            "text": "Once per short rest, recover spell points equal to {modifier} × 2, up to your maximum."
+        }
     },
     {
         "name": "Mind Sharpener",
@@ -265,7 +351,11 @@
             "Hybrid"
         ],
         "description": "You have +{modifier} on saving throws against being charmed or frightened.",
-        "tier": 1
+        "tier": 1,
+        "reminder": {
+            "trigger": "save",
+            "text": "+{modifier} on saving throws against being charmed or frightened."
+        }
     },
     {
         "name": "Spell Penetration",
@@ -275,7 +365,11 @@
             "Hybrid"
         ],
         "description": "Your spells ignore {modifier} of a creature's resistance to a damage type of your choice.",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "cast",
+            "text": "Your spells ignore {modifier} of a creature's resistance to a damage type of your choice."
+        }
     },
     {
         "name": "Quickened Casting",
@@ -284,8 +378,18 @@
             "Mage",
             "Hybrid"
         ],
-        "description": "{modifier} times(s) per long rest, you can cast a spell that has a casting time of 1 action as a bonus action.",
-        "tier": 3
+        "description": "{modifier} time(s) per long rest, you can cast a spell that has a casting time of 1 action as a bonus action.",
+        "tier": 3,
+        "pool": {
+            "resource": "Quickened Casting",
+            "perStack": "tier",
+            "recharge": "long",
+            "unit": "uses"
+        },
+        "reminder": {
+            "trigger": "cast",
+            "text": "Cast a spell with a casting time of 1 action as a bonus action. {modifier} time(s) per long rest."
+        }
     },
     {
         "name": "Improved Familiar",
@@ -295,7 +399,11 @@
             "Hybrid"
         ],
         "description": "Anything you summon has its hit point maximum increases by {modifier} x your level.",
-        "tier": 2
+        "tier": 2,
+        "reminder": {
+            "trigger": "cast",
+            "text": "Anything you summon has its hit point maximum increased by {modifier} × your level."
+        }
     },
     {
         "name": "Ultimate Power",
@@ -335,6 +443,10 @@
                 "stat": "ac",
                 "amount": "tier"
             }
-        ]
+        ],
+        "reminder": {
+            "trigger": "save",
+            "text": "+{modifier} on saving throws against spell effects."
+        }
     }
 ]

@@ -34,6 +34,7 @@ const DerivedStats = load(path.resolve(__dirname, 'DerivedStats.tsx')).default
 const SpellBook = load(path.resolve(__dirname, '../spellbook/SpellBook.tsx')).default
 const RollResult = load(path.resolve(__dirname, '../RollResult/RollResult.tsx')).default
 const Resources = load(path.resolve(__dirname, '../Resources/Resources.tsx')).default
+const InventoryModal = load(path.resolve(__dirname, '../InventoryModal/InventoryModal.tsx')).default
 
 function character(names = [], properties = 'Finesse') {
     return {
@@ -1578,6 +1579,220 @@ test.each([
         })
         act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
         expect(renderer.root.findByProps({ 'aria-label': `Use ${name}` }).props.disabled).toBe(false)
+    } finally {
+        act(() => renderer.unmount())
+    }
+})
+
+test.each([1, 3])('item effects: Swift has %i short-rest uses only while equipped', (tier) => {
+    const current = character()
+    current.inventory[0].tier = tier
+    current.inventory[0].effects = [{ name: 'Swift', description: 'Old per combat wording' }]
+    const [pool] = rules.featurePools(current)
+    expect(pool).toMatchObject({ label: 'Test weapon: Swift', max: tier, remaining: tier, recharge: 'short' })
+    const { renderer, saved } = mountControlled(Resources, current)
+    try {
+        expect(textContent(renderer.toJSON())).toContain(`Test weapon: Swift${tier}/${tier} uses`)
+        expect(textContent(renderer.toJSON())).toContain('Bonus action: gain an extra action this turn.')
+        act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Use').props.onClick())
+        expect(saved.at(-1).poolsUsed[pool.resource]).toBe(1)
+        act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
+        expect(saved.at(-1).poolsUsed[pool.resource]).toBe(0)
+        const unequipped = { ...saved.at(-1), equipped: rules.unequip(current.equipped, 'weapon') }
+        expect(rules.featurePools(unequipped)).toEqual([])
+        expect(rules.itemReminders(unequipped, ['turn'])).toEqual([])
+        act(() => renderer.update(React.createElement(Resources, { character: unequipped,
+            setCharacter: () => {}, saveCharacter: () => {} })))
+        expect(renderer.toJSON()).toBeNull()
+    } finally {
+        act(() => renderer.unmount())
+    }
+})
+
+test('item effects: identically named Swift items persist independent usage', () => {
+    const current = character()
+    current.inventory[0].effects = [{ name: 'Swift' }]
+    current.inventory.push({ ...current.inventory[0], id: 'second', effects: [{ name: 'Swift' }] })
+    current.equipped.offHand = 'second'
+    const pools = rules.featurePools(current)
+    expect(pools).toHaveLength(2)
+    expect(pools[0].resource).not.toBe(pools[1].resource)
+    const consoleError = jest.spyOn(console, 'error')
+    const { renderer, saved } = mountControlled(Resources, current)
+    let restored
+    try {
+        const rows = renderer.root.findAllByProps({ className: 'resource-pool' })
+        act(() => rows[0].findAllByType('button').find((button) => textContent(button) === 'Use').props.onClick())
+        expect(saved.at(-1).poolsUsed).toEqual({ [pools[0].resource]: 1 })
+        expect(rules.featurePools(saved.at(-1)).map((pool) => pool.remaining)).toEqual([0, 1])
+        const persisted = JSON.parse(JSON.stringify(saved.at(-1)))
+        act(() => { restored = create(React.createElement(Resources, { character: persisted,
+            setCharacter: () => {}, saveCharacter: () => {} })) })
+        expect(restored.root.findAllByProps({ className: 'resource-pool' }).map((row) =>
+            row.findAllByType('button').find((button) => textContent(button) === 'Use').props.disabled)).toEqual([true, false])
+        expect(consoleError).not.toHaveBeenCalled()
+    } finally {
+        act(() => renderer.unmount())
+        if (restored) act(() => restored.unmount())
+        consoleError.mockRestore()
+    }
+})
+
+test.each([1, 3])('item effects: Rusty rolls %id12 poison conditionally and excludes it from total', (tier) => {
+    const current = character()
+    current.inventory[0].tier = tier
+    current.inventory[0].effects = [{ name: 'Rusty' }]
+    const result = rules.rollSingleAttack(current, {}, () => 0.5)
+    expect(result.damage[1]).toMatchObject({ label: 'Test weapon (Rusty)', expression: `${tier}d12 poison`,
+        total: tier * 7, condition: 'on a failed DC 10 Fortitude save' })
+    expect(result.reminders.join(' ')).toContain(`${tier}d12 poison damage on a failed DC 10 Fortitude save`)
+    expect(rules.derivedStats(current).extraDamageDice).toEqual([])
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(RollResult, { result, onClose: () => {} })) })
+        expect(textContent(renderer.root.findByProps({ className: 'roll-total' }))).toBe('Total damage: 7')
+        expect(textContent(renderer.toJSON())).toContain('(excluded from total)')
+        const unequipped = { ...current, equipped: {} }
+        expect(rules.rollSingleAttack(unequipped, {}, () => 0.5).damage).toHaveLength(1)
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+    }
+})
+
+test('item effects: Thundering and Vampiric remind on hits; Freezing retains cold dice and reminds on criticals', () => {
+    const current = character()
+    current.inventory[0].effects = ['Thundering', 'Vampiric', 'Freezing'].map((name) => ({ name }))
+    const normal = rules.rollSingleAttack(current, {}, () => 0.5)
+    expect(normal.damage.map((roll) => roll.expression)).toEqual(['1d8+2 Slashing', '1d6 cold'])
+    expect(normal.reminders.join(' ')).toContain('DC 12 Fortitude save or is pushed 5 feet away')
+    expect(normal.reminders.join(' ')).toContain('regain HP equal to 1 of the damage dealt (minimum 1 HP)')
+    expect(normal.reminders.join(' ')).not.toContain('restrained')
+    const critical = rules.rollSingleAttack(current, {}, () => 0.99)
+    expect(critical.damage[1].expression).toBe('2d6 cold')
+    expect(critical.reminders.join(' ')).toContain('DC 10 Fortitude save or is restrained')
+    const miss = rules.rollSingleAttack(current, {}, () => 0)
+    expect(miss.damage).toEqual([])
+    expect(miss.reminders).toEqual([])
+})
+
+test('item effects: an off-hand effect only contributes damage and hit reminders to its own attack', () => {
+    const current = character()
+    const off = { ...current.inventory[0], id: 'off', name: 'Off-hand weapon', effects: [{ name: 'Rusty' }, { name: 'Thundering' }] }
+    current.inventory.push(off)
+    current.equipped.offHand = off.id
+    const mainResult = rules.rollSingleAttack(current, {}, () => 0.5)
+    expect(mainResult.damage).toHaveLength(1)
+    expect(mainResult.reminders).toEqual([])
+    const offContext = { ...current, equipped: { mainHand: off.id, offHand: 'weapon' } }
+    const offResult = rules.rollSingleAttack(offContext, {}, () => 0.5)
+    expect(offResult.damage[1].expression).toBe('1d12 poison')
+    expect(offResult.reminders.join(' ')).toContain('Off-hand weapon: Thundering')
+})
+
+test.each([
+    ['Fire Resistant', 'hurt', 'Reduce fire damage taken by 3.'],
+    ['Shifty', 'hurt', 'Reaction, once per turn'],
+    ['Spell Shield', 'hurt', 'roll 3d6'],
+    ['Reflecting', 'hurt', 'Reaction when you take damage from a spell attack'],
+    ['Iron Will', 'save', '+3 on challenges against being charmed or feared'],
+    ['Nimble', 'check', '+3 on athletics challenges'],
+    ['Mind Sharpener', 'save', '+3 on saving throws against being charmed or frightened'],
+    ['Spell Penetration', 'cast', 'ignore 3'],
+    ['Improved Familiar', 'cast', 'increased by 3 × your level'],
+    ['Empowered Casting', 'cast', 'upcast by 3 level(s) at no extra cost'],
+    ['Quickened Casting', 'cast', '3 time(s) per long rest'],
+])('item effects: %s appears with its source in the %s reminder group', (name, trigger, expected) => {
+    const current = character()
+    current.inventory[0].type = 'Wand'
+    current.inventory[0].tier = 3
+    current.inventory[0].effects = [{ name }]
+    expect(rules.itemReminders(current, [trigger])[0]).toContain(expected)
+    expect(rules.itemReminders(current, [trigger])[0]).toContain(`Test weapon: ${name}`)
+    expect(rules.itemReminders({ ...current, equipped: {} }, [trigger])).toEqual([])
+    const { renderer } = mountControlled(Resources, current)
+    try {
+        const group = renderer.root.findAllByType('details').find((entry) => textContent(entry.findByType('summary')).toLowerCase() === trigger)
+        expect(textContent(group)).toContain(expected)
+        if (trigger === 'cast') expect(rules.rollSpell(current, spell, () => 0.5).reminders.join(' ')).toContain(expected)
+    } finally {
+        act(() => renderer.unmount())
+    }
+})
+
+test('item effects: long-rest pools have the stated limits and survive a short rest', () => {
+    const current = character()
+    current.inventory[0].effects = ['Swift', 'Reflecting', 'Empowered Casting', 'Quickened Casting'].map((name) => ({ name }))
+    current.inventory[0].tier = 3
+    const pools = rules.featurePools(current)
+    expect(pools.map(({ label, max, recharge }) => ({ label, max, recharge }))).toEqual([
+        { label: 'Test weapon: Swift', max: 3, recharge: 'short' },
+        { label: 'Test weapon: Reflecting', max: 1, recharge: 'long' },
+        { label: 'Test weapon: Empowered Casting', max: 1, recharge: 'long' },
+        { label: 'Test weapon: Quickened Casting', max: 3, recharge: 'long' },
+    ])
+    current.poolsUsed = Object.fromEntries(pools.map((pool) => [pool.resource, 1]))
+    const { renderer, saved } = mountControlled(Resources, current)
+    try {
+        act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
+        expect(rules.featurePools(saved.at(-1)).map((pool) => pool.used)).toEqual([0, 1, 1, 1])
+        expect(rules.featurePools({ ...saved.at(-1), poolsUsed: {} }).map((pool) => pool.used)).toEqual([0, 0, 0, 0])
+    } finally {
+        act(() => renderer.unmount())
+    }
+})
+
+test.each([[0, 6], [8, 10]])('item effects: Arcane Recovery restores from %i to %i points and spends its short-rest use', (before, after) => {
+    const current = character()
+    current.inventory[0].effects = [{ name: 'Arcane Recovery' }]
+    current.inventory[0].tier = 3
+    current.currentSpellPoints = before
+    current.maxSpellPoints = 10
+    const [pool] = rules.featurePools(current)
+    expect(pool).toMatchObject({ max: 1, recharge: 'short', recoverSpellPoints: 6 })
+    expect(rules.recoverItemSpellPoints({ ...current, equipped: {} }, pool.resource)).toBeNull()
+    const { renderer, saved } = mountControlled(Resources, current)
+    try {
+        const recover = () => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Recover')
+        expect(recover().props.disabled).toBe(false)
+        act(() => recover().props.onClick())
+        expect(saved.at(-1)).toMatchObject({ currentSpellPoints: after, poolsUsed: { [pool.resource]: 1 } })
+        expect(current.currentSpellPoints).toBe(before)
+        expect(recover().props.disabled).toBe(true)
+        expect(rules.recoverItemSpellPoints(saved.at(-1), pool.resource)).toBeNull()
+        act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
+        expect(saved.at(-1).currentSpellPoints).toBe(after)
+        expect(saved.at(-1).poolsUsed[pool.resource]).toBe(0)
+        expect(recover().props.disabled).toBe(after === 10)
+    } finally {
+        act(() => renderer.unmount())
+    }
+})
+
+test('item effects: Arcane Recovery cannot spend a use at maximum points', () => {
+    const current = character()
+    current.inventory[0].effects = [{ name: 'Arcane Recovery' }]
+    current.maxSpellPoints = current.currentSpellPoints
+    const [pool] = rules.featurePools(current)
+    expect(rules.recoverItemSpellPoints(current, pool.resource)).toBeNull()
+    expect(current.poolsUsed).toBeUndefined()
+})
+
+test('item effects: saved item descriptions use current short-rest and spell-point wording', () => {
+    const effects = load(path.resolve(__dirname, '../../utilities/itemEffects.json'))
+    expect(JSON.stringify(effects)).not.toMatch(/spell slot/i)
+    const current = character()
+    current.inventory[0].effects = [
+        { name: 'Swift', description: 'Once per combat' },
+        { name: 'Arcane Recovery', description: 'Recover spell slots' },
+        { name: 'Empowered Casting', description: 'Spend a higher spell slot' },
+    ]
+    const { renderer } = mountControlled(InventoryModal, current)
+    try {
+        const text = textContent(renderer.toJSON())
+        expect(text).toContain('1 time(s) per short rest')
+        expect(text).toContain('recover spell points equal to 1 × 2')
+        expect(text).toContain('upcast by 1 level(s) at no extra cost')
+        expect(text).not.toMatch(/per combat|spell slot/i)
     } finally {
         act(() => renderer.unmount())
     }

@@ -229,6 +229,12 @@ export interface ItemEffect {
   tier: number;
   special?: string;
   modifiers?: Modifier[];
+  pool?: Omit<FeaturePool, 'perStack'> & {
+    perStack: number | 'tier';
+    recoverSpellPointsPerTier?: number;
+  };
+  reminder?: FeatureReminder;
+  reminders?: FeatureReminder[];
 }
 
 export interface Reward {

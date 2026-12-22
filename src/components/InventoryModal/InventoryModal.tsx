@@ -1,7 +1,7 @@
 import './inventorymodal.css'
 import Modal from '../Modal/Modal'
 import type { Character, Reward, ItemEffect, Equipped, EquipSlot } from '../../types'
-import { allowedSlots, derivedStats, equip, isTwoHanded, slotOf, unequip } from '../../utilities/rules'
+import { allowedSlots, derivedStats, equip, isTwoHanded, itemEffectDefinition, slotOf, unequip } from '../../utilities/rules'
 
 interface InventoryModalProps {
     isOpen: boolean;
@@ -87,7 +87,7 @@ function InventoryModal({ isOpen, setIsOpen, character, setCharacter, saveCharac
                             <div>Properties:{item.properties}</div>
 
                             Effects: {item.effects.map((effect: ItemEffect, i: number) => {
-                                const displayEffect = { ...effect };
+                                const displayEffect = { ...itemEffectDefinition(effect) };
                                 if (displayEffect.special) {
                                     displayEffect.description = displayEffect.special;
                                 }
