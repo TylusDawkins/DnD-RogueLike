@@ -36,6 +36,22 @@
     line-height: 1.45;
 }
 
+.choice-upgrade {
+    align-self: flex-start;
+    padding: 0.15rem 0.45rem;
+    background: var(--paper-deep);
+    border: 1px solid var(--gilt);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.choice-current {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-style: italic;
+}
+
 .choice-tier {
     color: var(--ink-soft);
     font-style: italic;

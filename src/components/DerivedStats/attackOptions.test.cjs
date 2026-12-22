@@ -59,6 +59,64 @@ function textContent(node) {
     return (Array.isArray(node) ? node : node.children ?? []).map(textContent).join('')
 }
 
+test.each([1, 2])('feature upgrades: picker previews the next rank with %i owned copies', (count) => {
+    const FeatureModal = load(path.resolve(__dirname, '../featuremodal/FeatureModal.tsx')).default
+    const feature = features.find((feature) => feature.name === 'Extra Attack')
+    const current = character(Array.from({ length: count }, () => feature.name))
+    const addFeature = jest.fn()
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {},
+            addFeature, classFeatures: [feature], playerLevel: current.level, character: current })) })
+        expect(textContent(renderer.root.findByProps({ className: 'choice-upgrade' }))).toBe(`Upgrade: rank ${count} → ${count + 1}`)
+        const next = `You can attack ${count + 2} times, instead of once, whenever you take the Attack action on your turn.`
+        const previous = `Currently: You can attack ${count + 1} times, instead of once, whenever you take the Attack action on your turn.`
+        expect(textContent(renderer.root.findByProps({ className: 'choice-desc' }))).toBe(next + previous)
+        expect(textContent(renderer.root.findByProps({ className: 'choice-current' }))).toBe(previous)
+        const button = renderer.root.findByProps({ className: 'choice-btn' })
+        expect(textContent(button)).toBe('Upgrade')
+        act(() => button.props.onClick())
+        expect(addFeature).toHaveBeenCalledWith(feature)
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+    }
+})
+
+test.each(['Extra Attack', 'Danger Sense'])('feature upgrades: unowned %s remains a new choice', (name) => {
+    const FeatureModal = load(path.resolve(__dirname, '../featuremodal/FeatureModal.tsx')).default
+    const feature = features.find((feature) => feature.name === name)
+    const current = character()
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {},
+            addFeature: () => {}, classFeatures: [feature], playerLevel: current.level, character: current })) })
+        expect(renderer.root.findAllByProps({ className: 'choice-upgrade' })).toHaveLength(0)
+        expect(renderer.root.findAllByProps({ className: 'choice-current' })).toHaveLength(0)
+        expect(textContent(renderer.root.findByProps({ className: 'choice-btn' }))).toBe('Choose')
+        expect(textContent(renderer.root.findByProps({ className: 'choice-desc' }))).toBe(name === 'Extra Attack'
+            ? 'You can attack 2 times, instead of once, whenever you take the Attack action on your turn.' : feature.description)
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+    }
+})
+
+test('feature upgrades: feature history shows the rank at each repeated pick', () => {
+    const FeaturesListModal = load(path.resolve(__dirname, '../featureslist/FeaturesListModal.tsx')).default
+    const current = character()
+    current.features = ['Extra Attack', 'Danger Sense', 'Extra Attack', 'Extra Attack']
+        .map((name) => features.find((feature) => feature.name === name))
+    let renderer
+    try {
+        act(() => { renderer = create(React.createElement(FeaturesListModal, { isOpen: true, onClose: () => {},
+            character: current, levelUp: () => {} })) })
+        expect(renderer.root.findAllByType('summary').map(textContent)).toEqual([
+            'Level 1Extra Attack (rank 1)', 'Level 2Danger Sense', 'Level 3Extra Attack (rank 2)', 'Level 4Extra Attack (rank 3)',
+        ])
+    } finally {
+        if (renderer) act(() => renderer.unmount())
+    }
+})
+
 
 function mountControlled(Component, initial, extras = {}) {
     const saved = []

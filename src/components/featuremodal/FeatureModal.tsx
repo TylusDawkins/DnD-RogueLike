@@ -142,13 +142,19 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
             onClose={choiceRoot ? closeModal : () => setIsOpen(false)} className="choice-modal" dismissible={!choiceRoot || !choices.length}>
             <div className="choice-grid">
                 {choices.map((feature, i) => {
-                    const previewLevel = character.features.filter((f) => f.name === feature.name).length + 1;
+                    const ownedCount = character.features.filter((f) => f.name === feature.name).length;
+                    const previewLevel = ownedCount + 1;
+                    const isUpgrade = feature.stackable && ownedCount > 0;
                     return (
                         <div className="choice-modal-content" key={i}>
                             <div className="choice-name">{feature.name}</div>
-                            <div className="choice-desc">{formatDescription(feature.description, previewLevel)}</div>
+                            {isUpgrade ? <div className="choice-upgrade">Upgrade: rank {ownedCount} → {previewLevel}</div> : null}
+                            <div className="choice-desc">
+                                {formatDescription(feature.description, previewLevel)}
+                                {isUpgrade ? <div className="choice-current">Currently: {formatDescription(feature.description, ownedCount)}</div> : null}
+                            </div>
                             <div className="choice-tier">Tier {feature.tier}</div>
-                            <button className="choice-btn" onClick={() => { handleClick(feature) }}>Choose</button>
+                            <button className="choice-btn" onClick={() => { handleClick(feature) }}>{isUpgrade ? "Upgrade" : "Choose"}</button>
                         </div>
                     )
                 })}
