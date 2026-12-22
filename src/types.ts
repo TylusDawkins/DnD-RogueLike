@@ -62,6 +62,7 @@ export interface AttackOption {
   requires?: 'melee' | 'ranged' | 'heavy' | 'finesseOrRanged' | 'weapon';
   modifiers?: Modifier[];
   advantage?: boolean;
+  attackDie?: 'superiority';
   dice?: { dice: number | 'stacks'; die: number | 'weapon' | 'superiority' | 'bardic'; damageType?: string };
   cost?: { resource: string; amount: number } | { spellPoints: 'byLevel'; levels: { level: number; points: number; dice: number }[] };
   oncePerTurn?: boolean;
@@ -91,6 +92,7 @@ export interface Feature {
   name: string;
   classes: string[];
   dependency: string | null;
+  dependencyAnyOf?: string[];
   description?: string;
   conflicts: (string | null)[];
   tier: number;
@@ -111,6 +113,12 @@ export interface Feature {
   grantsSpells?: string[];
   grantsSpellChoice?: { level: number; schools: string[]; count: 1 };
   choiceOfDependents?: true;
+  choiceCount?: number;
+  useOption?: {
+    timing: 'reaction' | 'bonusAction' | 'other';
+    cost: { resource: string; amount: number };
+    reminder: string;
+  };
   fromFeature?: string;
   freeCasts?: string[] | 'granted';
   freeCastLimit?: 'mental' | 'unlimited';

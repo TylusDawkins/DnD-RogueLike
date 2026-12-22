@@ -115,7 +115,9 @@ export default function Character({ character, setCharacter, characters, getChar
         if (!updated) return
         setCharacter(updated)
         saveCharacter(updated)
-        setPendingFeatureChoices((pending) => [...featurePrompts(updated, feature), ...pending.slice(1)])
+        const needsMore = pendingDependentFeatures(updated).some((root) => root.name === pendingFeatureRoot.name)
+        setPendingFeatureChoices((pending) => [...featurePrompts(updated, feature),
+            ...needsMore ? pending.slice(0, 1) : [], ...pending.slice(1)])
     }
 
     const addGrantedSpell = (spell: Spell) => {

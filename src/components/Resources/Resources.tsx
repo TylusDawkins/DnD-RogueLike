@@ -2,7 +2,7 @@ import './resources.css'
 import { useState } from 'react'
 import type { Character, Feature } from '../../types'
 import allFeatures from '../../utilities/features'
-import { featureDie, featurePools, featureReminders, featureStacks, rollFeatureTable, type ActionResult } from '../../utilities/rules'
+import { featureDependencyMet, featureDie, featurePools, featureReminders, featureStacks, rollDie, rollFeatureTable, type ActionResult } from '../../utilities/rules'
 import RollResult from '../RollResult/RollResult'
 
 interface ResourcesProps {
@@ -15,14 +15,15 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
     const pools = featurePools(character)
     const tables = allFeatures.filter((feature) => feature.table && character.features.some((owned) => owned.name === feature.name))
     const toggles = allFeatures.filter((feature) => feature.toggle && featureStacks(character, feature.name))
+    const uses = allFeatures.filter((feature) => feature.useOption && featureStacks(character, feature.name) && featureDependencyMet(character, feature))
     const triggers: NonNullable<Feature['reminder']>['trigger'][] = ['hurt', 'save', 'turn', 'rest', 'check', 'initiative']
     const reminders = triggers.map((trigger) => ({ trigger, texts: featureReminders(character, [trigger]) }))
         .filter((group) => group.texts.length)
     const dice = (['Bardic Inspiration', 'Martial Arts', 'Martial Adept'] as const)
-        .filter((name) => featureStacks(character, name))
+        .filter((name) => featureStacks(character, name) || (name === 'Martial Adept' && featureStacks(character, 'Superior Technique')))
     const [results, setResults] = useState<Record<string, ActionResult>>({})
 
-    if (!pools.length && !tables.length && !dice.length && !toggles.length && !reminders.length) return null
+    if (!pools.length && !tables.length && !dice.length && !toggles.length && !uses.length && !reminders.length) return null
 
     const savePools = (poolsUsed: Record<string, number>) => {
         const characterCopy = { ...character, poolsUsed }
@@ -57,6 +58,16 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
         }
         setCharacter(characterCopy)
         saveCharacter(characterCopy)
+    }
+
+    const performFeature = (feature: Feature) => {
+        const option = feature.useOption!
+        const pool = pools.find((pool) => pool.resource === option.cost.resource)
+        if (!pool || pool.remaining < option.cost.amount) return
+        savePools({ ...character.poolsUsed, [pool.resource]: pool.used + option.cost.amount })
+        const die = featureDie(character, 'Martial Adept')
+        setResults({ ...results, [feature.name]: { title: feature.name, damage: [],
+            reminders: [`Superiority die: ${rollDie(die)} (1d${die}).`, option.reminder] } })
     }
 
     return (
@@ -105,6 +116,25 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
             {pools.some((pool) => pool.recharge === 'short' || pool.resource === 'Power Surge') ? (
                 <button type="button" className="short-rest-button" onClick={shortRest}>Short rest</button>
             ) : null}
+            {uses.map((feature) => {
+                const option = feature.useOption!
+                const pool = pools.find((pool) => pool.resource === option.cost.resource)
+                return (
+                    <div className="resource-table" key={feature.name}>
+                        <div className="resource-summary">
+                            <span>{feature.name}{option.timing === 'reaction' ? ' (Reaction)' : option.timing === 'bonusAction' ? ' (Bonus action)' : ''}</span>
+                            <button type="button" aria-label={`Use ${feature.name}`} disabled={!pool || pool.remaining < option.cost.amount}
+                                onClick={() => performFeature(feature)}>Use</button>
+                        </div>
+                        <p className="resource-recharge">{option.reminder}</p>
+                        {results[feature.name] ? (
+                            <RollResult result={results[feature.name]} onClose={() => setResults(Object.fromEntries(
+                                Object.entries(results).filter(([name]) => name !== feature.name),
+                            ))} />
+                        ) : null}
+                    </div>
+                )
+            })}
             {tables.map((feature) => (
                 <div className="resource-table" key={feature.name}>
                     <div className="resource-summary">

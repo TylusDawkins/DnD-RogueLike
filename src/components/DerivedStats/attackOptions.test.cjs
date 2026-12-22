@@ -131,16 +131,17 @@ test('approved rules: Savage Attacker rerolls a chosen attack and is then hidden
     expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Savage Attacker' })).toBeNull()
 })
 
-test('approved rules: Martial Adept pays and adds its scaling die to any selected hit', () => {
-    const fighter = character(['Martial Adept', 'Improved Superiority Dice', 'Extra Attack'])
+test('maneuvers: Trip Attack pays and adds its scaling die to any selected hit', () => {
+    const fighter = character(['Martial Adept', 'Trip Attack', 'Improved Superiority Dice', 'Extra Attack'])
     const rolled = rules.rollAttacks(fighter, () => 0.5)
-    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Martial Adept' }, () => 0.5)
+    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Trip Attack' }, () => 0.5)
     expect(applied.results[1].damage[1].expression).toBe('1d8 Slashing')
-    expect(applied.results[1].reminders.join(' ')).toContain("Apply your maneuver's effect.")
+    expect(applied.results[1].reminders.join(' ')).toContain('Physical save or falls prone')
+    expect(applied.results[1].reminders.join(' ')).toContain('Save DC = 8 + proficiency bonus + Physical modifier.')
     expect(applied.results[0].damage).toHaveLength(1)
     expect(applied.character.poolsUsed).toEqual({ 'Superiority Dice': 1 })
     expect(fighter.poolsUsed).toBeUndefined()
-    expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Martial Adept' })).toBeNull()
+    expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Trip Attack' })).toBeNull()
 })
 
 test('combined spell and pool costs cannot overspend; zero-point legacy characters cannot Smite', () => {
@@ -289,18 +290,18 @@ test('approved rules: attack UI offers Smite levels on results and saves only wh
     act(() => renderer.unmount())
 })
 
-test('approved rules: result buttons spend a maneuver die and vanish when unaffordable', () => {
-    const { renderer, saved } = mountControlled(DerivedStats, character(['Martial Adept', 'Extra Attack']), { canCast: false })
+test('maneuvers: result buttons spend a maneuver die and vanish when unaffordable', () => {
+    const { renderer, saved } = mountControlled(DerivedStats, character(['Martial Adept', 'Trip Attack', 'Extra Attack']), { canCast: false })
     expect(renderer.root.findAllByType('input')).toHaveLength(1)
     const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
     act(() => renderer.root.findByProps({ className: 'attack-button' }).props.onClick())
-    const maneuvers = renderer.root.findAllByType('button').filter((button) => textContent(button).includes('Martial Adept maneuver'))
+    const maneuvers = renderer.root.findAllByType('button').filter((button) => textContent(button).includes('Trip Attack'))
     expect(maneuvers).toHaveLength(2)
     act(() => maneuvers[1].props.onClick())
     random.mockRestore()
     expect(saved[1].poolsUsed).toEqual({ 'Superiority Dice': 1 })
-    expect(renderer.root.findAllByType('button').filter((button) => textContent(button).includes('Martial Adept maneuver'))).toHaveLength(0)
-    expect(renderer.root.findAllByType(RollResult)[1].props.result.damage[1].label).toBe('Martial Adept')
+    expect(renderer.root.findAllByType('button').filter((button) => textContent(button).includes('Trip Attack'))).toHaveLength(0)
+    expect(renderer.root.findAllByType(RollResult)[1].props.result.damage[1].label).toBe('Trip Attack')
     act(() => renderer.unmount())
 })
 
@@ -610,10 +611,10 @@ test('eldritch slice: Dueling checks handedness, weapon range and off-hand equip
     expect(rules.derivedStats(fighter).damage).toBe(2)
 })
 
-test('approved rules: Superior Technique adds a short-rest die and a declared-hit maneuver', () => {
-    const fighter = character(['Superior Technique'])
+test('maneuvers: Superior Technique adds a short-rest die for its chosen maneuver', () => {
+    const fighter = character(['Superior Technique', 'Trip Attack'])
     expect(rules.featurePools(fighter)[0]).toMatchObject({ resource: 'Superiority Dice', max: 1, recharge: 'short' })
-    const applied = rules.applyOnHitOption(fighter, rules.rollAttacks(fighter, () => 0.5), 0, { feature: 'Superior Technique' }, () => 0.5)
+    const applied = rules.applyOnHitOption(fighter, rules.rollAttacks(fighter, () => 0.5), 0, { feature: 'Trip Attack' }, () => 0.5)
     expect(applied.results[0].damage[1].expression).toBe('1d6 Slashing')
     expect(applied.character.poolsUsed).toEqual({ 'Superiority Dice': 1 })
     expect(rules.featureReminders(character(['Great Weapon Fighting', 'Two-Weapon Fighting', 'Thrown Weapon Fighting', 'Unarmed Fighting']), ['attack'])).toHaveLength(4)
@@ -696,13 +697,17 @@ test('eldritch slice: character loads migrate invocations and adding the root gr
     }
 })
 
-test('approved rules: every attack option has an explicit timing classification', () => {
+test('maneuvers: every attack option has an explicit timing classification', () => {
     const timing = Object.fromEntries(features.filter((feature) => feature.attackOption).map((feature) => [feature.name, feature.attackOption.timing]))
     expect(timing).toEqual({
-        'Reckless Attack': 'before', 'Superior Technique': 'onHit', 'Stunning Strike': 'onHit',
+        'Reckless Attack': 'before', 'Stunning Strike': 'onHit',
         'Savage Attacker': 'onHit', 'Great Weapon Master': 'before', 'Infectious Fury': 'onHit',
         'Raging Storm': 'onHit', 'Totemic Attunement': 'onHit', 'Arcane Jolt': 'onHit', 'Blade Flourish': 'onHit',
-        'Divine Smite': 'onHit', 'Eldritch Smite': 'onHit', 'Martial Adept': 'onHit',
+        'Divine Smite': 'onHit', 'Eldritch Smite': 'onHit',
+        'Disarming Attack': 'onHit', 'Distracting Strike': 'onHit', 'Goading Attack': 'onHit',
+        'Grappling Strike': 'onHit', 'Lunging Attack': 'before', 'Maneuvering Attack': 'onHit',
+        'Menacing Attack': 'onHit', 'Precision Attack': 'before', 'Pushing Attack': 'onHit',
+        'Sweeping Attack': 'onHit', 'Trip Attack': 'onHit',
         'Fire Strike': 'onHit', 'Frost Strike': 'onHit', 'Hill Strike': 'onHit', 'Stone Strike': 'onHit',
         'Storm Strike': 'onHit', 'Cloud Strike': 'onHit', 'Ember of the Fire Giant': 'before', 'Violent Attraction': 'onHit', 'Infiltrator Model': 'onHit',
     })
@@ -1188,9 +1193,9 @@ function pickDependent(picker, name) {
     act(() => choice.findByType('button').props.onClick())
 }
 
-test('dependent choices: the four roots opt into an immediate dependent choice', () => {
+test('maneuvers: the six roots opt into an immediate dependent choice', () => {
     expect(features.filter((feature) => feature.choiceOfDependents).map((feature) => feature.name)).toEqual([
-        'Fighting Style', 'Infusion', 'Arcane Armor/Armor Model', 'Strike of the Giants',
+        'Fighting Style', 'Superior Technique', 'Infusion', 'Arcane Armor/Armor Model', 'Martial Adept', 'Strike of the Giants',
     ])
 })
 
@@ -1340,4 +1345,182 @@ test('dependent choices: roots with no eligible options do not block acquisition
     withDependentChoiceCharacter({ ...initial, features: [...initial.features, { name: 'Fighting Style' }] }, ({ picker }) => {
         expect(picker().props.isOpen).toBe(false)
     })
+})
+
+test('maneuvers: Martial Adept prompts for two distinct free manoeuvers and labels their source', () => {
+    const initial = { ...character(), level: 0 }
+    withDependentChoiceCharacter(initial, ({ renderer, picker, saved }) => {
+        act(() => picker().props.addFeature(features.find((feature) => feature.name === 'Martial Adept')))
+        const before = saved()
+        expect(picker().props.choiceRoot.name).toBe('Martial Adept')
+        const names = picker().findAllByProps({ className: 'choice-name' }).map(textContent)
+        expect(names).toHaveLength(23)
+        expect(names).not.toContain('Improved Superiority Dice')
+        pickDependent(picker, 'Trip Attack')
+        expect(picker().props.isOpen).toBe(true)
+        expect(picker().findAllByProps({ className: 'choice-name' }).map(textContent)).not.toContain('Trip Attack')
+        expect(picker().findAllByProps({ className: 'choice-name' })).toHaveLength(22)
+        pickDependent(picker, 'Precision Attack')
+        expect(picker().props.isOpen).toBe(false)
+        expect(saved().features.slice(1).map(({ name, fromFeature }) => ({ name, fromFeature }))).toEqual([
+            { name: 'Trip Attack', fromFeature: 'Martial Adept' }, { name: 'Precision Attack', fromFeature: 'Martial Adept' },
+        ])
+        for (const key of ['level', 'pointsLeft', 'totalPoints', 'stats']) expect(saved()[key]).toEqual(before[key])
+        act(() => renderer.root.findByProps({ 'aria-label': 'Features' }).props.onClick())
+        const FeaturesListModal = load(path.resolve(__dirname, '../featureslist/FeaturesListModal.tsx')).default
+        expect(renderer.root.findByType(FeaturesListModal).findAllByType('summary').map(textContent)).toEqual([
+            'Level 1Martial Adept', '(from Martial Adept)Trip Attack', '(from Martial Adept)Precision Attack',
+        ])
+    })
+})
+
+test('maneuvers: choosing Superior Technique from Fighting Style chains one free maneuver', () => {
+    withDependentChoiceCharacter(character(), ({ picker, saved }) => {
+        act(() => picker().props.addFeature(features.find((feature) => feature.name === 'Fighting Style')))
+        const before = saved()
+        pickDependent(picker, 'Superior Technique')
+        expect(picker().props.choiceRoot.name).toBe('Superior Technique')
+        expect(picker().findAllByProps({ className: 'choice-name' })).toHaveLength(23)
+        pickDependent(picker, 'Parry')
+        expect(picker().props.isOpen).toBe(false)
+        expect(saved().features.map(({ name, fromFeature }) => ({ name, fromFeature }))).toEqual([
+            { name: 'Fighting Style', fromFeature: undefined },
+            { name: 'Superior Technique', fromFeature: 'Fighting Style' },
+            { name: 'Parry', fromFeature: 'Superior Technique' },
+        ])
+        for (const key of ['level', 'pointsLeft', 'totalPoints', 'stats']) expect(saved()[key]).toEqual(before[key])
+        expect(rules.featurePools(saved())).toContainEqual(expect.objectContaining({ resource: 'Superiority Dice', max: 1 }))
+    })
+})
+
+test('maneuvers: either root unlocks all 23 maneuvers and no root leaves them ineligible', () => {
+    const maneuvers = features.filter((feature) => feature.dependencyAnyOf?.includes('Martial Adept'))
+    expect(maneuvers).toHaveLength(23)
+    for (const maneuver of maneuvers) expect(features.filter((feature) => feature.name === maneuver.name)).toHaveLength(1)
+    const FeatureModal = load(path.resolve(__dirname, '../featuremodal/FeatureModal.tsx')).default
+    for (const root of [null, 'Martial Adept', 'Superior Technique']) {
+        const current = { ...character(root ? [root] : []), level: 0 }
+        for (const maneuver of maneuvers) {
+            expect(maneuver).toMatchObject({ classes: ['Hybrid'], dependency: 'Martial Adept', tier: 1, stackable: false })
+            expect(rules.featureDependencyMet(current, maneuver)).toBe(!!root)
+        }
+        expect(rules.dependentFeatureChoices(current, root ?? 'Martial Adept')).toHaveLength(root ? 23 : 0)
+        let renderer
+        try {
+            act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {},
+                addFeature: () => {}, classFeatures: maneuvers, playerLevel: 0, character: current })) })
+            expect(renderer.root.findAllByProps({ className: 'choice-name' })).toHaveLength(root ? 4 : 0)
+        } finally {
+            if (renderer) act(() => renderer.unmount())
+        }
+    }
+    expect(rules.chooseDependentFeature(character(), 'Martial Adept', { name: 'Trip Attack' })).toBeNull()
+    expect(rules.attackOptions(character(['Martial Adept', 'Superior Technique']))).toEqual([])
+})
+
+test('maneuvers: loading Martial Adept with one maneuver recovers just the missing pick', () => {
+    for (const labelled of [false, true]) {
+        const initial = character(['Martial Adept', 'Improved Superiority Dice', 'Trip Attack'])
+        if (labelled) initial.features[2].fromFeature = 'Martial Adept'
+        withDependentChoiceCharacter(initial, ({ picker, saved }) => {
+            expect(picker().props.choiceRoot.name).toBe('Martial Adept')
+            expect(picker().findAllByProps({ className: 'choice-name' })).toHaveLength(22)
+            pickDependent(picker, 'Ambush')
+            expect(saved().features.at(-1)).toMatchObject({ name: 'Ambush', fromFeature: 'Martial Adept' })
+            expect(picker().props.isOpen).toBe(false)
+            expect(rules.pendingDependentFeatures(saved())).toEqual([])
+        })
+    }
+})
+
+test('maneuvers: loading both roots gives three total picks without counting a maneuver twice', () => {
+    const initial = character(['Martial Adept', 'Superior Technique', 'Trip Attack', 'Parry'])
+    initial.features[2].fromFeature = 'Martial Adept'
+    initial.features[3].fromFeature = 'Martial Adept'
+    withDependentChoiceCharacter(initial, ({ picker, saved }) => {
+        expect(picker().props.choiceRoot.name).toBe('Superior Technique')
+        pickDependent(picker, 'Ambush')
+        expect(picker().props.isOpen).toBe(false)
+        expect(rules.pendingDependentFeatures(saved())).toEqual([])
+        expect(rules.featurePools(saved())).toContainEqual(expect.objectContaining({ resource: 'Superiority Dice', max: 2 }))
+    })
+    const unlabelled = character(['Martial Adept', 'Superior Technique', 'Trip Attack', 'Parry'])
+    withDependentChoiceCharacter(unlabelled, ({ picker, saved }) => {
+        expect(picker().props.choiceRoot.name).toBe('Martial Adept')
+        pickDependent(picker, 'Rally')
+        expect(picker().props.isOpen).toBe(false)
+        expect(rules.pendingDependentFeatures(saved())).toEqual([])
+    })
+    expect(rules.pendingDependentFeatures(character(['Martial Adept', 'Superior Technique', 'Trip Attack', 'Parry', 'Rally']))).toEqual([])
+})
+
+test('maneuvers: loading Superior Technique without a maneuver recovers its one pick', () => {
+    withDependentChoiceCharacter(character(['Fighting Style', 'Superior Technique']), ({ picker, saved }) => {
+        expect(picker().props.choiceRoot.name).toBe('Superior Technique')
+        pickDependent(picker, 'Trip Attack')
+        expect(picker().props.isOpen).toBe(false)
+        expect(rules.pendingDependentFeatures(saved())).toEqual([])
+    })
+})
+
+test('maneuvers: Precision Attack adds its die only to the selected attack roll', () => {
+    const fighter = character(['Martial Adept', 'Improved Superiority Dice', 'Precision Attack', 'Extra Attack'])
+    const selections = [{ feature: 'Precision Attack' }]
+    const paid = rules.payAttackOptions(fighter, selections)
+    const results = rules.rollAttacks(fighter, { options: selections }, () => 0.5)
+    expect(paid.poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    expect(results[0].toHit).toMatchObject({ natural: 11, bonus: 10, total: 21, crit: false })
+    expect(results[1].toHit).toMatchObject({ natural: 11, bonus: 5, total: 16 })
+    expect(results.map((result) => result.damage.length)).toEqual([1, 1])
+    expect(results[0].reminders.join(' ')).toContain('+5 (1d8) to the attack roll.')
+})
+
+test('maneuvers: Lunging Attack adds damage only to the selected before-attack maneuver', () => {
+    const fighter = character(['Superior Technique', 'Lunging Attack', 'Extra Attack'])
+    const selections = [{ feature: 'Lunging Attack' }]
+    expect(rules.payAttackOptions(fighter, selections).poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    const results = rules.rollAttacks(fighter, { options: selections }, () => 0.5)
+    expect(results[0].damage[1]).toMatchObject({ label: 'Lunging Attack', expression: '1d6 Slashing', total: 4 })
+    expect(results[1].damage).toHaveLength(1)
+    expect(results[0].reminders.join(' ')).toContain('increase its reach by 5 feet')
+    fighter.inventory[0].properties = 'Ammunition'
+    expect(rules.attackOptions(fighter)).toEqual([])
+})
+
+test.each(['Grappling Strike', 'Sweeping Attack'])('maneuvers: %s spends a die without adding primary damage', (name) => {
+    const fighter = character(['Martial Adept', name])
+    const results = rules.rollAttacks(fighter, () => 0.5)
+    const applied = rules.applyOnHitOption(fighter, results, 0, { feature: name }, () => 0.5)
+    expect(applied.character.poolsUsed).toEqual({ 'Superiority Dice': 1 })
+    expect(applied.results[0].damage).toEqual(results[0].damage)
+    expect(applied.results[0].reminders.join(' ')).toContain(features.find((feature) => feature.name === name).description)
+})
+
+test.each([
+    ['Ambush', 'other'], ['Bait and Switch', 'other'], ['Brace', 'reaction'], ["Commander's Strike", 'bonusAction'],
+    ['Commanding Presence', 'other'], ['Evasive Footwork', 'other'], ['Feinting Attack', 'bonusAction'],
+    ['Parry', 'reaction'], ['Quick Toss', 'bonusAction'], ['Rally', 'bonusAction'], ['Riposte', 'reaction'], ['Tactical Assessment', 'other'],
+])('maneuvers: Use %s spends a die and shows its %s effect', (name, timing) => {
+    const initial = character(['Superior Technique', name])
+    const definition = features.find((feature) => feature.name === name)
+    expect(definition.useOption.timing).toBe(timing)
+    const { renderer, saved } = mountControlled(Resources, initial)
+    try {
+        expect(textContent(renderer.toJSON())).toContain('Superiority died6')
+        const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
+        try {
+            act(() => renderer.root.findByProps({ 'aria-label': `Use ${name}` }).props.onClick())
+        } finally {
+            random.mockRestore()
+        }
+        expect(saved.at(-1).poolsUsed).toEqual({ 'Superiority Dice': 1 })
+        expect(renderer.root.findByProps({ 'aria-label': `Use ${name}` }).props.disabled).toBe(true)
+        expect(renderer.root.findByType(RollResult).props.result).toMatchObject({
+            title: name, damage: [], reminders: ['Superiority die: 4 (1d6).', definition.description],
+        })
+        act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
+        expect(renderer.root.findByProps({ 'aria-label': `Use ${name}` }).props.disabled).toBe(false)
+    } finally {
+        act(() => renderer.unmount())
+    }
 })

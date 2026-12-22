@@ -3,7 +3,7 @@ import "./featuremodal.css"
 import type { Feature, Character } from "../../types"
 import { formatDescription } from "@utils/formatDescription"
 import Modal from "../Modal/Modal"
-import { dependentFeatureChoices } from "../../utilities/rules"
+import { dependentFeatureChoices, featureDependencyMet } from "../../utilities/rules"
 
 interface FeatureModalProps {
     isOpen: boolean;
@@ -105,9 +105,7 @@ function ClassModal({ isOpen, setIsOpen, shouldOpenSpellModal, setShouldOpenSpel
                 const totalCount = ownedCount + chosenCount;
                 if (!feat.stackable && totalCount > 0) return false;
                 if (feat.stackable && typeof feat.maxStacks === "number" && totalCount >= feat.maxStacks) return false;
-                const parentName = getParentName(feat);
-                const hasDependencyMet = !parentName || character.features.some((f) => f.name === parentName);
-                if (!hasDependencyMet) return false;
+                if (!featureDependencyMet(character, feat)) return false;
                 const conflicts = feat.conflicts.filter((c): c is string => !!c);
                 if ([...character.features, ...choices].some((f) => conflicts.includes(f.name))) return false;
                 return true;

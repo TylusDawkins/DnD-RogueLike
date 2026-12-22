@@ -627,6 +627,12 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
         }
         const advantage = !!options.advantage || active.some(({ option }) => option.advantage)
         const toHit = rollD20(stats.attack + modifierTotal(optionMods, 'attack'), modifierTotal(mods, 'critRange'), random, advantage)
+        const attackDice = active.filter(({ option }) => option.attackDie).map(({ feature }) => ({
+            feature, die: featureDie(character, 'Martial Adept'), roll: rollDie(featureDie(character, 'Martial Adept'), random),
+        }))
+        const attackBonus = attackDice.reduce((total, { roll }) => total + roll, 0)
+        toHit.bonus += attackBonus
+        toHit.total += attackBonus
         const crit = toHit.crit
         const damage = toHit.fumble ? [] : [
             rollDice(stats.weaponDice ?? '1', main?.name ?? 'Unarmed strike', stats.damage + modifierTotal(optionMods, 'damage'), crit && !!stats.weaponDice, random),
@@ -679,6 +685,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
             reminders: [
                 ...(i === 0 ? [...manualEffects(main), ...featureReminders(character, ['attack', 'hit'])] : []),
                 ...active.filter(({ option }) => option.reminder).map(({ feature, option }) => `${feature}: ${option.reminder}`),
+                ...attackDice.map(({ feature, die, roll }) => `${feature}: +${roll} (1d${die}) to the attack roll.`),
             ],
         }
     })
@@ -811,12 +818,22 @@ export function grantFeatureSpells(character: Character): Character {
     return { ...character, spells }
 }
 
+export function featureDependencyMet(character: Character, feature: Feature): boolean {
+    return feature.dependencyAnyOf ? feature.dependencyAnyOf.some((name) => featureStacks(character, name) > 0)
+        : !feature.dependency?.trim() || featureStacks(character, feature.dependency) > 0
+}
+
+function isDependentChoice(feature: Feature, featureName: string): boolean {
+    return feature.name !== 'Improved Superiority Dice'
+        && (feature.dependencyAnyOf ? feature.dependencyAnyOf.includes(featureName) : feature.dependency === featureName)
+}
+
 export function dependentFeatureChoices(character: Character, featureName: string): Feature[] {
     const root = allFeatures.find((feature) => feature.name === featureName)
     if (!root?.choiceOfDependents || !featureStacks(character, featureName)) return []
     const tier = character.level >= 12 ? 3 : character.level >= 6 ? 2 : 1
     return allFeatures.filter((feature) => {
-        if (feature.dependency !== featureName || feature.tier > tier) return false
+        if (!isDependentChoice(feature, featureName) || !featureDependencyMet(character, feature) || feature.tier > tier) return false
         const owned = featureStacks(character, feature.name)
         if (!feature.stackable && owned > 0) return false
         if (feature.stackable && typeof feature.maxStacks === 'number' && owned >= feature.maxStacks) return false
@@ -828,8 +845,20 @@ export function dependentFeatureChoices(character: Character, featureName: strin
 }
 
 export function pendingDependentFeatures(character: Character): Feature[] {
-    return allFeatures.filter((root) => root.choiceOfDependents && featureStacks(character, root.name)
-        && !character.features.some((owned) => (allFeatures.find((feature) => feature.name === owned.name) ?? owned).dependency === root.name))
+    const roots = allFeatures.filter((root) => root.choiceOfDependents && featureStacks(character, root.name))
+    const counts = new Map(roots.map((root) => [root.name, 0]))
+    const unassigned: Feature[] = []
+    for (const owned of character.features) {
+        const definition = allFeatures.find((feature) => feature.name === owned.name) ?? owned
+        const source = roots.find((root) => root.name === owned.fromFeature && isDependentChoice(definition, root.name))
+        if (source) counts.set(source.name, counts.get(source.name)! + 1)
+        else unassigned.push(definition)
+    }
+    for (const feature of unassigned) {
+        const source = roots.find((root) => isDependentChoice(feature, root.name) && counts.get(root.name)! < (root.choiceCount ?? 1))
+        if (source) counts.set(source.name, counts.get(source.name)! + 1)
+    }
+    return roots.filter((root) => counts.get(root.name)! < (root.choiceCount ?? 1))
 }
 
 export function chooseDependentFeature(character: Character, featureName: string, feature: Feature): Character | null {
