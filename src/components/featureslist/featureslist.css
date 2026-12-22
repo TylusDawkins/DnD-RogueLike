@@ -68,6 +68,13 @@
     font-style: italic;
 }
 
+.feature-list .feature-per-rank {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 768px) {
     .feature-level {
         width: 3.6rem;

@@ -1,6 +1,6 @@
 .choice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: 1rem;
 }
 
@@ -15,6 +15,7 @@
     flex-direction: column;
     gap: 0.4rem;
     min-height: 14rem;
+    min-width: 0;
     max-height: 60dvh;
     padding: 0.9rem 1rem;
     background: rgba(247, 236, 208, 0.6);
@@ -28,12 +29,58 @@
     line-height: 1.1;
 }
 
-.choice-desc {
+.choice-details {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.choice-desc {
     font-size: 1rem;
     line-height: 1.45;
+}
+
+.choice-upgrade-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+}
+
+.choice-upgrade-delta {
+    font-size: 0.85rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.choice-per-rank,
+.choice-progression,
+.choice-unlocks {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+}
+
+.choice-per-rank {
+    font-weight: 700;
+}
+
+.choice-rank-current {
+    background: var(--paper-deep);
+    box-shadow: inset 0 -1px var(--gilt);
+}
+
+.choice-rank-picked {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.choice-unlocks[open] > div {
+    margin-top: 0.25rem;
 }
 
 .choice-upgrade {
@@ -67,7 +114,7 @@
         min-height: 0;
     }
 
-    .choice-desc {
+    .choice-details {
         overflow: visible;
     }
 }

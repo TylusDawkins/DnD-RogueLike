@@ -2,6 +2,8 @@ import './featureslist.css'
 import Modal from '../Modal/Modal'
 import { formatDescription } from '@utils/formatDescription'
 import type { Character } from '../../types'
+import features from '../../utilities/features'
+import { featurePreview } from '../../utilities/featurePreview'
 
 interface FeaturesListModalProps {
     isOpen: boolean;
@@ -21,11 +23,14 @@ function FeaturesListModal({ isOpen, onClose, character, levelUp }: FeaturesList
                         const featureLevel = character.features.filter((f) => f.name === feature.name).length
                         const rank = character.features.slice(0, i + 1).filter((f) => f.name === feature.name).length
                         const label = feature.fromFeature ? `(from ${feature.fromFeature})` : `Level ${++level}`
+                        const definition = features.find((candidate) => candidate.name === feature.name && candidate.classes.includes(character.type)) ?? feature
+                        const preview = featurePreview(definition)
                         return (
                             <li key={i}>
                                 <details>
                                     <summary><span className={feature.fromFeature ? "feature-level feature-source" : "feature-level"}>{label}</span><span className="feature-name">{feature.name}{featureLevel > 1 ? ` (rank ${rank})` : ''}</span></summary>
                                     <p>{formatDescription(feature.description, featureLevel)}</p>
+                                    {preview.eachRank ? <p className="feature-per-rank">{preview.eachRank}</p> : null}
                                 </details>
                             </li>
                         )
