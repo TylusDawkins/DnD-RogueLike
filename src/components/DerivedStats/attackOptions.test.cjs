@@ -139,6 +139,135 @@ test('advantage keeps the higher natural and resolves criticals and misses from 
     })
 })
 
+test('turn rules: catalog on-hit options are once per turn except maneuvers', () => {
+    for (const feature of features.filter((entry) => entry.attackOption?.timing === 'onHit')) {
+        const maneuver = [feature.dependency, ...feature.dependencyAnyOf ?? []]
+            .some((dependency) => ['Martial Adept', 'Superior Technique'].includes(dependency))
+        expect(feature.attackOption.oncePerTurn).toBe(!maneuver)
+        if (!maneuver) expect(feature.description).toMatch(/once per turn/i)
+    }
+    expect(features.find((feature) => feature.name === 'Two-Weapon Fighting').bonusAttack).toBeUndefined()
+})
+
+test('turn rules: maneuvers remain available on other hits with one maneuver per attack', () => {
+    const fighter = character(['Martial Adept', 'Superior Technique', 'Trip Attack', 'Disarming Attack', 'Extra Attack'])
+    const rolled = rules.rollAttacks(fighter, () => 0.5)
+    const applied = rules.applyOnHitOption(fighter, rolled, 1, { feature: 'Trip Attack' }, () => 0.5)
+    expect(rules.onHitOptions(applied.character, applied.results, 0).map((entry) => entry.feature)).toEqual(['Disarming Attack', 'Trip Attack'])
+    expect(rules.onHitOptions(applied.character, applied.results, 1)).toEqual([])
+    const second = rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Trip Attack' }, () => 0.5)
+    expect(second.results.map((result) => result.damage[1].label)).toEqual(['Trip Attack', 'Trip Attack'])
+    expect(second.character.poolsUsed['Superiority Dice']).toBe(2)
+})
+
+test.each(['Divine Smite', 'Stunning Strike'])('turn rules: %s is hidden across a roll after use despite remaining resources', (feature) => {
+    const current = character(['Ki', feature, 'Extra Attack'])
+    const applied = rules.applyOnHitOption(current, rules.rollAttacks(current, () => 0.5), 1, { feature }, () => 0.5)
+    expect(rules.onHitOptions(applied.character, applied.results, 0)).toEqual([])
+    expect(rules.onHitOptions(applied.character, rules.rollAttacks(applied.character, () => 0.5), 0)).toHaveLength(1)
+})
+
+test.each(['Sneak Attack', 'Divine Strike', 'Divine Fury'])('turn rules: %s is optional, hidden on natural one, and doubled on a critical hit', (feature) => {
+    const current = character([feature, 'Extra Attack'])
+    const rolled = rules.rollAttacks(current, sequence([0, 0.99, 0.5, 0.5]))
+    expect(rules.onHitOptions(current, rolled, 0)).toEqual([])
+    expect(rolled[1].damage).toHaveLength(1)
+    const applied = rules.applyOnHitOption(current, rolled, 1, { feature }, () => 0.5)
+    expect(applied.results[1].damage[1].rolls).toHaveLength(2)
+    expect(applied.results[1].damage[1].condition).toBeUndefined()
+})
+
+test('turn rules: attack UI offers two Sneak Attack buttons and applies the selected later hit', () => {
+    const { renderer, saved } = mountControlled(DerivedStats, character(['Sneak Attack', 'Extra Attack']), { canCast: false })
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
+    try {
+        act(() => renderer.root.findByProps({ className: 'attack-button' }).props.onClick())
+        const buttons = renderer.root.findAllByType('button').filter((button) => textContent(button) === 'Sneak Attack')
+        expect(buttons).toHaveLength(2)
+        expect(textContent(renderer.toJSON())).toMatch(/Requires a finesse or ranged weapon.*Advantage, or an ally/)
+        act(() => buttons[1].props.onClick())
+        expect(renderer.root.findAllByType('button').filter((button) => textContent(button) === 'Sneak Attack')).toHaveLength(0)
+        expect(renderer.root.findAllByType(RollResult)[0].props.result.damage).toHaveLength(1)
+        expect(renderer.root.findAllByType(RollResult)[1].props.result.damage[1]).toMatchObject({ label: 'Sneak Attack', total: 4 })
+        expect(saved.at(-1).currentSpellPoints).toBe(30)
+    } finally {
+        random.mockRestore()
+        act(() => renderer.unmount())
+    }
+})
+
+test('turn rules: Single attack rolls once with Extra Attack and resets once-per-turn options on each press', () => {
+    const { renderer } = mountControlled(DerivedStats, character(['Extra Attack', 'Extra Attack', 'Sneak Attack']), { canCast: false })
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
+    try {
+        const single = () => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Single attack')
+        expect(textContent(renderer.root.findByProps({ className: 'attack-button' }))).toBe('Attack (×3)')
+        act(() => single().props.onClick())
+        expect(renderer.root.findAllByType(RollResult)).toHaveLength(1)
+        const sneak = () => renderer.root.findAllByType('button').filter((button) => textContent(button) === 'Sneak Attack')
+        act(() => sneak()[0].props.onClick())
+        expect(sneak()).toHaveLength(0)
+        act(() => single().props.onClick())
+        expect(renderer.root.findAllByType(RollResult)).toHaveLength(1)
+        expect(sneak()).toHaveLength(1)
+    } finally {
+        random.mockRestore()
+        act(() => renderer.unmount())
+    }
+})
+
+test.each([
+    [[], 14, 0, 3],
+    [['Two-Weapon Fighting'], 14, 2, 5],
+    [[], 8, -1, 2],
+])('turn rules: off-hand UI with features %j and Physical %i applies bonus %i', (names, physical, bonus, total) => {
+    const current = character([...names, 'Extra Attack', 'Sneak Attack'], 'Light, Finesse')
+    current.stats.physical = physical
+    current.inventory.push({ ...current.inventory[0], id: 'off', name: 'Off-hand dagger', damage: '1d4 Piercing' })
+    current.equipped.offHand = 'off'
+    const { renderer } = mountControlled(DerivedStats, current, { canCast: false })
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.5)
+    try {
+        const button = () => renderer.root.findAllByType('button').find((entry) => textContent(entry) === 'Off-hand attack')
+        expect(button().props.disabled).toBe(false)
+        act(() => button().props.onClick())
+        expect(renderer.root.findAllByType(RollResult)).toHaveLength(1)
+        expect(renderer.root.findByType(RollResult).props.result.damage[0]).toMatchObject({ label: 'Off-hand dagger', bonus, total })
+        const sneak = () => renderer.root.findAllByType('button').filter((entry) => textContent(entry) === 'Sneak Attack')
+        expect(sneak()).toHaveLength(1)
+        act(() => sneak()[0].props.onClick())
+        act(() => button().props.onClick())
+        expect(sneak()).toHaveLength(1)
+    } finally {
+        random.mockRestore()
+        act(() => renderer.unmount())
+    }
+})
+
+test.each([
+    [[], 'Light, Finesse', 'Light, Finesse', true],
+    [[], 'Finesse', 'Finesse', false],
+    [['Dual Wielder'], 'Finesse', 'Versatile (1d10)', true],
+    [['Dual Wielder'], 'Two-Handed', 'Light', false],
+    [['Dual Wielder'], 'Light', 'Two-Handed', false],
+    [['Dual Wielder'], 'Light, Ranged', 'Light', false],
+    [['Dual Wielder'], 'Light', 'Light, Ammunition', false],
+    [[], 'Light', null, false],
+])('turn rules: off-hand eligibility with %j, main %s, off %s is %s', (names, main, off, eligible) => {
+    const current = character(names, main)
+    if (off !== null) {
+        current.inventory.push({ ...current.inventory[0], id: 'off', name: 'Off-hand weapon', properties: off })
+        current.equipped.offHand = 'off'
+    }
+    expect(rules.bonusAttacks(current).some((entry) => entry.attack.label === 'Off-hand attack')).toBe(eligible)
+    const { renderer } = mountControlled(DerivedStats, current, { canCast: false })
+    try {
+        expect(renderer.root.findAllByType('button').some((button) => textContent(button) === 'Off-hand attack')).toBe(eligible)
+    } finally {
+        act(() => renderer.unmount())
+    }
+})
+
 test('legacy feature copies resolve current options; heavy options exclude ranged weapons', () => {
     const old = character(['Reckless Attack', 'Great Weapon Master', 'Divine Smite'], 'Heavy')
     old.activeToggles = ['Reckless Attack', 'Great Weapon Master']
@@ -148,13 +277,25 @@ test('legacy feature copies resolve current options; heavy options exclude range
     expect(rules.attackOptions(old)).toEqual([])
 })
 
-test('advantage satisfies Sneak Attack and its damage is no longer conditional', () => {
+test('turn rules: Sneak Attack is a free button on each eligible hit and applies to attack two', () => {
     const rogue = character(['Sneak Attack', 'Sneak Attack', 'Extra Attack'])
     const normal = rules.rollAttacks(rogue, () => 0.5)
     const advantaged = rules.rollAttacks(rogue, { advantage: true }, () => 0.5)
-    expect(normal[0].damage[1].condition).toMatch(/Advantage/)
-    expect(advantaged[0].damage[1]).toMatchObject({ total: 8, condition: undefined })
-    expect(advantaged[1].damage.map((roll) => roll.label)).not.toContain('Sneak Attack')
+    for (const result of [...normal, ...advantaged]) expect(result.damage).toHaveLength(1)
+    for (const index of [0, 1]) {
+        expect(rules.onHitOptions(rogue, normal, index)[0]).toMatchObject({ feature: 'Sneak Attack',
+            option: { oncePerTurn: true, reminder: expect.stringMatching(/finesse or ranged.*Advantage, or an ally/) } })
+    }
+    const applied = rules.applyOnHitOption(rogue, normal, 1, { feature: 'Sneak Attack' }, () => 0.5)
+    expect(applied.results[1].damage[1]).toMatchObject({ label: 'Sneak Attack', expression: '2d6 Slashing', total: 8 })
+    expect(applied.results[1].damage[1].condition).toBeUndefined()
+    expect(applied.results[0]).toEqual(normal[0])
+    expect(applied.character.currentSpellPoints).toBe(rogue.currentSpellPoints)
+    expect(applied.character.poolsUsed).toEqual({})
+    expect(rules.onHitOptions(applied.character, applied.results, 0)).toEqual([])
+    expect(rules.onHitOptions(applied.character, applied.results, 1)).toEqual([])
+    expect(rules.applyOnHitOption(applied.character, applied.results, 0, { feature: 'Sneak Attack' })).toBeNull()
+    expect(rules.onHitOptions(applied.character, rules.rollAttacks(applied.character, () => 0.5), 0)).toHaveLength(1)
 })
 
 test('selected Reckless Attack and Great Weapon Master affect only the chosen press', () => {
@@ -809,14 +950,17 @@ test('approved rules: Ember stays pre-roll and replaces exactly one attack', () 
     expect(rules.onHitOptions(fighter, results, 0)).toEqual([])
 })
 
-test('approved rules: a single weapon attack retains advantage riders and critical damage with Extra Attack', () => {
+test('turn rules: a single weapon attack retains advantage and offers critical Sneak Attack with Extra Attack', () => {
     const fighter = character(['Extra Attack', 'Extra Attack', 'Sneak Attack', 'Divine Smite'])
     const result = rules.rollSingleAttack(fighter, { advantage: true }, () => 0.99)
     expect(result.toHit).toMatchObject({ natural: 20, naturals: [20, 20], bonus: 5, crit: true })
     expect(result.damage[0]).toMatchObject({ expression: '2d8+2 Slashing', total: 18 })
-    expect(result.damage[1]).toMatchObject({ label: 'Sneak Attack', condition: undefined, expression: '2d6 Slashing' })
+    expect(result.damage).toHaveLength(1)
     expect(result.title).not.toMatch(/of 3/)
-    expect(rules.onHitOptions(fighter, [result], 0).map((entry) => entry.feature)).toEqual(['Divine Smite'])
+    expect(rules.onHitOptions(fighter, [result], 0).map((entry) => entry.feature)).toEqual(['Sneak Attack', 'Divine Smite'])
+    const applied = rules.applyOnHitOption(fighter, [result], 0, { feature: 'Sneak Attack' }, () => 0.5)
+    expect(applied.results[0].damage[1]).toMatchObject({ label: 'Sneak Attack', expression: '2d6 Slashing', total: 8 })
+    expect(applied.results[0].damage[1].condition).toBeUndefined()
 })
 
 test('approved rules: follow-up features distinguish cantrips from spells and upgrades have no level gates', () => {
@@ -853,7 +997,7 @@ test('approved rules: a spell cast exposes one bonus attack with advantage and d
     act(() => renderer.unmount())
 })
 
-test('approved rules: Polearm Master off-hand and psychic bonus attacks use their own weapon dice', () => {
+test('turn rules: Polearm Master off-hand and psychic bonus attacks use their own weapon dice', () => {
     const polearm = character(['Polearm Master', 'Extra Attack'])
     polearm.inventory[0].name = 'Quarterstaff'
     polearm.inventory[0].properties = 'Versatile (1d10)'
@@ -873,7 +1017,7 @@ test('approved rules: Polearm Master off-hand and psychic bonus attacks use thei
     const psychic = rules.bonusAttacks(character(['Psychic Blades']))[0]
     expect(rules.rollSingleAttack(psychic.character, {}, () => 0.5).damage[0].expression).toBe('1d4+2 Psychic')
     dual.features = [{ name: 'Psychic Blades' }]
-    expect(rules.bonusAttacks(dual)).toEqual([])
+    expect(rules.bonusAttacks(dual).map((entry) => entry.attack.label)).toEqual(['Off-hand attack'])
 })
 
 test('approved rules: every catalog spell has its supplied school and legacy copies resolve school by name', () => {

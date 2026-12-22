@@ -9,18 +9,19 @@ interface SingleWeaponAttackProps {
     label: string;
     reminder?: string;
     once?: boolean;
+    offHand?: boolean;
     setCharacter: (character: Character) => void;
     saveCharacter: (character?: Character) => void;
 }
 
-function SingleWeaponAttack({ character, attackCharacter, label, reminder, once, setCharacter, saveCharacter }: SingleWeaponAttackProps) {
+function SingleWeaponAttack({ character, attackCharacter, label, reminder, once, offHand, setCharacter, saveCharacter }: SingleWeaponAttackProps) {
     const [results, setResults] = useState<ActionResult[]>([])
     const [advantage, setAdvantage] = useState(false)
     const [used, setUsed] = useState(false)
     const context = attackCharacter ?? character
     const attack = () => {
         if (once && used) return
-        const result = rollSingleAttack(context, { advantage })
+        const result = rollSingleAttack(context, { advantage, offHand })
         if (reminder) result.reminders.push(reminder)
         setResults([result])
         setAdvantage(false)

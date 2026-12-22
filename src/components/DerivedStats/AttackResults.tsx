@@ -44,6 +44,7 @@ function AttackResults({ character, results, setResults, setCharacter, saveChara
                     <button type="button" title={option.reminder} onClick={() => apply(index, selection)}>
                         {option.label}{cost ? ` (${cost.amount} ${cost.resource})` : ''}
                     </button>
+                    {option.reminder ? <span className="roll-detail">{option.reminder}</span> : null}
                 </div>
             })}
         </RollResult>

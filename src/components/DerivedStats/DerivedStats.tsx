@@ -31,10 +31,10 @@ function DerivedStats({ character, canCast, setCharacter, saveCharacter }: Deriv
     const options = attackOptions(character).filter(({ option }) => option.timing === 'before')
     const chosen = selections.filter((selection) => options.some(({ feature }) => selection.feature === feature))
 
-    const attack = () => {
+    const attack = (single = false) => {
         const characterCopy = payAttackOptions(character, chosen)
         if (!characterCopy) return
-        setAttacks(rollAttacks(character, { advantage, options: chosen }))
+        setAttacks(rollAttacks(character, { advantage, options: chosen, single }))
         setCharacter(characterCopy)
         saveCharacter(characterCopy)
         setSelections([])
@@ -90,11 +90,13 @@ function DerivedStats({ character, canCast, setCharacter, saveCharacter }: Deriv
                     })}
                 </div>
                 <div className="attack-actions">
-                    <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={attack}>
+                    <button type="button" className="attack-button" disabled={!payAttackOptions(character, chosen)} onClick={() => attack()}>
                         Attack{attackCount(character) > 1 ? ` (×${attackCount(character)})` : ''}
                     </button>
+                    <button type="button" disabled={!payAttackOptions(character, chosen)} onClick={() => attack(true)}>Single attack</button>
                     {bonusAttacks(character).map(({ feature, attack, character: context }) => <SingleWeaponAttack key={feature}
                         character={character} attackCharacter={context} label={attack.label} reminder={attack.reminder}
+                        offHand={attack.weapon === 'offHand'}
                         setCharacter={setCharacter} saveCharacter={saveCharacter} />)}
                 </div>
                 <AttackResults character={character} results={attacks} setResults={setAttacks} setCharacter={setCharacter} saveCharacter={saveCharacter} />

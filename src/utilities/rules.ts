@@ -571,16 +571,31 @@ export interface AttackRollOptions {
     advantage?: boolean;
     options?: AttackOptionSelection[];
     single?: boolean;
+    offHand?: boolean;
+}
+
+function isManeuver(feature: Feature): boolean {
+    return [feature.dependency, ...feature.dependencyAnyOf ?? []]
+        .some((dependency) => dependency === 'Martial Adept' || dependency === 'Superior Technique')
 }
 
 export function attackOptions(character: Character): { feature: string; option: AttackOption }[] {
     const main = mainHandWeapon(character)
     const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
-    return allFeatures.filter((feature) => {
-        const option = feature.attackOption
-        if (!option || !featureStacks(character, feature.name)) return false
+    return allFeatures.flatMap((feature) => {
+        const rider = feature.rider
+        const option: AttackOption | undefined = feature.attackOption
+            ? { ...feature.attackOption, oncePerTurn: feature.attackOption.timing === 'onHit'
+                ? !isManeuver(feature) : feature.attackOption.oncePerTurn }
+            : rider?.oncePerTurn ? { timing: 'onHit', label: feature.name, requires: rider.requires,
+                dice: { dice: rider.dice, die: rider.die, damageType: rider.damageType }, oncePerTurn: true,
+                reminder: ['Once per turn.', rider.requires === 'finesseOrRanged' ? 'Requires a finesse or ranged weapon.'
+                    : rider.requires === 'melee' ? 'Requires a melee weapon.' : 'Requires a weapon.', rider.condition].filter(Boolean).join(' ') }
+                : undefined
+        return option && featureStacks(character, feature.name) ? [{ feature: feature.name, option }] : []
+    }).filter(({ feature, option }) => {
         if (option.weapon && option.weapon !== main?.name) return false
-        if (feature.name === 'Reckless Attack' && main?.attackAbility === 'mental') return false
+        if (feature === 'Reckless Attack' && main?.attackAbility === 'mental') return false
         if (!option.requires) return true
         if (main?.type !== 'Weapon') return false
         if (option.requires === 'ranged') return ranged
@@ -588,7 +603,7 @@ export function attackOptions(character: Character): { feature: string; option: 
         if (option.requires === 'heavy') return !ranged && hasProperty(main, 'Heavy')
         if (option.requires === 'finesseOrRanged') return ranged || hasProperty(main, 'Finesse')
         return true
-    }).map((feature) => ({ feature: feature.name, option: feature.attackOption! }))
+    })
 }
 
 function selectedAttackOptions(character: Character, selections: AttackOptionSelection[]) {
@@ -643,6 +658,9 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     const equipped = character.equipped ?? {}
     const main = mainHandWeapon(character)
     const stats = derivedStats(character)
+    if (options.offHand && !featureStacks(character, 'Two-Weapon Fighting') && main?.attackAbility !== 'mental') {
+        stats.damage -= Math.max(0, abilityModifier(character.stats.physical))
+    }
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
     const itemMods = main?.type === 'Weapon' ? (main.effects ?? []).flatMap((effect) =>
         resolve(itemEffectDefinition(effect).modifiers, `${main.name} (${effect.name})`, main.tier, 1, character)) : []
@@ -650,7 +668,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     const ranged = !!main && (hasProperty(main, 'Ammunition') || hasProperty(main, 'Ranged'))
     const riders = allFeatures.filter((feature) => {
         const rider = feature.rider
-        if (!rider || !featureStacks(character, feature.name) || main?.type !== 'Weapon') return false
+        if (!rider || rider.oncePerTurn || !featureStacks(character, feature.name) || main?.type !== 'Weapon') return false
         if (rider.requires === 'finesseOrRanged') return hasProperty(main, 'Finesse') || ranged
         return rider.requires !== 'melee' || !ranged
     })
@@ -704,7 +722,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
             }
             for (const feature of riders) {
                 const rider = feature.rider!
-                if ((rider.oncePerTurn && i !== 0) || (rider.onCrit && !crit)) continue
+                if (rider.onCrit && !crit) continue
                 const weapon = stats.weaponDice ? parseDice(stats.weaponDice) : null
                 const die = rider.die === 'weapon' ? weapon?.sides : rider.die
                 if (!die) continue
@@ -749,6 +767,8 @@ export function onHitOptions(character: Character, results: ActionResult[], inde
     if (!result?.weaponAttack || result.hidden || !result.toHit || result.toHit.fumble) return []
     return attackOptions(attackCharacter(character, result.attackWeapon)).filter(({ feature, option }) => option.timing === 'onHit'
         && !result.usedOptions?.includes(feature)
+        && (!isManeuver(allFeatures.find((entry) => entry.name === feature)!)
+            || !allFeatures.some((entry) => isManeuver(entry) && result.usedOptions?.includes(entry.name)))
         && (!option.oncePerTurn || !results.some((attack) => attack.usedOptions?.includes(feature))))
 }
 
@@ -796,7 +816,17 @@ export function followUpAttack(character: Character, spell: Spell): Feature['fol
 }
 
 export function bonusAttacks(character: Character): { feature: string; attack: NonNullable<Feature['bonusAttack']>; character: Character }[] {
-    return allFeatures.flatMap((feature) => {
+    const main = findItem(character, character.equipped?.mainHand)
+    const off = findItem(character, character.equipped?.offHand)
+    const meleeOneHanded = (weapon: Reward | undefined) => weapon?.type === 'Weapon' && !isTwoHanded(weapon)
+        && !hasProperty(weapon, 'Ammunition') && !hasProperty(weapon, 'Ranged')
+    const offHand = meleeOneHanded(main) && meleeOneHanded(off) && main?.id !== off?.id
+        && (featureStacks(character, 'Dual Wielder') || (hasProperty(main!, 'Light') && hasProperty(off!, 'Light')))
+        ? [{ feature: 'Off-hand attack', attack: { label: 'Off-hand attack', weapon: 'offHand' as const,
+            reminder: 'Bonus action after attacking with the weapon in your other hand.' },
+            character: { ...attackCharacter(character, off), equipped: { ...character.equipped, mainHand: off!.id, offHand: main!.id } } }]
+        : []
+    return [...offHand, ...allFeatures.flatMap((feature) => {
         const attack = feature.bonusAttack
         if (!attack || !featureStacks(character, feature.name)) return []
         const main = findItem(character, character.equipped?.mainHand)
@@ -818,7 +848,7 @@ export function bonusAttacks(character: Character): { feature: string; attack: N
         // The other hand is occupied during an off-hand strike, so versatile dice and Dueling do not apply.
         if (attack.weapon === 'offHand') context.equipped = { ...context.equipped, offHand: main?.id }
         return [{ feature: feature.name, attack, character: context }]
-    })
+    })]
 }
 
 export function spellDefinition(spell: Spell): Spell {

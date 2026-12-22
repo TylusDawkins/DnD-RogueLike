@@ -212,13 +212,12 @@ const features: Feature[] = [
         name: "Two-Weapon Fighting",
         classes: [fighter, hybrid],
         dependency: "Fighting Style",
-        description: "Add your Physical modifier to the damage of your off-hand attack.",
+        description: "Add your Physical modifier to off-hand attack damage, including a positive modifier.",
         conflicts: [],
         tier: 1,
         stackable: false,
         maxStacks: 1,
         reminder: { trigger: "attack", text: "Add your Physical modifier to the damage of your off-hand attack." },
-        bonusAttack: { label: "Off-hand attack", weapon: "offHand", reminder: "Bonus action after attacking with a light melee weapon in your other hand." }
     },
     {
         name: "Blind Fighting",
@@ -358,12 +357,12 @@ const features: Feature[] = [
         name: "Stunning Strike",
         classes: [fighter],
         dependency: "Ki",
-        description: "You can interfere with the flow of ki in an opponent's body. When you hit another creature with a melee weapon attack, you can spend 1 ki point to attempt a stunning strike. The target must succeed on a Fortitude saving throw or be stunned until the end of your next turn.",
+        description: "You can interfere with the flow of ki in an opponent's body. When you hit another creature with a melee weapon attack, you can spend 1 ki point to attempt a stunning strike. The target must succeed on a Fortitude saving throw or be stunned until the end of your next turn. Once per turn.",
         conflicts: [null],
         tier: 2,
         stackable: false,
         maxStacks: 1,
-        attackOption: { timing: "onHit", label: "Stunning Strike", requires: "melee", cost: { resource: "Ki", amount: 1 }, reminder: "Target makes a Fortitude save vs your ki DC (8 + proficiency + Mental) or is stunned until the end of your next turn." }
+        attackOption: { oncePerTurn: true, timing: "onHit", label: "Stunning Strike", requires: "melee", cost: { resource: "Ki", amount: 1 }, reminder: "Target makes a Fortitude save vs your ki DC (8 + proficiency + Mental) or is stunned until the end of your next turn." }
     },
     {
         name: "Ki-Empowered Strikes",
@@ -642,7 +641,7 @@ const features: Feature[] = [
         name: "Infectious Fury",
         classes: [fighter],
         dependency: "Bestial Soul",
-        description: "Requires Bestial Soul. (10th level) When you hit a creature with a natural weapon while raging, it must make a Mental save, DC 8 + Physical modifier + proficiency bonus, or you choose one effect: it must use its reaction to make a melee attack against another creature you choose that you can see, or it takes 2d12 psychic damage. You can use this feature a number of times equal to your proficiency bonus, regaining all uses on a long rest.",
+        description: "Requires Bestial Soul. (10th level) When you hit a creature with a natural weapon while raging, it must make a Mental save, DC 8 + Physical modifier + proficiency bonus, or you choose one effect: it must use its reaction to make a melee attack against another creature you choose that you can see, or it takes 2d12 psychic damage. You can use this feature a number of times equal to your proficiency bonus, regaining all uses on a long rest. Once per turn.",
         conflicts: [null],
         tier: 3,
         stackable: false,
@@ -777,7 +776,7 @@ const features: Feature[] = [
         name: "Raging Storm",
         classes: [fighter],
         dependency: "Shielding Storm",
-        description: "Effect depends on the Storm Aura environment you chose. Desert: after a creature in your aura hits you, reaction to force a Physical save; on a failure it takes fire damage equal to half your total level. Sea: when you hit a creature in your aura, reaction to force a Physical save; on a failure it is knocked prone. Tundra: whenever the aura activates, pick one visible creature in it to make a Physical save; on a failure its speed is 0 until the start of your next turn. Aura save DC is 8 + proficiency bonus + Fortitude modifier.",
+        description: "Effect depends on the Storm Aura environment you chose. Desert: after a creature in your aura hits you, reaction to force a Physical save; on a failure it takes fire damage equal to half your total level. Sea: when you hit a creature in your aura, reaction to force a Physical save; on a failure it is knocked prone. Tundra: whenever the aura activates, pick one visible creature in it to make a Physical save; on a failure its speed is 0 until the start of your next turn. Aura save DC is 8 + proficiency bonus + Fortitude modifier. Once per turn.",
         conflicts: [null],
         tier: 3,
         stackable: false,
@@ -808,7 +807,7 @@ const features: Feature[] = [
         name: "Totemic Attunement",
         classes: [fighter],
         dependency: "Aspect of the Beast",
-        description: "Gain one totem benefit from any animal (same or different), each active only while raging. Bear: hostile creatures within 5 ft have disadvantage on attacks against anyone other than you or other characters with this feature; creatures that cannot see or hear you, or cannot be frightened, are immune. Eagle: flying speed equal to your walking speed in short bursts; you fall if you end your turn in the air with nothing holding you up. Elk: as a bonus action during your move, pass through the space of a Large or smaller creature; it makes a Physical save vs DC 8 + Physical modifier + proficiency bonus, and on a failure is knocked prone and takes 1d12 + Physical modifier bludgeoning. Tiger: after moving 20 ft in a straight line toward a Large or smaller target, bonus action for one extra melee attack against it before the attack. Wolf: as a bonus action, knock a Large or smaller creature prone on a melee hit.",
+        description: "Gain one totem benefit from any animal (same or different), each active only while raging. Bear: hostile creatures within 5 ft have disadvantage on attacks against anyone other than you or other characters with this feature; creatures that cannot see or hear you, or cannot be frightened, are immune. Eagle: flying speed equal to your walking speed in short bursts; you fall if you end your turn in the air with nothing holding you up. Elk: as a bonus action during your move, pass through the space of a Large or smaller creature; it makes a Physical save vs DC 8 + Physical modifier + proficiency bonus, and on a failure is knocked prone and takes 1d12 + Physical modifier bludgeoning. Tiger: after moving 20 ft in a straight line toward a Large or smaller target, bonus action for one extra melee attack against it before the attack. Wolf: as a bonus action, knock a Large or smaller creature prone on a melee hit. Once per turn.",
         conflicts: [null],
         tier: 3,
         stackable: false,
@@ -864,7 +863,7 @@ const features: Feature[] = [
         name: "Divine Fury",
         classes: [fighter],
         dependency: "Rage",
-        description: "While raging, the first creature you hit each turn with a weapon attack takes an extra 1d6 + half your total level in damage. Choose necrotic or radiant when you gain this feature.",
+        description: "While raging, the first creature you hit each turn with a weapon attack takes an extra 1d6 + half your total level in damage. Choose necrotic or radiant when you gain this feature. Once per turn.",
         conflicts: [null],
         tier: 1,
         stackable: false,
@@ -1388,7 +1387,7 @@ const features: Feature[] = [
         name: "Blade Flourish",
         classes: [hybrid],
         dependency: "Bardic Inspiration",
-        description: "Gained at level 3 (College of Swords). When you take the Attack action, your walking speed increases by 10 ft until the end of the turn. If a weapon attack hits as part of that action, you can use one flourish option, costing one Bardic Inspiration use, and only one option per turn. Defensive: the target takes extra damage equal to the die roll, and you add that number to your AC until the start of your next turn. Slashing: the target and one other creature within 5 ft of it that you can see take extra damage equal to the die roll. Mobile: the target takes extra damage equal to the die roll and is pushed up to 5 ft plus feet equal to the die roll; then you can use your reaction to move up to your speed to an empty space within 5 ft of the target.",
+        description: "Gained at level 3 (College of Swords). When you take the Attack action, your walking speed increases by 10 ft until the end of the turn. If a weapon attack hits as part of that action, you can use one flourish option, costing one Bardic Inspiration use, and only one option per turn. Defensive: the target takes extra damage equal to the die roll, and you add that number to your AC until the start of your next turn. Slashing: the target and one other creature within 5 ft of it that you can see take extra damage equal to the die roll. Mobile: the target takes extra damage equal to the die roll and is pushed up to 5 ft plus feet equal to the die roll; then you can use your reaction to move up to your speed to an empty space within 5 ft of the target. Once per turn.",
         conflicts: [null],
         tier: 2,
         stackable: false,
@@ -1651,7 +1650,7 @@ const features: Feature[] = [
         name: "Divine Smite",
         classes: [hybrid],
         dependency: null,
-        description: "Starting at total level 2, when you hit with a melee weapon attack you can spend spell points to deal radiant damage: 2/3/5/6 spell points deal 2/3/4/5d8, respectively, to a maximum of 5d8 even if you spend more. It adds 1d8 against undead or fiends, to a maximum of 6d8 total.",
+        description: "Starting at total level 2, when you hit with a melee weapon attack you can spend spell points to deal radiant damage: 2/3/5/6 spell points deal 2/3/4/5d8, respectively, to a maximum of 5d8 even if you spend more. It adds 1d8 against undead or fiends, to a maximum of 6d8 total. Once per turn.",
         conflicts: [null],
         tier: 1,
         stackable: false,
@@ -1662,7 +1661,7 @@ const features: Feature[] = [
                 { level: 1, points: 2, dice: 2 }, { level: 2, points: 3, dice: 3 },
                 { level: 3, points: 5, dice: 4 }, { level: 4, points: 6, dice: 5 }, { level: 5, points: 7, dice: 5 },
             ] },
-            oncePerTurn: false, reminder: "Add 1d8 radiant against undead or fiends.",
+            oncePerTurn: true, reminder: "Add 1d8 radiant against undead or fiends.",
         }
     },
     {
@@ -2552,7 +2551,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Disarming Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. The target makes a Physical save or drops one item you choose, which lands at its feet. Save DC = 8 + proficiency bonus + Physical modifier." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Disarming Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. The target makes a Physical save or drops one item you choose, which lands at its feet. Save DC = 8 + proficiency bonus + Physical modifier." }
     },
     {
         name: "Distracting Strike",
@@ -2564,7 +2563,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Distracting Strike", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. Until the start of your next turn, the next attack roll another attacker makes against the target has advantage." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Distracting Strike", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. Until the start of your next turn, the next attack roll another attacker makes against the target has advantage." }
     },
     {
         name: "Evasive Footwork",
@@ -2600,7 +2599,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Goading Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. The target makes a Mental save or has disadvantage on attacks against anyone other than you until the end of your next turn. Save DC = 8 + proficiency bonus + Physical modifier." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Goading Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. The target makes a Mental save or has disadvantage on attacks against anyone other than you until the end of your next turn. Save DC = 8 + proficiency bonus + Physical modifier." }
     },
     {
         name: "Grappling Strike",
@@ -2612,7 +2611,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Grappling Strike", requires: "melee", cost: { resource: "Superiority Dice", amount: 1 }, reminder: "Immediately after a melee weapon hit on your turn, attempt to grapple the target as a bonus action, adding the superiority die to your Strength (Athletics) check." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Grappling Strike", requires: "melee", cost: { resource: "Superiority Dice", amount: 1 }, reminder: "Immediately after a melee weapon hit on your turn, attempt to grapple the target as a bonus action, adding the superiority die to your Strength (Athletics) check." }
     },
     {
         name: "Lunging Attack",
@@ -2636,7 +2635,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Maneuvering Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. A friendly creature that can see or hear you may use its reaction to move up to half its speed without provoking opportunity attacks from the target." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Maneuvering Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. A friendly creature that can see or hear you may use its reaction to move up to half its speed without provoking opportunity attacks from the target." }
     },
     {
         name: "Menacing Attack",
@@ -2648,7 +2647,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Menacing Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. The target makes a Mental save or is frightened of you until the end of your next turn. Save DC = 8 + proficiency bonus + Physical modifier." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Menacing Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. The target makes a Mental save or is frightened of you until the end of your next turn. Save DC = 8 + proficiency bonus + Physical modifier." }
     },
     {
         name: "Parry",
@@ -2684,7 +2683,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Pushing Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. If the target is Large or smaller, it makes a Physical save or you push it up to 15 feet away. Save DC = 8 + proficiency bonus + Physical modifier." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Pushing Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. If the target is Large or smaller, it makes a Physical save or you push it up to 15 feet away. Save DC = 8 + proficiency bonus + Physical modifier." }
     },
     {
         name: "Quick Toss",
@@ -2732,7 +2731,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Sweeping Attack", requires: "melee", cost: { resource: "Superiority Dice", amount: 1 }, reminder: "After a melee weapon hit, another creature within 5 feet of the original target and within your reach takes damage equal to the superiority die roll, if your attack roll would also hit it. The damage type matches the original attack." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Sweeping Attack", requires: "melee", cost: { resource: "Superiority Dice", amount: 1 }, reminder: "After a melee weapon hit, another creature within 5 feet of the original target and within your reach takes damage equal to the superiority die roll, if your attack roll would also hit it. The damage type matches the original attack." }
     },
     {
         name: "Tactical Assessment",
@@ -2756,7 +2755,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         link: "http://dnd5e.wikidot.com/fighter:battle-master:maneuvers",
-        attackOption: { timing: "onHit", label: "Trip Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. If the target is Large or smaller, it makes a Physical save or falls prone. Save DC = 8 + proficiency bonus + Physical modifier." }
+        attackOption: { oncePerTurn: false, timing: "onHit", label: "Trip Attack", requires: "weapon", cost: { resource: "Superiority Dice", amount: 1 }, dice: { dice: 1, die: "superiority" }, reminder: "After a weapon hit, add the superiority die to the damage. If the target is Large or smaller, it makes a Physical save or falls prone. Save DC = 8 + proficiency bonus + Physical modifier." }
     },
     {
         name: "Improved Superiority Dice",
@@ -3135,7 +3134,7 @@ const features: Feature[] = [
         name: "Violent Attraction",
         classes: [mage],
         dependency: "Gravity Well",
-        description: "At total level 10, reaction, you can respond to either of these within 60 feet. When a creature you can see hits with a weapon attack, the target takes an extra 1d10 damage of the weapon's type. When a creature takes fall damage, the fall deals an extra 2d10 damage. Uses equal your Mental modifier, minimum 1, regained on a long rest.",
+        description: "At total level 10, reaction, you can respond to either of these within 60 feet. When a creature you can see hits with a weapon attack, the target takes an extra 1d10 damage of the weapon's type. When a creature takes fall damage, the fall deals an extra 2d10 damage. Uses equal your Mental modifier, minimum 1, regained on a long rest. Once per turn.",
         conflicts: [],
         tier: 2,
         stackable: false,
