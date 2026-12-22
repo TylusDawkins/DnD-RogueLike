@@ -64,12 +64,12 @@
             "Fighter",
             "Hybrid"
         ],
-        "description": "{modifier} time(s) per short rest, you can use a bonus action to gain an extra action on your turn.",
+        "description": "{modifier} time(s) per long rest, you can use a bonus action to gain an extra action on your turn.",
         "tier": 2,
         "pool": {
             "resource": "Swift",
             "perStack": "tier",
-            "recharge": "short",
+            "recharge": "long",
             "unit": "uses"
         },
         "reminder": {

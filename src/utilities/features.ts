@@ -399,7 +399,7 @@ const features: Feature[] = [
     },
     {
         name: "Sneak Attack",
-        classes: [fighter],
+        classes: [fighter, hybrid],
         dependency: null,
         description: "You know how to strike subtly and exploit a foe's distraction. Once per turn, you can deal an extra {level}d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon. You don't need advantage on the attack roll if an ally is within 5 feet of the target, that ally isn't incapacitated, and you don't have disadvantage on the attack roll. This conditional damage is rolled with your first attack and shown separately from its total.",
         conflicts: [null],

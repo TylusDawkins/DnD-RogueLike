@@ -1728,20 +1728,19 @@ test.each([
     }
 })
 
-test.each([1, 3])('item effects: Swift has %i short-rest uses only while equipped', (tier) => {
+test.each([1, 3])('item effects: Swift has %i long-rest uses only while equipped', (tier) => {
     const current = character()
     current.inventory[0].tier = tier
     current.inventory[0].effects = [{ name: 'Swift', description: 'Old per combat wording' }]
     const [pool] = rules.featurePools(current)
-    expect(pool).toMatchObject({ label: 'Test weapon: Swift', max: tier, remaining: tier, recharge: 'short' })
+    expect(pool).toMatchObject({ label: 'Test weapon: Swift', max: tier, remaining: tier, recharge: 'long' })
     const { renderer, saved } = mountControlled(Resources, current)
     try {
         expect(textContent(renderer.toJSON())).toContain(`Test weapon: Swift${tier}/${tier} uses`)
         expect(textContent(renderer.toJSON())).toContain('Bonus action: gain an extra action this turn.')
         act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Use').props.onClick())
         expect(saved.at(-1).poolsUsed[pool.resource]).toBe(1)
-        act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
-        expect(saved.at(-1).poolsUsed[pool.resource]).toBe(0)
+        expect(renderer.root.findAllByType('button').some((button) => textContent(button) === 'Short rest')).toBe(false)
         const unequipped = { ...saved.at(-1), equipped: rules.unequip(current.equipped, 'weapon') }
         expect(rules.featurePools(unequipped)).toEqual([])
         expect(rules.itemReminders(unequipped, ['turn'])).toEqual([])
@@ -1865,11 +1864,12 @@ test.each([
 
 test('item effects: long-rest pools have the stated limits and survive a short rest', () => {
     const current = character()
-    current.inventory[0].effects = ['Swift', 'Reflecting', 'Empowered Casting', 'Quickened Casting'].map((name) => ({ name }))
+    current.inventory[0].effects = ['Arcane Recovery', 'Swift', 'Reflecting', 'Empowered Casting', 'Quickened Casting'].map((name) => ({ name }))
     current.inventory[0].tier = 3
     const pools = rules.featurePools(current)
     expect(pools.map(({ label, max, recharge }) => ({ label, max, recharge }))).toEqual([
-        { label: 'Test weapon: Swift', max: 3, recharge: 'short' },
+        { label: 'Test weapon: Arcane Recovery', max: 1, recharge: 'short' },
+        { label: 'Test weapon: Swift', max: 3, recharge: 'long' },
         { label: 'Test weapon: Reflecting', max: 1, recharge: 'long' },
         { label: 'Test weapon: Empowered Casting', max: 1, recharge: 'long' },
         { label: 'Test weapon: Quickened Casting', max: 3, recharge: 'long' },
@@ -1878,8 +1878,8 @@ test('item effects: long-rest pools have the stated limits and survive a short r
     const { renderer, saved } = mountControlled(Resources, current)
     try {
         act(() => renderer.root.findAllByType('button').find((button) => textContent(button) === 'Short rest').props.onClick())
-        expect(rules.featurePools(saved.at(-1)).map((pool) => pool.used)).toEqual([0, 1, 1, 1])
-        expect(rules.featurePools({ ...saved.at(-1), poolsUsed: {} }).map((pool) => pool.used)).toEqual([0, 0, 0, 0])
+        expect(rules.featurePools(saved.at(-1)).map((pool) => pool.used)).toEqual([0, 1, 1, 1, 1])
+        expect(rules.featurePools({ ...saved.at(-1), poolsUsed: {} }).map((pool) => pool.used)).toEqual([0, 0, 0, 0, 0])
     } finally {
         act(() => renderer.unmount())
     }
@@ -1921,7 +1921,7 @@ test('item effects: Arcane Recovery cannot spend a use at maximum points', () =>
     expect(current.poolsUsed).toBeUndefined()
 })
 
-test('item effects: saved item descriptions use current short-rest and spell-point wording', () => {
+test('item effects: saved item descriptions use current rest and spell-point wording', () => {
     const effects = load(path.resolve(__dirname, '../../utilities/itemEffects.json'))
     expect(JSON.stringify(effects)).not.toMatch(/spell slot/i)
     const current = character()
@@ -1933,7 +1933,7 @@ test('item effects: saved item descriptions use current short-rest and spell-poi
     const { renderer } = mountControlled(InventoryModal, current)
     try {
         const text = textContent(renderer.toJSON())
-        expect(text).toContain('1 time(s) per short rest')
+        expect(text).toContain('1 time(s) per long rest')
         expect(text).toContain('recover spell points equal to 1 × 2')
         expect(text).toContain('upcast by 1 level(s) at no extra cost')
         expect(text).not.toMatch(/per combat|spell slot/i)
