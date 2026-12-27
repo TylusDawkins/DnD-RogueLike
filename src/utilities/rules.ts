@@ -165,8 +165,12 @@ export function attackBonus(character: Character, mods: ResolvedModifier[] = col
     return proficiencyBonus(character.level) + abilityModifier(character.stats[mainHandWeapon(character)?.attackAbility ?? 'physical']) + modifierTotal(mods, 'attack')
 }
 
+function damageAbility(weapon: Reward | undefined): 'physical' | 'mental' {
+    return weapon && isImplement(weapon) ? 'mental' : weapon?.attackAbility ?? 'physical'
+}
+
 export function damageModifier(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
-    return abilityModifier(character.stats[mainHandWeapon(character)?.attackAbility ?? 'physical']) + modifierTotal(mods, 'damage')
+    return abilityModifier(character.stats[damageAbility(mainHandWeapon(character))]) + modifierTotal(mods, 'damage')
 }
 
 export function spellAttackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
@@ -385,6 +389,7 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         list.filter((p): p is StatPart => !!p && p.value !== 0)
     const attackAbilityParts = main?.attackAbility === 'mental' ? [{ label: attackAbilityLabel, value: attackAbility }]
         : parts({ label: attackAbilityLabel, value: attackAbility })
+    const damageAbilityParts = main && isImplement(main) ? parts({ label: `Mental modifier (${main.name})`, value: mental }) : attackAbilityParts
 
     const breakdown: Record<DerivedStatKey, StatPart[]> = {
         ac: [{ label: 'Base', value: 10 }, ...parts(
@@ -393,7 +398,7 @@ export function derivedStats(character: Character, equipped: Equipped = characte
             shield && { label: shield.name, value: itemAC(shield) },
         ), ...fromMods('ac')],
         attack: [...parts({ label: 'Proficiency', value: prof }), ...attackAbilityParts, ...fromMods('attack')],
-        damage: [...attackAbilityParts, ...fromMods('damage')],
+        damage: [...damageAbilityParts, ...fromMods('damage')],
         spellAttack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellAttack')],
         spellSaveDC: [{ label: 'Base', value: 8 }, ...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellSaveDC')],
         spellDamage: fromMods('spellDamage'),
@@ -667,7 +672,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     const main = mainHandWeapon(character)
     const stats = derivedStats(character)
     if (options.offHand && !featureStacks(character, 'Two-Weapon Fighting') && main?.attackAbility !== 'mental') {
-        stats.damage -= Math.max(0, abilityModifier(character.stats.physical))
+        stats.damage -= Math.max(0, abilityModifier(character.stats[damageAbility(main)]))
     }
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
     const itemMods = main?.type === 'Weapon' ? (main.effects ?? []).flatMap((effect) =>

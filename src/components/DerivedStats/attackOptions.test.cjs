@@ -1276,7 +1276,7 @@ test('armor and infusion mechanics: equipped items override models while alterna
         expect(empty.damage).toBe(4)
         armored.inventory[0].type = 'Wand'
         armored.inventory[0].damage = undefined
-        expect(rules.derivedStats(armored)).toMatchObject({ attack: 2, damage: -1, weaponDice: undefined })
+        expect(rules.derivedStats(armored)).toMatchObject({ attack: 2, damage: 4, weaponDice: undefined })
     }
     const rootOnly = character(['Arcane Armor/Armor Model'])
     rootOnly.equipped = {}
