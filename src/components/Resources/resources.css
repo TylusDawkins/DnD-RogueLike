@@ -72,9 +72,10 @@
     background-color: #fffaf0;
 }
 
-.resources button[aria-checked="true"] {
-    background-color: var(--ink-button);
-    color: var(--on-ink);
+.resource-active {
+    background: var(--paper-light);
+    border-color: var(--ink-button);
+    box-shadow: inset 4px 0 0 var(--ink-button);
 }
 
 .resources button:disabled {

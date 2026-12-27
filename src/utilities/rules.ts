@@ -129,7 +129,7 @@ export function collectModifiers(character: Character, equipped: Reward[] = [], 
             : m)
         result.push(...resolve(modifiers, owned.name, 0, stacks, character))
         if (character.activeToggles?.includes(owned.name)) {
-            if (owned.name === 'Rage' && (ranged || main?.type !== 'Weapon' || main.attackAbility === 'mental')) continue
+            if (owned.name === 'Rage' && (ranged || (main && main.type !== 'Weapon') || main?.attackAbility === 'mental')) continue
             result.push(...resolve(def?.toggle?.modifiers, owned.name, 0, stacks, character))
         }
     }

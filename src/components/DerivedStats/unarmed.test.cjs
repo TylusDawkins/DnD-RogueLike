@@ -1,6 +1,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const ts = require('typescript')
+const React = require('react')
+const { act, create } = require('react-test-renderer')
 
 const cache = new Map()
 function load(filename) {
@@ -27,6 +29,7 @@ function load(filename) {
 }
 
 const rules = load(path.resolve(__dirname, '../../utilities/rules.ts'))
+const Resources = load(path.resolve(__dirname, '../Resources/Resources.tsx')).default
 
 const shield = { id: 'shield', name: 'Shield', type: 'Shield', AC: 2, properties: '', effects: [], tier: 1, classes: [] }
 const sword = { id: 'sword', name: 'Sword', type: 'Weapon', damage: '1d10 Slashing', properties: '', effects: [], tier: 1, classes: [] }
@@ -62,4 +65,33 @@ test('unarmed attack rolls the d8 plus Physical modifier and doubles the die on 
     }
     expect(roll(10)).toMatchObject({ label: 'Unarmed strike', rolls: [8], total: 10 })
     expect(roll(20)).toMatchObject({ rolls: [8, 8], total: 18 })
+})
+
+test('Rage adds 2 damage to unarmed strikes only while active', () => {
+    const fighter = character(['Rage', 'Unarmed Fighting'])
+    expect(rules.derivedStats(fighter).damage).toBe(2)
+    fighter.activeToggles = ['Rage']
+    expect(rules.derivedStats(fighter).damage).toBe(4)
+    expect(rules.rollAttacks(fighter, () => 0.5)[0].damage[0]).toMatchObject({ rolls: [5], bonus: 4, total: 9 })
+})
+
+test('Rage Use spends a use and enables Off; Off and a short rest end it without refunding the use', () => {
+    let current = character(['Rage', 'Rage'])
+    let renderer
+    const element = () => React.createElement(Resources, { character: current, setCharacter: (next) => { current = next }, saveCharacter: () => {} })
+    act(() => { renderer = create(element()) })
+    const button = (label) => renderer.root.findByProps({ 'aria-label': label })
+    const press = (node) => { act(() => node.props.onClick()); act(() => renderer.update(element())) }
+    const disabled = () => ['Use Rage', 'Turn off Rage'].map((label) => button(label).props.disabled)
+    expect(disabled()).toEqual([false, true])
+    press(button('Use Rage'))
+    expect(current).toMatchObject({ activeToggles: ['Rage'], poolsUsed: { Rage: 1 } })
+    expect(disabled()).toEqual([true, false])
+    press(button('Turn off Rage'))
+    expect(current).toMatchObject({ activeToggles: [], poolsUsed: { Rage: 1 } })
+    press(button('Use Rage'))
+    press(renderer.root.findByProps({ className: 'short-rest-button' }))
+    expect(current).toMatchObject({ activeToggles: [], poolsUsed: { Rage: 2 } })
+    expect(disabled()).toEqual([true, true])
+    act(() => renderer.unmount())
 })
