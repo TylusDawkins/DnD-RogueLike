@@ -20,6 +20,7 @@ import FeaturesListModal from '../../components/featureslist/FeaturesListModal'
 import Modal from '../../components/Modal/Modal'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
 import { chooseDependentFeature, chooseFeatureSpell, dependentFeatureChoices, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells, pendingDependentFeatures } from '../../utilities/rules'
+import { picksForLevel, resolveChoices, resolveSpellChoices, rollActivePick } from '../../utilities/levelPicks'
 import allFeatures from '../../utilities/features'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
 
@@ -32,15 +33,14 @@ interface CharacterPageProps {
 
 interface FeatureChoicePrompt {
     featureName: string;
-    kind: 'dependent' | 'spell';
     migration?: true;
 }
 
-function featurePrompts(character: CharacterType, feature: Feature): FeatureChoicePrompt[] {
-    const prompts: FeatureChoicePrompt[] = []
-    if (dependentFeatureChoices(character, feature.name).length) prompts.push({ featureName: feature.name, kind: 'dependent' })
-    if (featureSpellChoicePool(character, feature.name).length) prompts.push({ featureName: feature.name, kind: 'spell' })
-    return prompts
+function queueFeatureSpell(character: CharacterType, featureName: string): CharacterType {
+    const picks = character.pendingPicks ?? []
+    if (picks.some((pick) => pick.kind === 'featureSpell' && pick.featureName === featureName)
+        || !featureSpellChoicePool(character, featureName).length) return character
+    return { ...character, pendingPicks: [{ kind: 'featureSpell', featureName }, ...picks] }
 }
 
 // Features renamed since characters were saved; keys are old names.
@@ -63,10 +63,9 @@ function restoreFeatures(character: CharacterType): CharacterType {
 
 export default function Character({ character, setCharacter, characters, getCharacters }: CharacterPageProps) {
 
-    const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false)
-    const [isSpellModalOpen, setIsSpellModalOpen] = useState(false)
+    const [isPickerOpen, setIsPickerOpen] = useState(false)
     const [isSpellBookOpen, setIsSpellBookOpen] = useState(false)
-    const [shouldOpenSpellModal, setShouldOpenSpellModal] = useState(true)
+    const [initialized, setInitialized] = useState(false)
     const [isInventoryOpen, setIsInventoryOpen] = useState(false)
     const [isCombatOpen, setIsCombatOpen] = useState(false)
     const [isFeaturesListOpen, setIsFeaturesListOpen] = useState(false)
@@ -74,59 +73,57 @@ export default function Character({ character, setCharacter, characters, getChar
     const [pendingFeatureChoices, setPendingFeatureChoices] = useState<FeatureChoicePrompt[]>([])
     const checkedChoiceRoots = useRef(new Set<string>())
     const pendingChoice = pendingFeatureChoices[0]
-    const pendingFeatureRoot = pendingChoice?.kind === 'dependent'
+    const pendingFeatureRoot = pendingChoice
         ? allFeatures.find((feature) => feature.name === pendingChoice.featureName) : undefined
-    const pendingSpellFeature = pendingChoice?.kind === 'spell' ? pendingChoice.featureName : null
+    const activePick = character.pendingPicks?.[0]
+    const pickLabel = activePick ? activePick.kind === 'feature' ? 'Choose your feature' : 'Choose your spell' : undefined
+    const showPick = isPickerOpen && !pendingChoice && !!activePick?.choices
 
     const { type, id } = useParams<{ type: string; id: string }>()
 
     const charClass = classes.find((c) => c.name === type)!
     const canUseSpells = charClass.canCast || !!character.spells?.length
 
-    const openFeatureModal = () => {
-        setIsFeatureModalOpen(!isFeatureModalOpen)
-    }
-
-    const openSpellModal = () => {
-        setIsSpellModalOpen(!isSpellModalOpen)
-    }
-
     const openSpellBook = () => {
         setIsSpellBookOpen(!isSpellBookOpen)
     }
 
+    const updatePicks = (updated: CharacterType, prompts: FeatureChoicePrompt[] = []) => {
+        const next = prompts.length ? updated : rollActivePick(updated, charClass.features)
+        setCharacter(next)
+        saveCharacter(next)
+        setPendingFeatureChoices(prompts)
+        setIsPickerOpen(!!next.pendingPicks?.length)
+    }
+
+    const finishPick = (updated: CharacterType) => {
+        updatePicks({ ...updated, pendingPicks: updated.pendingPicks?.slice(1) })
+    }
+
     const addSpell = (spell: Spell) => {
-        const characterCopy = { ...character }
-        characterCopy.spells = [...characterCopy.spells, spell]
-        setCharacter(characterCopy)
-        saveCharacter(characterCopy)
+        const updated = activePick?.featureName ? chooseFeatureSpell(character, activePick.featureName, spell)
+            : { ...character, spells: [...character.spells, spell] }
+        if (updated) finishPick(updated)
+    }
+
+    const finishFeature = (updated: CharacterType, feature: Feature, prompts: FeatureChoicePrompt[]) => {
+        if (dependentFeatureChoices(updated, feature.name).length) prompts.unshift({ featureName: feature.name })
+        updatePicks(queueFeatureSpell(updated, feature.name), prompts)
     }
 
     const addFeature = (feature: Feature) => {
         const updated = gainFeature(character, feature)
-        setCharacter(updated)
-        saveCharacter(updated)
-        setPendingFeatureChoices((pending) => [...featurePrompts(updated, feature), ...pending])
+        if (activePick?.kind === 'feature') updated.pendingPicks = character.pendingPicks?.slice(1)
+        finishFeature(updated, feature, [...pendingFeatureChoices])
     }
 
     const addDependentFeature = (feature: Feature) => {
         if (!pendingFeatureRoot) return
         const updated = chooseDependentFeature(character, pendingFeatureRoot.name, feature)
         if (!updated) return
-        setCharacter(updated)
-        saveCharacter(updated)
         const needsMore = pendingDependentFeatures(updated).some((root) => root.name === pendingFeatureRoot.name)
-        setPendingFeatureChoices((pending) => [...featurePrompts(updated, feature),
-            ...needsMore ? pending.slice(0, 1) : [], ...pending.slice(1)])
-    }
-
-    const addGrantedSpell = (spell: Spell) => {
-        if (!pendingSpellFeature) return
-        const updated = chooseFeatureSpell(character, pendingSpellFeature, spell)
-        if (!updated) return
-        setCharacter(updated)
-        saveCharacter(updated)
-        setPendingFeatureChoices((pending) => pending.slice(1))
+            && dependentFeatureChoices(updated, pendingFeatureRoot.name).length > 0
+        finishFeature(updated, feature, pendingFeatureChoices.slice(needsMore ? 0 : 1))
     }
 
     const rest = () => {
@@ -159,6 +156,7 @@ export default function Character({ character, setCharacter, characters, getChar
             characterCopy.features = []
             characterCopy.spells = []
             characterCopy.featureSpellChoices = {}
+            characterCopy.pendingPicks = []
             characterCopy.level = 0
             characterCopy.pointsLeft = 0
             characterCopy.totalPoints = 0
@@ -166,7 +164,10 @@ export default function Character({ character, setCharacter, characters, getChar
                 characterCopy.maxSpellPoints = charClass.spellPoints[characterCopy.level]
                 characterCopy.currentSpellPoints = characterCopy.maxSpellPoints ?? 0
             }
+            checkedChoiceRoots.current.clear()
             setCharacter(characterCopy)
+            setPendingFeatureChoices([])
+            setIsPickerOpen(false)
         }
     }
 
@@ -180,6 +181,15 @@ export default function Character({ character, setCharacter, characters, getChar
         randomReward.id = crypto.randomUUID()
         characterCopy.inventory.push(randomReward)
         alert(`You have received ${randomReward.name}, please check your inventory for more info!`)
+    }
+
+    const restoreCharacter = (saved: CharacterType) => {
+        let restored = restoreFeatures(saved)
+        for (const feature of restored.features) {
+            if (feature.grantsSpellChoice) restored = queueFeatureSpell(restored, feature.name)
+        }
+        setCharacter(restored)
+        if (restored.name && restored.pendingPicks !== saved.pendingPicks) saveCharacter(restored)
     }
 
     const initCharacter = () => {
@@ -198,7 +208,8 @@ export default function Character({ character, setCharacter, characters, getChar
         characterCopy.inventory = characterCopy.inventory || []
         characterCopy.inventory = characterCopy.inventory.map((item) => ({ ...item, id: item.id || crypto.randomUUID() }))
         characterCopy.equipped = characterCopy.equipped || {}
-        setCharacter(restoreFeatures(characterCopy))
+        restoreCharacter(characterCopy)
+        setInitialized(true)
     }
 
     const saveCharacter = (toSave: CharacterType = character) => {
@@ -273,6 +284,10 @@ export default function Character({ character, setCharacter, characters, getChar
     }
 
     const levelUp = () => {
+        if (activePick) {
+            setIsPickerOpen(true)
+            return
+        }
         if (character.pointsLeft) {
             alert("Please spend all points before leveling")
             return
@@ -290,26 +305,11 @@ export default function Character({ character, setCharacter, characters, getChar
             characterCopy.maxSpellPoints = charClass.spellPoints[characterCopy.level]
             characterCopy.currentSpellPoints += (charClass.spellPoints[characterCopy.level] - charClass.spellPoints[characterCopy.level - 1])
         }
-        if (type === "Fighter") {
-            characterCopy.pointsLeft += 2
-            characterCopy.totalPoints += 2
-            setCharacter(characterCopy)
-            saveCharacter(characterCopy)
-        } else {
-            characterCopy.pointsLeft += 1
-            characterCopy.totalPoints += 1
-            setCharacter(characterCopy)
-            saveCharacter(characterCopy)
-        }
-        if (type === "Mage") {
-            if (character.level % 2 === 0) {
-                openFeatureModal()
-                return
-            }
-            openSpellModal()
-            return
-        }
-        openFeatureModal()
+        const points = type === "Fighter" ? 2 : 1
+        characterCopy.pointsLeft += points
+        characterCopy.totalPoints += points
+        characterCopy.pendingPicks = picksForLevel(charClass.name, characterCopy.level)
+        updatePicks(characterCopy)
     }
 
     useEffect(() => {
@@ -320,7 +320,7 @@ export default function Character({ character, setCharacter, characters, getChar
         if (!characters) return
         for (const charId in characters) {
             if (characters[charId].id === id) {
-                setCharacter(restoreFeatures(characters[charId]))
+                restoreCharacter(characters[charId])
             }
         }
     }, [characters])
@@ -333,12 +333,17 @@ export default function Character({ character, setCharacter, characters, getChar
             return dependentFeatureChoices(character, root.name).length > 0
         })
         if (roots.length) setPendingFeatureChoices((pending) => [...pending, ...roots
-            .filter((root) => !pending.some((prompt) => prompt.kind === 'dependent' && prompt.featureName === root.name))
-            .map((root): FeatureChoicePrompt => ({ featureName: root.name, kind: 'dependent', migration: true }))])
-    }, [character])
+            .filter((root) => !pending.some((prompt) => prompt.featureName === root.name))
+            .map((root): FeatureChoicePrompt => ({ featureName: root.name, migration: true }))])
+        else if (initialized && !pendingChoice && activePick && !activePick.choices) {
+            const updated = rollActivePick(character, charClass.features)
+            setCharacter(updated)
+            if (updated.name) saveCharacter(updated)
+        }
+    }, [character, initialized, pendingChoice])
 
     useEffect(() => {
-        if (pendingChoice?.kind === 'dependent' && (!dependentFeatureChoices(character, pendingChoice.featureName).length
+        if (pendingChoice && (!dependentFeatureChoices(character, pendingChoice.featureName).length
             || (pendingChoice.migration && !pendingDependentFeatures(character).some((root) => root.name === pendingChoice.featureName)))) {
             setPendingFeatureChoices((pending) => pending[0] === pendingChoice ? pending.slice(1) : pending)
         }
@@ -387,6 +392,7 @@ export default function Character({ character, setCharacter, characters, getChar
                             </tbody>
                         </table>
                     </details>
+                    {pickLabel ? <button type="button" className="pick-button" onClick={levelUp}>{pickLabel}</button> : null}
                 </header>
 
                 <nav className="icon-bar" aria-label="Character actions">
@@ -473,44 +479,31 @@ export default function Character({ character, setCharacter, characters, getChar
                 onClose={() => setIsFeaturesListOpen(false)}
                 character={character}
                 levelUp={levelUp}
+                pickLabel={pickLabel}
             />
 
             <SpellModal
-                playerLevel={character.level}
-                type={type === "Hybrid" ? "halfcaster" : "mage"}
-                isOpen={isSpellModalOpen && !pendingChoice}
-                setIsOpen={setIsSpellModalOpen}
-                playerSpells={character.spells}
+                isOpen={showPick && activePick.kind !== 'feature'}
+                setIsOpen={setIsPickerOpen}
+                choices={activePick?.kind === 'feature' ? [] : resolveSpellChoices(activePick?.choices)}
+                candidates={activePick?.featureName ? featureSpellChoicePool(character, activePick.featureName) : undefined}
                 addSpell={addSpell}
-            />
-
-            <SpellModal
-                playerLevel={character.level}
-                type={type === "Hybrid" ? "halfcaster" : "mage"}
-                isOpen={!!pendingSpellFeature}
-                setIsOpen={(open) => {
-                    if (!open) setPendingFeatureChoices((pending) => pending[0] === pendingChoice ? pending.slice(1) : pending)
-                }}
-                playerSpells={character.spells}
-                addSpell={addGrantedSpell}
-                candidates={pendingSpellFeature ? featureSpellChoicePool(character, pendingSpellFeature) : []}
+                resolveEmpty={() => finishPick(character)}
             />
 
             <FeatureModal
-                classFeatures={charClass.features}
-                isOpen={!!pendingFeatureRoot || (isFeatureModalOpen && !pendingChoice)}
+                isOpen={!!pendingFeatureRoot || (showPick && activePick.kind === 'feature')}
                 setIsOpen={pendingFeatureRoot ? (open) => {
                     if (!open && !dependentFeatureChoices(character, pendingFeatureRoot.name).length) {
                         setPendingFeatureChoices((pending) => pending.slice(1))
                     }
-                } : setIsFeatureModalOpen}
+                } : setIsPickerOpen}
+                choices={pendingFeatureRoot ? dependentFeatureChoices(character, pendingFeatureRoot.name)
+                    : activePick?.kind === 'feature' ? resolveChoices(activePick.choices, charClass.features) : []}
                 addFeature={pendingFeatureRoot ? addDependentFeature : addFeature}
                 choiceRoot={pendingFeatureRoot}
-                spellModalOpen={isSpellModalOpen}
-                setSpellModalOpen={setIsSpellModalOpen}
-                shouldOpenSpellModal={type === "Mage" ? true : charClass.canCast ? shouldOpenSpellModal : false}
-                setShouldOpenSpellModal={type === "Mage" || !charClass.canCast ? () => { } : setShouldOpenSpellModal}
-                playerLevel={character.level}
+                resolveEmpty={pendingFeatureRoot ? () => setPendingFeatureChoices((pending) => pending.slice(1))
+                    : () => finishPick(character)}
                 character={character}
             />
         </div>
