@@ -18,6 +18,7 @@ import getRandomReward from '../../utilities/RewardsUtil'
 import ScrollButton from '../../components/ScrollButton/ScrollButton'
 import FeaturesListModal from '../../components/featureslist/FeaturesListModal'
 import Modal from '../../components/Modal/Modal'
+import DiceRoller from '../../components/DiceRoller/DiceRoller'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
 import { chooseDependentFeature, chooseFeatureSpell, dependentFeatureChoices, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells, pendingDependentFeatures } from '../../utilities/rules'
 import allFeatures from '../../utilities/features'
@@ -69,6 +70,7 @@ export default function Character({ character, setCharacter, characters, getChar
     const [shouldOpenSpellModal, setShouldOpenSpellModal] = useState(true)
     const [isInventoryOpen, setIsInventoryOpen] = useState(false)
     const [isCombatOpen, setIsCombatOpen] = useState(false)
+    const [isDiceOpen, setIsDiceOpen] = useState(false)
     const [isFeaturesListOpen, setIsFeaturesListOpen] = useState(false)
     const [pointsLeft, setPointsLeft] = useState(0)
     const [pendingFeatureChoices, setPendingFeatureChoices] = useState<FeatureChoicePrompt[]>([])
@@ -392,6 +394,7 @@ export default function Character({ character, setCharacter, characters, getChar
                 <nav className="icon-bar" aria-label="Character actions">
                     {canUseSpells ? <ScrollButton src={bookImage} label="Spells" onClick={openSpellBook} /> : null}
                     <ScrollButton glyph="combat" label="Combat" onClick={() => setIsCombatOpen(true)} />
+                    <ScrollButton glyph="dice" label="Dice" onClick={() => setIsDiceOpen(true)} />
                     <ScrollButton glyph="features" label="Features" onClick={() => setIsFeaturesListOpen(true)} />
                     <ScrollButton src={restIcon} label="Rest" onClick={rest} />
                     <ScrollButton src={deathIcon} label="Reset" onClick={reset} />
@@ -459,6 +462,7 @@ export default function Character({ character, setCharacter, characters, getChar
             <Modal title="Combat" open={isCombatOpen} keepMounted onClose={() => setIsCombatOpen(false)} size="wide" className="combat-modal">
                 <DerivedStats character={character} canCast={canUseSpells} setCharacter={setCharacter} saveCharacter={saveCharacter} />
             </Modal>
+            <DiceRoller open={isDiceOpen} onClose={() => setIsDiceOpen(false)} />
 
             <InventoryModal
                 isOpen={isInventoryOpen}

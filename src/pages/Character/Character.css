@@ -321,6 +321,28 @@
     min-height: 0;
 }
 
+@media (min-width: 769px) and (max-width: 1000px) {
+    .sheet {
+        grid-template-areas:
+            "head head"
+            "bar bar"
+            "vitals vitals"
+            "stats stats"
+            "res res";
+        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    }
+
+    .icon-bar {
+        justify-content: space-between;
+    }
+
+    .saveButton {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+}
+
 @media (max-width: 768px) {
     .page {
         display: flex;
@@ -453,7 +475,7 @@
 
     .icon-bar {
         justify-content: space-between;
-        gap: 0.25rem;
+        gap: 0;
         padding-top: 0.35rem;
         border-top: 1px solid var(--line);
     }
