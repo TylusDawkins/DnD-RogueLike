@@ -353,6 +353,14 @@ export function weaponDice(weapon: Reward | undefined, offHandEmpty: boolean): s
     return weapon.damage
 }
 
+function unarmedDice(character: Character, offHandEmpty: boolean): string | undefined {
+    const sides = Math.max(
+        featureStacks(character, 'Martial Arts') ? featureDie(character, 'Martial Arts') : 0,
+        featureStacks(character, 'Unarmed Fighting') ? (offHandEmpty ? 8 : 6) : 0,
+    )
+    return sides ? `1d${sides} Bludgeoning` : undefined
+}
+
 export function derivedStats(character: Character, equipped: Equipped = character.equipped ?? {}): DerivedStats {
     const items = equippedItems(character, equipped)
     const armor = findItem(character, equipped.armor)
@@ -412,8 +420,7 @@ export function derivedStats(character: Character, equipped: Equipped = characte
         ac: armorClass(character, armor, shield, mods),
         attack: attackBonus(context, mods),
         damage: damageModifier(context, mods),
-        weaponDice: addDice(weaponDice(main, !offHand) ?? (!main && featureStacks(character, 'Martial Arts')
-            ? `1d${featureDie(character, 'Martial Arts')} Bludgeoning` : undefined), modifierTotal(mods, 'weaponDice')),
+        weaponDice: addDice(main ? weaponDice(main, !offHand) : unarmedDice(character, !offHand), modifierTotal(mods, 'weaponDice')),
         extraDamageDice: mods.filter((m) => m.stat === 'damageDice' && !m.condition && m.die)
             .map((m) => ({ label: m.source, dice: `${m.value}d${m.die}${m.damageType ? ` ${m.damageType}` : ''}` })),
         spellAttack: spellAttackBonus(character, mods),
