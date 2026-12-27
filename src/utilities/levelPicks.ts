@@ -8,7 +8,8 @@ export function picksForLevel(type: string, newLevel: number): LevelPick[] {
     const picks: LevelPick[] = []
     const odd = newLevel % 2 === 1
     if (type !== 'Mage' || odd) picks.push({ kind: 'feature' })
-    if (type === 'Mage' || (type === 'Hybrid' && odd)) picks.push({ kind: 'spell' })
+    const spellCount = type === 'Mage' ? (newLevel === 1 ? 3 : 1) : type === 'Hybrid' && odd ? 1 : 0
+    for (let i = 0; i < spellCount; i++) picks.push({ kind: 'spell' })
     return picks
 }
 

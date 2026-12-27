@@ -90,13 +90,33 @@ const chooseFirst = (picker) => click(picker().findAllByType('button')[0])
 const dismiss = (picker) => click(picker().findByProps({ className: 'modal-close' }))
 
 test.each([
-    ['Fighter', ['feature'], ['feature']],
-    ['Hybrid', ['feature', 'spell'], ['feature']],
-    ['Mage', ['feature', 'spell'], ['spell']],
-])('level picks: %s cadence follows the new level', (type, odd, even) => {
-    for (const level of [1, 2, 3, 4]) {
-        expect(picksForLevel(type, level)).toEqual((level % 2 ? odd : even).map((kind) => ({ kind })))
+    ['Fighter', ['feature'], ['feature'], ['feature']],
+    ['Hybrid', ['feature', 'spell'], ['feature'], ['feature', 'spell']],
+    ['Mage', ['feature', 'spell'], ['spell'], ['feature', 'spell', 'spell', 'spell']],
+])('level picks: %s cadence follows the new level', (type, odd, even, first) => {
+    for (const level of [1, 2, 3, 4, 5]) {
+        expect(picksForLevel(type, level)).toEqual((level === 1 ? first : level % 2 ? odd : even).map((kind) => ({ kind })))
     }
+})
+
+test('level picks: a new Mage must take three different spells before level 2', () => {
+    mount(character({ type: 'Mage', level: 1, pendingPicks: picksForLevel('Mage', 1).slice(1) }))
+    action('Features')
+    for (const owed of [3, 2, 1]) {
+        expect(current().pendingPicks).toHaveLength(owed)
+        click(levelButton())
+        expect(current().level).toBe(1)
+        const known = current().spells.map((entry) => entry.name)
+        const offered = names(spell, 'spell-choice-name')
+        expect(offered).toHaveLength(6)
+        expect(offered.filter((name) => known.includes(name))).toEqual([])
+        chooseFirst(spell)
+    }
+    expect(new Set(saved().spells.map((entry) => entry.name)).size).toBe(3)
+    expect(saved().pendingPicks).toEqual([])
+    click(levelButton())
+    expect(saved().level).toBe(2)
+    expect(saved().pendingPicks).toHaveLength(1)
 })
 
 test('level picks: closing a feature preserves its order and the unrolled follow-on spell', () => {
