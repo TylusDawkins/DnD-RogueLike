@@ -292,3 +292,29 @@ test('level picks: levelling an unnamed character warns that it is not saved', (
     expect(stored.has('characters')).toBe(false)
     expect(feature().props.isOpen).toBe(true)
 })
+
+const maxShown = () => renderer.root.findByProps({ 'aria-label': 'Current HP' }).props.max
+const resilience = { name: 'Draconic Resilience' }
+
+test('Draconic Resilience: an existing character gets 1 max HP per level, and Rest fills to it', () => {
+    mount(character({ type: 'Mage', level: 5, features: [resilience] }))
+    expect(maxShown()).toBe(21)
+    expect(current().stats).toMatchObject({ maxHp: 16, currentHp: 16 })
+    action('Rest')
+    expect(saved().stats).toMatchObject({ maxHp: 16, currentHp: 21 })
+    mount()
+    expect(maxShown()).toBe(21)
+})
+
+test('Draconic Resilience: taking it and levelling raise current HP with the maximum', () => {
+    mount(character({ type: 'Mage', level: 3, pendingPicks: [{ kind: 'feature', choices: ['Draconic Resilience'] }] }))
+    expect(maxShown()).toBe(16)
+    reopen()
+    chooseFirst(feature)
+    expect(maxShown()).toBe(19)
+    expect(saved().stats.currentHp).toBe(19)
+    action('Features')
+    click(levelButton())
+    expect(maxShown()).toBe(26)
+    expect(saved().stats).toMatchObject({ maxHp: 22, currentHp: 26 })
+})

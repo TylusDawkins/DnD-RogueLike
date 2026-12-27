@@ -19,7 +19,7 @@ import ScrollButton from '../../components/ScrollButton/ScrollButton'
 import FeaturesListModal from '../../components/featureslist/FeaturesListModal'
 import Modal from '../../components/Modal/Modal'
 import { getProficiencyBonus, PROFICIENCY_TABLE } from '../../utilities/proficiency'
-import { chooseDependentFeature, chooseFeatureSpell, dependentFeatureChoices, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells, pendingDependentFeatures } from '../../utilities/rules'
+import { chooseDependentFeature, chooseFeatureSpell, dependentFeatureChoices, featurePools, featureSpellChoicePool, gainFeature, grantFeatureSpells, pendingDependentFeatures, totalMaxHp } from '../../utilities/rules'
 import { picksForLevel, resolveChoices, resolveSpellChoices, rollActivePick } from '../../utilities/levelPicks'
 import allFeatures from '../../utilities/features'
 import type { Character as CharacterType, Feature, Spell, CharactersMap } from '../../types'
@@ -129,7 +129,7 @@ export default function Character({ character, setCharacter, characters, getChar
     const rest = () => {
         const characterCopy = { ...character }
         characterCopy.stats = { ...characterCopy.stats }
-        characterCopy.stats.currentHp = character.stats.maxHp
+        characterCopy.stats.currentHp = totalMaxHp(character)
         characterCopy.currentSpellPoints = character.maxSpellPoints ?? 0
         characterCopy.poolsUsed = {}
         const powerSurge = featurePools(characterCopy).find((pool) => pool.resource === 'Power Surge')
@@ -298,7 +298,7 @@ export default function Character({ character, setCharacter, characters, getChar
         if (character.level > 0) {
             const hpGain = Math.floor(charClass.baseStats.baseHp / 2) + Math.floor((characterCopy.stats.fortitude - 10) / 2)
             characterCopy.stats.maxHp += hpGain
-            characterCopy.stats.currentHp += hpGain
+            characterCopy.stats.currentHp += totalMaxHp(characterCopy) - totalMaxHp(character)
         }
         getReward(characterCopy)
         if (charClass.canCast && charClass.spellPoints) {
@@ -353,6 +353,7 @@ export default function Character({ character, setCharacter, characters, getChar
     const meterPercent = (current: number | undefined, max: number | undefined) =>
         max ? Math.max(0, Math.min(100, ((current ?? 0) / max) * 100)) : 0
     const proficiency = getProficiencyBonus(character.level)
+    const maxHp = totalMaxHp(character)
 
     return (
         <div className="page">
@@ -410,11 +411,11 @@ export default function Character({ character, setCharacter, characters, getChar
                         <div className="meter-head">
                             <span className="meter-label"><span className="meter-full">Hit points</span><span className="meter-short" aria-hidden="true">HP</span></span>
                             <span className="meter-value">
-                                <input type="number" min={0} max={character.stats.maxHp} value={character.stats.currentHp} className="hpInput" aria-label="Current HP" onChange={(e) => { changeHp(e) }}></input>
-                                <span> / {character.stats.maxHp}</span>
+                                <input type="number" min={0} max={maxHp} value={character.stats.currentHp} className="hpInput" aria-label="Current HP" onChange={(e) => { changeHp(e) }}></input>
+                                <span> / {maxHp}</span>
                             </span>
                         </div>
-                        <div className="meter-track"><div className="meter-fill" style={{ width: `${meterPercent(character.stats.currentHp, character.stats.maxHp)}%` }}></div></div>
+                        <div className="meter-track"><div className="meter-fill" style={{ width: `${meterPercent(character.stats.currentHp, maxHp)}%` }}></div></div>
                     </div>
                     {charClass.canCast ? <div className="meter sp">
                         <div className="meter-head">
