@@ -28,6 +28,7 @@ function load(filename) {
     return module.exports
 }
 
+const { rollFeatureChoices } = load(path.resolve(__dirname, '../../utilities/levelPicks.ts'))
 const { featurePreview, featureUnlocks } = load(path.resolve(__dirname, '../../utilities/featurePreview.ts'))
 const features = load(path.resolve(__dirname, '../../utilities/features.ts')).default
 const FeatureModal = load(path.resolve(__dirname, 'FeatureModal.tsx')).default
@@ -121,8 +122,9 @@ test('unlocks include dependencyAnyOf and exclude other classes and duplicates',
 test('offer cards show the upgrade delta and distinguish current and offered ranks', () => {
     let renderer
     try {
+        const current = character(['Sneak Attack', 'Sneak Attack'])
         act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {}, addFeature: () => {},
-            classFeatures: [feature('Sneak Attack')], playerLevel: 5, character: character(['Sneak Attack', 'Sneak Attack']) })) })
+            choices: rollFeatureChoices(current, [feature('Sneak Attack')]), character: current })) })
         expect(textContent(renderer.root.findByProps({ className: 'choice-upgrade' }))).toBe('Upgrade: rank 2 → 3')
         expect(textContent(renderer.root.findByProps({ className: 'choice-upgrade-delta' }))).toBe('2d6 → 3d6')
         expect(textContent(renderer.root.findByProps({ className: 'choice-per-rank' }))).toBe('Each rank: +1d6 extra damage')
@@ -139,8 +141,9 @@ test('offer cards show the upgrade delta and distinguish current and offered ran
 test('new offers show unlock details with the complete list', () => {
     let renderer
     try {
+        const current = character([], 'Hybrid')
         act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {}, addFeature: () => {},
-            classFeatures: [feature('Fighting Style')], playerLevel: 5, character: character([], 'Hybrid') })) })
+            choices: rollFeatureChoices(current, [feature('Fighting Style')]), character: current })) })
         const details = renderer.root.findByProps({ className: 'choice-unlocks' })
         const unlocks = featureUnlocks(feature('Fighting Style'), 'Hybrid')
         expect(details.type).toBe('details')

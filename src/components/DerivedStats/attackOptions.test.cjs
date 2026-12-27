@@ -28,6 +28,7 @@ function load(filename) {
     return module.exports
 }
 
+const { rollFeatureChoices, rollSpellChoices } = load(path.resolve(__dirname, '../../utilities/levelPicks.ts'))
 const rules = load(path.resolve(__dirname, '../../utilities/rules.ts'))
 const features = load(path.resolve(__dirname, '../../utilities/features.ts')).default
 const DerivedStats = load(path.resolve(__dirname, 'DerivedStats.tsx')).default
@@ -68,7 +69,7 @@ test.each([1, 2])('feature upgrades: picker previews the next rank with %i owned
     let renderer
     try {
         act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {},
-            addFeature, classFeatures: [feature], playerLevel: current.level, character: current })) })
+            addFeature, choices: rollFeatureChoices(current, [feature]), character: current })) })
         expect(textContent(renderer.root.findByProps({ className: 'choice-upgrade' }))).toBe(`Upgrade: rank ${count} → ${count + 1}`)
         const next = `You can attack ${count + 2} times, instead of once, whenever you take the Attack action on your turn.`
         const previous = `Currently: You can attack ${count + 1} times, instead of once, whenever you take the Attack action on your turn.`
@@ -90,7 +91,7 @@ test.each(['Extra Attack', 'Danger Sense'])('feature upgrades: unowned %s remain
     let renderer
     try {
         act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {},
-            addFeature: () => {}, classFeatures: [feature], playerLevel: current.level, character: current })) })
+            addFeature: () => {}, choices: rollFeatureChoices(current, [feature]), character: current })) })
         expect(renderer.root.findAllByProps({ className: 'choice-upgrade' })).toHaveLength(0)
         expect(renderer.root.findAllByProps({ className: 'choice-current' })).toHaveLength(0)
         expect(textContent(renderer.root.findByProps({ className: 'choice-btn' }))).toBe('Choose')
@@ -846,7 +847,7 @@ test('eldritch slice: spell picker excludes Eldritch Blast even when every other
     const catalog = load(path.resolve(__dirname, '../../utilities/spells_updated.json'))
     let renderer
     act(() => { renderer = create(React.createElement(SpellModal, { isOpen: true, setIsOpen: () => {}, addSpell: () => {},
-        playerSpells: catalog.filter((known) => known.name !== 'Eldritch Blast'), playerLevel: 20, type: 'mage' })) })
+        choices: rollSpellChoices({ spells: catalog.filter((known) => known.name !== 'Eldritch Blast'), level: 20 }, 'Mage') })) })
     expect(renderer.root.findAllByProps({ className: 'spell-choice-name' })).toHaveLength(0)
     act(() => renderer.unmount())
 })
@@ -1065,7 +1066,7 @@ test('approved rules: the existing spell picker offers six eligible unknown spel
     const picked = []
     let renderer
     act(() => { renderer = create(React.createElement(SpellModal, { isOpen: true, setIsOpen: () => {}, addSpell: (entry) => picked.push(entry),
-        playerSpells: mage.spells, playerLevel: 1, type: 'halfcaster', candidates: pool })) })
+        choices: rollSpellChoices({ ...mage, level: 1 }, pool) })) })
     const offered = renderer.root.findAllByProps({ className: 'spell-choice-name' }).map((node) => textContent(node))
     expect(offered).toHaveLength(6)
     expect(new Set(offered).size).toBe(6)
@@ -1074,7 +1075,7 @@ test('approved rules: the existing spell picker offers six eligible unknown spel
     expect(picked[0].name).toBe(offered[0])
     act(() => renderer.unmount())
     act(() => { renderer = create(React.createElement(SpellModal, { isOpen: true, setIsOpen: () => {}, addSpell: () => {},
-        playerSpells: [pool[0]], playerLevel: 1, type: 'mage', candidates: pool.slice(0, 3) })) })
+        choices: rollSpellChoices({ ...mage, spells: [pool[0]], level: 1 }, pool.slice(0, 3)) })) })
     expect(renderer.root.findAllByProps({ className: 'spell-choice-name' })).toHaveLength(2)
     act(() => renderer.unmount())
 })
@@ -1611,7 +1612,7 @@ test('maneuvers: either root unlocks all 23 maneuvers and no root leaves them in
         let renderer
         try {
             act(() => { renderer = create(React.createElement(FeatureModal, { isOpen: true, setIsOpen: () => {},
-                addFeature: () => {}, classFeatures: maneuvers, playerLevel: 0, character: current })) })
+                addFeature: () => {}, choices: rollFeatureChoices(current, maneuvers), character: current })) })
             expect(renderer.root.findAllByProps({ className: 'choice-name' })).toHaveLength(root ? 4 : 0)
         } finally {
             if (renderer) act(() => renderer.unmount())
