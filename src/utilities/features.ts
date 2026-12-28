@@ -273,7 +273,7 @@ const features: Feature[] = [
         tier: 1,
         stackable: false,
         maxStacks: 1,
-        reminder: { trigger: "attack", text: "For unarmed strikes, use 1d6 + Physical modifier, or 1d8 with no weapon or shield. At the start of your turn, deal 1d4 to a creature you grapple." }
+        reminder: { trigger: "attack", text: "An unarmed strike made while holding a weapon or shield deals 1d6 + Physical modifier. At the start of your turn, deal 1d4 to a creature you grapple." }
     },
     {
         name: "Action Surge",

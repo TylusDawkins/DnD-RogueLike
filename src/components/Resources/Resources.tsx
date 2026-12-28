@@ -51,7 +51,9 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
             if (pool.recharge === 'short') poolsUsed[pool.resource] = 0
             if (pool.resource === 'Power Surge' && pool.remaining === 0) poolsUsed[pool.resource] = pool.max - 1
         }
-        savePools(poolsUsed)
+        const characterCopy = { ...character, poolsUsed, activeToggles: [] }
+        setCharacter(characterCopy)
+        saveCharacter(characterCopy)
     }
 
     const changeToggle = (feature: Feature) => {
@@ -86,14 +88,24 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
             {toggles.map((feature) => {
                 const active = character.activeToggles?.includes(feature.name) ?? false
                 const pool = pools.find((pool) => pool.resource === feature.name)
+                const label = feature.toggle!.label
+                const spellPointCost = pool && pool.remaining <= 0 ? feature.toggle!.spellPointCost : undefined
+                const affordable = !pool || pool.remaining > 0
+                    || (!!spellPointCost && (character.currentSpellPoints ?? 0) >= spellPointCost)
                 return (
-                    <div className="resource-toggle" key={feature.name}>
+                    <div className={`resource-toggle${active ? ' resource-active' : ''}`} key={feature.name}>
                         <div className="resource-summary">
-                            <span>{feature.toggle!.label}</span>
-                            <button type="button" role="switch" aria-checked={active} aria-label={feature.toggle!.label}
-                                disabled={!active && !!pool && pool.remaining <= 0
-                                    && (!feature.toggle!.spellPointCost || (character.currentSpellPoints ?? 0) < feature.toggle!.spellPointCost)}
-                                onClick={() => changeToggle(feature)}>{active ? 'On' : 'Off'}</button>
+                            <span>{label}{active ? ' (active)' : ''}</span>
+                            {pool ? <strong>{pool.remaining}/{pool.max} {pool.unit}</strong> : null}
+                        </div>
+                        {pool ? <div className="resource-recharge">Recharges on a {pool.recharge} rest</div> : null}
+                        <div className="resource-actions">
+                            <button type="button" aria-label={`Use ${label}`} disabled={active || !affordable}
+                                onClick={() => changeToggle(feature)}>Use{spellPointCost ? ` (${spellPointCost} spell points)` : ''}</button>
+                            <button type="button" aria-label={`Turn off ${label}`} disabled={!active}
+                                onClick={() => changeToggle(feature)}>Off</button>
+                            {pool ? <button type="button" aria-label={`Regain one ${label} use`} disabled={pool.remaining >= pool.max}
+                                onClick={() => changeUsed(pool.resource, pool.used - 1, pool.max)}>+1</button> : null}
                         </div>
                         {feature.toggle!.note ? <p className="resource-recharge">{feature.toggle!.note}</p> : null}
                     </div>
@@ -105,7 +117,7 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                     <strong>d{featureDie(character, name)}</strong>
                 </div>
             ))}
-            {pools.map((pool) => (
+            {pools.filter((pool) => !toggles.some((feature) => feature.name === pool.resource)).map((pool) => (
                 <div className="resource-pool" key={pool.resource}>
                     <div className="resource-summary">
                         <span>{pool.label ?? pool.resource}</span>
@@ -125,7 +137,7 @@ function Resources({ character, setCharacter, saveCharacter }: ResourcesProps) {
                     </div>
                 </div>
             ))}
-            {pools.some((pool) => pool.recharge === 'short' || pool.resource === 'Power Surge') ? (
+            {toggles.length || pools.some((pool) => pool.recharge === 'short' || pool.resource === 'Power Surge') ? (
                 <button type="button" className="short-rest-button" onClick={shortRest}>Short rest</button>
             ) : null}
             {uses.map((feature) => {

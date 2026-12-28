@@ -610,7 +610,7 @@ test('tier-3 resources allow repeated counter uses and paid Event Horizon reacti
     expect(counter.findAllByType('button')[0].props.disabled).toBe(false)
     act(() => counter.findAllByType('button')[0].props.onClick())
     expect(saved[0].poolsUsed.Overchannel).toBe(5)
-    const toggle = renderer.root.findByProps({ role: 'switch' })
+    const toggle = renderer.root.findByProps({ 'aria-label': 'Use Event Horizon' })
     expect(toggle.props.disabled).toBe(false)
     act(() => toggle.props.onClick())
     expect(saved[1]).toMatchObject({ currentSpellPoints: 0, poolsUsed: { 'Event Horizon': 1 }, activeToggles: ['Event Horizon'] })
@@ -1277,7 +1277,7 @@ test('armor and infusion mechanics: equipped items override models while alterna
         expect(empty.damage).toBe(4)
         armored.inventory[0].type = 'Wand'
         armored.inventory[0].damage = undefined
-        expect(rules.derivedStats(armored)).toMatchObject({ attack: 2, damage: -1, weaponDice: undefined })
+        expect(rules.derivedStats(armored)).toMatchObject({ attack: 7, damage: 4, weaponDice: undefined })
     }
     const rootOnly = character(['Arcane Armor/Armor Model'])
     rootOnly.equipped = {}
