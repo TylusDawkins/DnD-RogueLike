@@ -161,16 +161,16 @@ export function modifierTotal(mods: ResolvedModifier[], stat: ModifierStat): num
     return mods.filter((m) => m.stat === stat && !m.condition && !m.spell).reduce((sum, m) => sum + m.value, 0)
 }
 
-export function attackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
-    return proficiencyBonus(character.level) + abilityModifier(character.stats[mainHandWeapon(character)?.attackAbility ?? 'physical']) + modifierTotal(mods, 'attack')
-}
-
-function damageAbility(weapon: Reward | undefined): 'physical' | 'mental' {
+function weaponAbility(weapon: Reward | undefined): 'physical' | 'mental' {
     return weapon && isImplement(weapon) ? 'mental' : weapon?.attackAbility ?? 'physical'
 }
 
+export function attackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
+    return proficiencyBonus(character.level) + abilityModifier(character.stats[weaponAbility(mainHandWeapon(character))]) + modifierTotal(mods, 'attack')
+}
+
 export function damageModifier(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
-    return abilityModifier(character.stats[damageAbility(mainHandWeapon(character))]) + modifierTotal(mods, 'damage')
+    return abilityModifier(character.stats[weaponAbility(mainHandWeapon(character))]) + modifierTotal(mods, 'damage')
 }
 
 export function spellAttackBonus(character: Character, mods: ResolvedModifier[] = collectModifiers(character)): number {
@@ -381,15 +381,12 @@ export function derivedStats(character: Character, equipped: Equipped = characte
     const prof = proficiencyBonus(character.level)
     const physical = abilityModifier(character.stats.physical)
     const mental = abilityModifier(character.stats.mental)
-    const attackAbility = main?.attackAbility === 'mental' ? mental : physical
-    const attackAbilityLabel = main?.attackAbility === 'mental' ? `Mental modifier (${main.name})` : 'Physical modifier'
     const fromMods = (stat: ModifierStat): StatPart[] =>
         mods.filter((m) => m.stat === stat && !m.condition && !m.spell).map((m) => ({ label: m.source, value: m.value }))
     const parts = (...list: (StatPart | false | undefined)[]): StatPart[] =>
         list.filter((p): p is StatPart => !!p && p.value !== 0)
-    const attackAbilityParts = main?.attackAbility === 'mental' ? [{ label: attackAbilityLabel, value: attackAbility }]
-        : parts({ label: attackAbilityLabel, value: attackAbility })
-    const damageAbilityParts = main && isImplement(main) ? parts({ label: `Mental modifier (${main.name})`, value: mental }) : attackAbilityParts
+    const weaponAbilityParts = main && weaponAbility(main) === 'mental' ? [{ label: `Mental modifier (${main.name})`, value: mental }]
+        : parts({ label: 'Physical modifier', value: physical })
 
     const breakdown: Record<DerivedStatKey, StatPart[]> = {
         ac: [{ label: 'Base', value: 10 }, ...parts(
@@ -397,8 +394,8 @@ export function derivedStats(character: Character, equipped: Equipped = characte
             armor && { label: armor.name, value: itemAC(armor) },
             shield && { label: shield.name, value: itemAC(shield) },
         ), ...fromMods('ac')],
-        attack: [...parts({ label: 'Proficiency', value: prof }), ...attackAbilityParts, ...fromMods('attack')],
-        damage: [...damageAbilityParts, ...fromMods('damage')],
+        attack: [...parts({ label: 'Proficiency', value: prof }), ...weaponAbilityParts, ...fromMods('attack')],
+        damage: [...weaponAbilityParts, ...fromMods('damage')],
         spellAttack: [...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellAttack')],
         spellSaveDC: [{ label: 'Base', value: 8 }, ...parts({ label: 'Proficiency', value: prof }, { label: 'Mental modifier', value: mental }), ...fromMods('spellSaveDC')],
         spellDamage: fromMods('spellDamage'),
@@ -672,7 +669,7 @@ export function rollAttacks(character: Character, optionsOrRandom: AttackRollOpt
     const main = mainHandWeapon(character)
     const stats = derivedStats(character)
     if (options.offHand && !featureStacks(character, 'Two-Weapon Fighting') && main?.attackAbility !== 'mental') {
-        stats.damage -= Math.max(0, abilityModifier(character.stats[damageAbility(main)]))
+        stats.damage -= Math.max(0, abilityModifier(character.stats[weaponAbility(main)]))
     }
     const mods = collectModifiers(character, equippedItems(character), equipped.mainHand)
     const itemMods = main?.type === 'Weapon' ? (main.effects ?? []).flatMap((effect) =>

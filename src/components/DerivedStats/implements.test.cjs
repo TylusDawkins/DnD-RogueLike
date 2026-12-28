@@ -46,25 +46,29 @@ test('the reward list has four wands and four staves', () => {
     expect(implementNames).toHaveLength(8)
 })
 
-test.each(implementNames)('%s adds the Mental modifier to damage and keeps Physical to hit', (name) => {
+test.each(implementNames)('%s adds the Mental modifier to hit and damage', (name) => {
     const mage = character(saved(name))
     const stats = rules.derivedStats(mage)
-    expect(stats).toMatchObject({ damage: 4, attack: 3 })
+    expect(stats).toMatchObject({ damage: 4, attack: 6 })
     expect(stats.breakdown.damage).toEqual([{ label: `Mental modifier (${name})`, value: 4 }])
-    const { damage } = rules.rollAttacks(mage, () => 0.5)[0]
+    expect(stats.breakdown.attack).toEqual([{ label: 'Proficiency', value: 2 }, { label: `Mental modifier (${name})`, value: 4 }])
+    const { damage, toHit } = rules.rollAttacks(mage, () => 0.5)[0]
+    expect(toHit.bonus).toBe(6)
     expect(damage[0].bonus).toBe(4)
     expect(damage[0].total).toBe(damage[0].rolls[0] + 4)
 })
 
-test('the damage breakdown matches a negative or zero Mental modifier', () => {
+test('the breakdowns match a negative or zero Mental modifier', () => {
     for (const [mental, value] of [[8, -1], [10, 0]]) {
         const stats = rules.derivedStats(character(saved('Fire Wand'), { mental }))
         expect(stats.damage).toBe(value)
         expect(stats.breakdown.damage.reduce((sum, part) => sum + part.value, 0)).toBe(value)
+        expect(stats.attack).toBe(value + 2)
+        expect(stats.breakdown.attack.reduce((sum, part) => sum + part.value, 0)).toBe(value + 2)
     }
 })
 
 test('ordinary weapons still add the Physical modifier', () => {
     const sword = { id: 'sword', name: 'Sword', type: 'Weapon', damage: '1d8 Slashing', properties: '', effects: [], tier: 1, classes: [] }
-    expect(rules.derivedStats(character(sword)).damage).toBe(1)
+    expect(rules.derivedStats(character(sword))).toMatchObject({ attack: 3, damage: 1 })
 })
