@@ -12,6 +12,12 @@ export interface SpellSlotsUsed {
   [level: number]: number;
 }
 
+export interface LevelPick {
+  kind: 'feature' | 'spell' | 'featureSpell';
+  featureName?: string;
+  choices?: string[];
+}
+
 export interface Character {
   id: string;
   name: string;
@@ -33,6 +39,7 @@ export interface Character {
   poolsUsed?: Record<string, number>;
   activeToggles?: string[];
   featureSpellChoices?: Record<string, string[]>;
+  pendingPicks?: LevelPick[];
 }
 
 export type EquipSlot = 'mainHand' | 'offHand' | 'armor';

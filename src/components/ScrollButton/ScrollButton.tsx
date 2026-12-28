@@ -4,10 +4,16 @@ interface ScrollButtonProps {
     label: string;
     onClick: () => void;
     src?: string;
-    glyph?: 'combat' | 'features';
+    glyph?: 'combat' | 'features' | 'dice';
 }
 
-function Glyph({ kind }: { kind: 'combat' | 'features' }) {
+function Glyph({ kind }: { kind: 'combat' | 'features' | 'dice' }) {
+    if (kind === 'dice') return (
+        <g stroke="#14100a" strokeWidth="3" strokeLinejoin="round" fill="none">
+            <path d="M50 31 L67 40 V60 L50 69 L33 60 V40 Z" />
+            <path d="M50 36 L63 57 H37 Z M50 31 V36 L33 40 L37 57 L33 60 M67 40 L50 36 M67 40 L63 57 L67 60 M37 57 L50 69 L63 57" />
+        </g>
+    )
     return kind === 'combat' ? (
         <g stroke="#14100a" strokeLinecap="round" fill="#14100a">
             <path d="M36 62 L68 30 M64 62 L32 30" strokeWidth="5.5" fill="none" />

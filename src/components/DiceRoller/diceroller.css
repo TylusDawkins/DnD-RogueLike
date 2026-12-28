@@ -1,0 +1,168 @@
+.dice-roller {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+}
+
+.dice-roller button,
+.dice-modes span {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.3em 0.5em;
+}
+
+.dice-add {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+    font-size: 1.1rem;
+}
+
+.dice-pool,
+.dice-modifier,
+.dice-actions,
+.dice-values,
+.dice-history li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dice-pool,
+.dice-values {
+    flex-wrap: wrap;
+}
+
+.dice-pool button,
+.dice-modifier button,
+.dice-actions button:not(.dice-roll),
+.dice-modes span {
+    background: var(--paper-light);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+}
+
+.dice-pool button:hover,
+.dice-modifier button:hover:not(:disabled),
+.dice-actions button:not(.dice-roll):hover,
+.dice-modes input:enabled:not(:checked) + span:hover {
+    background: var(--paper-deep);
+}
+
+.dice-modifier {
+    font-size: 1.2rem;
+}
+
+.dice-modifier span {
+    margin-right: auto;
+    font-family: var(--font-display);
+}
+
+.dice-modifier strong {
+    min-width: 2.5rem;
+    text-align: center;
+}
+
+.dice-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.dice-modes label {
+    flex: 1 0 auto;
+    position: relative;
+}
+
+.dice-modes input,
+.dice-dropped {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.dice-modes span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.dice-modes input:focus-visible + span {
+    outline: 3px solid var(--lapis);
+    outline-offset: 2px;
+}
+
+.dice-modes input:checked + span {
+    background: var(--ink-button);
+    color: var(--on-ink);
+}
+
+.dice-modes input:disabled + span {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.dice-roll {
+    flex: 1;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.dice-result {
+    padding: 0.6rem 0.8rem;
+    background: var(--paper-light);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.dice-total {
+    display: block;
+    font-size: 2.6rem;
+    line-height: 1.1;
+}
+
+.dice-crit {
+    color: var(--moss);
+}
+
+.dice-fumble {
+    color: var(--blood);
+}
+
+.dice-values {
+    justify-content: center;
+    margin: 0.25rem 0;
+}
+
+.dice-values strong,
+.dice-values s {
+    color: var(--ink-soft);
+}
+
+.dice-history ol {
+    list-style: none;
+    margin: 0.3rem 0 0;
+    padding: 0;
+}
+
+.dice-history li {
+    justify-content: space-between;
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 480px) {
+    .dice-add {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .dice-modes span {
+        font-size: 0.9rem;
+        padding: 0.25em;
+    }
+}

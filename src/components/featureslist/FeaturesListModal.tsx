@@ -10,13 +10,14 @@ interface FeaturesListModalProps {
     onClose: () => void;
     character: Character;
     levelUp: () => void;
+    pickLabel?: string;
 }
 
-function FeaturesListModal({ isOpen, onClose, character, levelUp }: FeaturesListModalProps) {
+function FeaturesListModal({ isOpen, onClose, character, levelUp, pickLabel }: FeaturesListModalProps) {
     let level = 0
     return (
         <Modal title="Features" open={isOpen} onClose={onClose} size="narrow" className="features-modal">
-            <button type="button" className="level-button" onClick={levelUp}>Level up!</button>
+            <button type="button" className="level-button" onClick={levelUp}>{pickLabel ?? 'Level up!'}</button>
             {character.features.length ? (
                 <ol className="feature-list">
                     {character.features.map((feature, i) => {

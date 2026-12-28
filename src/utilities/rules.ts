@@ -428,6 +428,11 @@ export function derivedStats(character: Character, equipped: Equipped = characte
     }
 }
 
+// stats.maxHp holds only class and Fortitude HP; feature bonuses are added on read.
+export function totalMaxHp(character: Character): number {
+    return character.stats.maxHp + derivedStats(character).maxHp
+}
+
 export interface DiceRoll {
     label: string;
     expression: string;
@@ -952,6 +957,7 @@ export function gainFeature(character: Character, feature: Feature, fromFeature?
         const { stat, amount, max } = definition.abilityIncrease
         updated.stats[stat] = Math.max(updated.stats[stat], Math.min(max, updated.stats[stat] + amount))
     }
+    updated.stats.currentHp += derivedStats(updated).maxHp - derivedStats(character).maxHp
     return grantFeatureSpells(updated)
 }
 
